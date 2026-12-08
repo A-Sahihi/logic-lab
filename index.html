@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>آزمایشگاه مجازی مدار منطقی | شبیه‌ساز بردبرد و کاتالوگ قطعات</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="top-center-banner">SAHIHI</div>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">⚡</div>
+      <div>
+        <h1>آزمایشگاه مدار منطقی</h1>
+        <p class="subtitle">شبیه‌ساز تعاملی بردبرد + کاتالوگ کوتاه قطعات</p>
+      </div>
+    </div>
+
+    <nav class="main-tabs" role="tablist">
+      <button class="tab-btn active" data-tab="simulator" role="tab" aria-selected="true">
+        شبیه‌ساز آزمایشگاه
+      </button>
+      <button class="tab-btn" data-tab="catalog" role="tab" aria-selected="false">
+        کاتالوگ و معرفی قطعات
+      </button>
+    </nav>
+
+    <div class="topbar-actions">
+      <select id="presetSelect" class="select-control" title="مدارهای آماده">
+        <option value="">-- بارگذاری مدار نمونه --</option>
+        <option value="and_gate">آزمایش گیت AND (آی‌سی 7408)</option>
+        <option value="not_gate">آزمایش گیت NOT (آی‌سی 7404)</option>
+        <option value="nand_gate">آزمایش گیت NAND (آی‌سی 7400)</option>
+      </select>
+      <button id="clearBoardBtn" class="btn btn-danger-outline">پاک کردن برد</button>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <!-- TAB 1: INTERACTIVE SIMULATOR -->
+    <section id="tab-simulator" class="tab-panel active">
+      <aside class="sidebar">
+        <div class="panel-card">
+          <div class="panel-header">
+            <h2>۱. منبع تغذیه و بردبرد</h2>
+          </div>
+          <div class="control-group">
+            <label for="breadboardType">نوع بردبرد:</label>
+            <input type="text" id="breadboardSearch" class="select-control search-input" placeholder="جستجوی نام بردبرد (مثلاً 800 یا مینی)..." />
+            <select id="breadboardType" class="select-control">
+              <option value="830" selected>بردبرد ۸۳۰ سوراخه (استاندارد آزمایشگاه)</option>
+              <option value="800">بردبرد ۸۰۰ سوراخه (مدل کلاسیک ۶۰ ستون)</option>
+              <option value="630">بردبرد ۶۳۰ سوراخه (بدون ریل تغذیه)</option>
+              <option value="400">بردبرد ۴۰۰ سوراخه (نیمه‌طول)</option>
+              <option value="270">بردبرد ۲۷۰ سوراخه (متوسط بدون ریل)</option>
+              <option value="170">بردبرد ۱۷۰ سوراخه (مینی)</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label for="psuType">نوع منبع تغذیه:</label>
+            <select id="psuType" class="select-control">
+              <option value="5v" selected>منبع تغذیه ۵ ولت ثابت (TTL)</option>
+              <option value="var">منبع تغذیه متغیر آزمایشگاهی (۰-۱۲V)</option>
+              <option value="usb">ماژول تغذیه بردبرد (3.3V / 5V)</option>
+            </select>
+          </div>
+          <div class="psu-box" id="psuBox">
+            <div class="psu-readout">
+              <span class="psu-voltage" id="psuVoltageText">5.0V</span>
+              <span class="psu-status on" id="psuStatusBadge">روشن</span>
+            </div>
+            <input type="range" id="psuSlider" min="0" max="12" step="0.5" value="5" class="hidden" />
+            <div class="psu-terminals">
+              <button class="terminal-btn vcc" id="psuVccBtn" title="اتصال سیم سوسماری قرمز (+VCC)">
+                + قرمز (VCC)
+              </button>
+              <button class="terminal-btn gnd" id="psuGndBtn" title="اتصال سیم سوسماری مشکی (GND)">
+                − مشکی (GND)
+              </button>
+              <button class="btn btn-sm" id="psuPowerToggle">خاموش/روشن</button>
+            </div>
+            <p class="hint-text">برای اتصال تغذیه، روی <strong>+ قرمز</strong> یا <strong>− مشکی</strong> کلیک کرده و سپس ریل بردبرد را انتخاب کنید.</p>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-header">
+            <h2>۲. ابزار و قطعات</h2>
+          </div>
+
+          <div class="tool-palette" id="toolPalette">
+            <button class="tool-btn active" data-tool="wire">
+              <span class="tool-dot" style="background:#ef4444"></span>
+              <span>سیم رابط / سوسماری</span>
+            </button>
+            <button class="tool-btn" data-tool="switch">
+              <span class="tool-badge">0/1</span>
+              <span>کلید ورودی منطقی</span>
+            </button>
+            <button class="tool-btn" data-tool="led">
+              <span class="tool-dot led-preview"></span>
+              <span>ال‌ای‌دی (LED)</span>
+            </button>
+            <button class="tool-btn" data-tool="resistor">
+              <span class="tool-badge">Ω</span>
+              <span>مقاومت</span>
+            </button>
+            <button class="tool-btn" data-tool="ic">
+              <span class="tool-badge">IC</span>
+              <span>آی‌سی منطقی (74xx)</span>
+            </button>
+            <button class="tool-btn" data-tool="delete">
+              <span class="tool-badge">✕</span>
+              <span>حذف قطعه / سیم</span>
+            </button>
+          </div>
+
+          <!-- Sub-options depending on selected tool -->
+          <div class="sub-options" id="subOptions">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+
+        <div class="panel-card info-card" id="inspectorCard">
+          <div class="panel-header">
+            <h2>وضعیت و راهنما</h2>
+          </div>
+          <p id="statusMessage" class="status-msg">
+            ابزار «سیم رابط» فعال است. دو سوراخ روی بردبرد را به ترتیب کلیک کنید تا سیم وصل شود.
+          </p>
+          <div id="selectedDetails" class="selected-details"></div>
+        </div>
+      </aside>
+
+      <div class="workspace">
+        <div class="workspace-toolbar">
+          <div class="legend">
+            <span class="legend-item"><i class="dot high"></i> منطقی ۱ (HIGH / +5V)</span>
+            <span class="legend-item"><i class="dot low"></i> منطقی ۰ (LOW / GND)</span>
+            <span class="legend-item"><i class="dot float"></i> شناور (بدون اتصال)</span>
+          </div>
+          <div class="board-stats" id="boardStats">
+            سوراخ‌ها: ۸۳۰ | قطعات: ۰ | سیم‌ها: ۰
+          </div>
+        </div>
+
+        <div class="board-stage" id="boardStage">
+          <canvas id="canvas3d"></canvas>
+          <div class="camera-controls">
+            <button class="btn btn-sm" id="camIsoBtn">نمای سه‌بعدی</button>
+            <button class="btn btn-sm" id="camTopBtn">نمای بالا</button>
+            <button class="btn btn-sm" id="camSideBtn">نمای زاویه‌دار</button>
+            <button class="btn btn-sm" id="camZoomInBtn" title="بزرگ‌نمایی">🔍+</button>
+            <button class="btn btn-sm" id="camZoomOutBtn" title="کوچک‌نمایی">🔍−</button>
+          </div>
+          <div id="holeTooltip" class="hole-tooltip hidden"></div>
+        </div>
+
+        <!-- Quick Logic Inputs & Alerts bar -->
+        <div class="bottom-bar">
+          <div id="alertBanner" class="alert-banner hidden"></div>
+          <div class="quick-help">
+            <strong>نکته:</strong> روی کلیدهای ورودی (0/1) کلیک کنید تا مقدارشان تغییر کند. روی هر آی‌سی یا قطعه هاور کنید تا توضیح و پایه‌های آن را ببینید.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CONCISE COMPONENT CATALOG -->
+    <section id="tab-catalog" class="tab-panel">
+      <div class="catalog-header">
+        <div>
+          <h2>کاتالوگ کوتاه قطعات آزمایشگاه مدار منطقی</h2>
+          <p>معرفی سریع و کاربردی تجهیزات اصلی آزمایشگاه؛ برای مشاهده و استفاده در مدار، به تب شبیه‌ساز بروید.</p>
+        </div>
+        <div class="catalog-filters" id="catalogFilters">
+          <button class="filter-chip active" data-cat="all">همه قطعات</button>
+          <button class="filter-chip" data-cat="breadboard">بردبردها</button>
+          <button class="filter-chip" data-cat="ic">آی‌سی‌ها</button>
+          <button class="filter-chip" data-cat="wire">سیم سوسماری و رابط</button>
+          <button class="filter-chip" data-cat="psu">منبع تغذیه</button>
+          <button class="filter-chip" data-cat="led">ال‌ای‌دی‌ها</button>
+          <button class="filter-chip" data-cat="resistor">مقاومت‌ها</button>
+        </div>
+      </div>
+
+      <div class="catalog-grid" id="catalogGrid">
+        <!-- Populated by catalog.js -->
+      </div>
+    </section>
+  </main>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three/build/three.module.js",
+      "three/addons/": "./vendor/three/examples/jsm/"
+    }
+  }
+  </script>
+  <script src="catalog.js"></script>
+  <script type="module" src="simulator3d.js"></script>
+</body>
+</html>

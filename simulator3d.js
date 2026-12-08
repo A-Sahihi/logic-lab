@@ -1,0 +1,1464 @@
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// ============================================================
+// Component Definitions & 74xx IC Specs
+// ============================================================
+const WIRE_COLORS = [
+  { name: 'قرمز', value: '#ef4444', role: 'اتصال پایه ۱۴ (VCC) به منبع تغذیه مثبت (+5V)' },
+  { name: 'مشکی', value: '#1e293b', role: 'اتصال پایه ۷ (GND) به زمین / منفی منبع تغذیه' },
+  { name: 'آبی', value: '#3b82f6', role: 'انتقال سیگنال‌های ورودی (کلیدهای 0/1 به ورودی گیت)' },
+  { name: 'سبز', value: '#22c55e', role: 'انتقال سیگنال خروجی گیت‌ها (به مقاومت و LED)' },
+  { name: 'زرد', value: '#eab308', role: 'اتصالات میانی بین گیت‌ها یا سیگنال کلاک (Clock)' },
+  { name: 'نارنجی', value: '#f97316', role: 'سیگنال‌های کنترلی (Enable، Preset، Clear و انتخابگر)' }
+];
+
+const LED_COLORS = [
+  { name: 'قرمز', value: '#ef4444' },
+  { name: 'سبز', value: '#22c55e' },
+  { name: 'زرد', value: '#eab308' },
+  { name: 'آبی', value: '#3b82f6' }
+];
+
+const RESISTOR_TYPES = [
+  { label: '220Ω', value: 220, bands: ['#ef4444', '#ef4444', '#78350f', '#eab308'] },
+  { label: '330Ω', value: 330, bands: ['#f97316', '#f97316', '#78350f', '#eab308'] },
+  { label: '1kΩ', value: 1000, bands: ['#78350f', '#111827', '#ef4444', '#eab308'] },
+  { label: '4.7kΩ', value: 4700, bands: ['#eab308', '#9333ea', '#ef4444', '#eab308'] },
+  { label: '10kΩ', value: 10000, bands: ['#78350f', '#111827', '#f97316', '#eab308'] }
+];
+
+const IC_SPECS = {
+  '7400': {
+    name: '7400 (NAND ۲ورودی)',
+    pins: 14,
+    desc: '۴ گیت NAND دو ورودی (پایه ۱۴: +5V، پایه ۷: GND)',
+    gates: [
+      { type: 'NAND', in: [1, 2], out: 3 },
+      { type: 'NAND', in: [4, 5], out: 6 },
+      { type: 'NAND', in: [9, 10], out: 8 },
+      { type: 'NAND', in: [12, 13], out: 11 }
+    ]
+  },
+  '7402': {
+    name: '7402 (NOR ۲ورودی)',
+    pins: 14,
+    desc: '۴ گیت NOR دو ورودی (پایه ۱ خروجی، ۲ و ۳ ورودی | پایه ۱۴: +5V، ۷: GND)',
+    gates: [
+      { type: 'NOR', in: [2, 3], out: 1 },
+      { type: 'NOR', in: [5, 6], out: 4 },
+      { type: 'NOR', in: [8, 9], out: 10 },
+      { type: 'NOR', in: [11, 12], out: 13 }
+    ]
+  },
+  '7404': {
+    name: '7404 (NOT معکوس‌کننده)',
+    pins: 14,
+    desc: '۶ گیت NOT مستقل (پایه ۱۴: +5V، پایه ۷: GND)',
+    gates: [
+      { type: 'NOT', in: [1], out: 2 },
+      { type: 'NOT', in: [3], out: 4 },
+      { type: 'NOT', in: [5], out: 6 },
+      { type: 'NOT', in: [9], out: 8 },
+      { type: 'NOT', in: [11], out: 10 },
+      { type: 'NOT', in: [13], out: 12 }
+    ]
+  },
+  '7406': {
+    name: '7406 (Hex Inverter Buffer)',
+    pins: 14,
+    desc: '۶ بافر معکوس‌کننده با خروجی کلکتور باز (پایه ۱۴: +5V، ۷: GND)',
+    gates: [
+      { type: 'NOT', in: [1], out: 2 },
+      { type: 'NOT', in: [3], out: 4 },
+      { type: 'NOT', in: [5], out: 6 },
+      { type: 'NOT', in: [9], out: 8 },
+      { type: 'NOT', in: [11], out: 10 },
+      { type: 'NOT', in: [13], out: 12 }
+    ]
+  },
+  '7407': {
+    name: '7407 (Hex Buffer)',
+    pins: 14,
+    desc: '۶ بافر غیرمعکوس‌کننده تقویت‌کننده جریان (پایه ۱۴: +5V، ۷: GND)',
+    gates: [
+      { type: 'BUF', in: [1], out: 2 },
+      { type: 'BUF', in: [3], out: 4 },
+      { type: 'BUF', in: [5], out: 6 },
+      { type: 'BUF', in: [9], out: 8 },
+      { type: 'BUF', in: [11], out: 10 },
+      { type: 'BUF', in: [13], out: 12 }
+    ]
+  },
+  '7408': {
+    name: '7408 (AND ۲ورودی)',
+    pins: 14,
+    desc: '۴ گیت AND دو ورودی (پایه ۱۴: +5V، پایه ۷: GND)',
+    gates: [
+      { type: 'AND', in: [1, 2], out: 3 },
+      { type: 'AND', in: [4, 5], out: 6 },
+      { type: 'AND', in: [9, 10], out: 8 },
+      { type: 'AND', in: [12, 13], out: 11 }
+    ]
+  },
+  '7410': {
+    name: '7410 (NAND ۳ورودی)',
+    pins: 14,
+    desc: '۳ گیت NAND سه ورودی (پایه ۱۴: +5V، پایه ۷: GND)',
+    gates: [
+      { type: 'NAND', in: [1, 2, 13], out: 12 },
+      { type: 'NAND', in: [3, 4, 5], out: 6 },
+      { type: 'NAND', in: [9, 10, 11], out: 8 }
+    ]
+  },
+  '7411': {
+    name: '7411 (AND ۳ورودی)',
+    pins: 14,
+    desc: '۳ گیت AND سه ورودی (پایه ۱۴: +5V، پایه ۷: GND)',
+    gates: [
+      { type: 'AND', in: [1, 2, 13], out: 12 },
+      { type: 'AND', in: [3, 4, 5], out: 6 },
+      { type: 'AND', in: [9, 10, 11], out: 8 }
+    ]
+  },
+  '7420': {
+    name: '7420 (NAND ۴ورودی)',
+    pins: 14,
+    desc: '۲ گیت NAND چهار ورودی (پایه ۱۴: +5V، پایه ۷: GND)',
+    gates: [
+      { type: 'NAND', in: [1, 2, 4, 5], out: 6 },
+      { type: 'NAND', in: [9, 10, 12, 13], out: 8 }
+    ]
+  },
+  '7421': {
+    name: '7421 (AND ۴ورودی)',
+    pins: 14,
+    desc: '۲ گیت AND چهار ورودی (پایه ۱۴: +5V، پایه ۷: GND)',
+    gates: [
+      { type: 'AND', in: [1, 2, 4, 5], out: 6 },
+      { type: 'AND', in: [9, 10, 12, 13], out: 8 }
+    ]
+  },
+  '7427': {
+    name: '7427 (NOR ۳ورودی)',
+    pins: 14,
+    desc: '۳ گیت NOR سه ورودی (پایه ۱۴: +5V، پایه ۷: GND)',
+    gates: [
+      { type: 'NOR', in: [1, 2, 13], out: 12 },
+      { type: 'NOR', in: [3, 4, 5], out: 6 },
+      { type: 'NOR', in: [9, 10, 11], out: 8 }
+    ]
+  },
+  '7432': {
+    name: '7432 (OR ۲ورودی)',
+    pins: 14,
+    desc: '۴ گیت OR دو ورودی (پایه ۱۴: +5V، پایه ۷: GND)',
+    gates: [
+      { type: 'OR', in: [1, 2], out: 3 },
+      { type: 'OR', in: [4, 5], out: 6 },
+      { type: 'OR', in: [9, 10], out: 8 },
+      { type: 'OR', in: [12, 13], out: 11 }
+    ]
+  },
+  '7486': {
+    name: '7486 (XOR ۲ورودی)',
+    pins: 14,
+    desc: '۴ گیت XOR دو ورودی (پایه ۱۴: +5V، پایه ۷: GND)',
+    gates: [
+      { type: 'XOR', in: [1, 2], out: 3 },
+      { type: 'XOR', in: [4, 5], out: 6 },
+      { type: 'XOR', in: [9, 10], out: 8 },
+      { type: 'XOR', in: [12, 13], out: 11 }
+    ]
+  },
+  '74266': {
+    name: '74266 (XNOR ۲ورودی)',
+    pins: 14,
+    desc: '۴ گیت XNOR دو ورودی (پایه ۱۴: +5V، پایه ۷: GND)',
+    gates: [
+      { type: 'XNOR', in: [1, 2], out: 3 },
+      { type: 'XNOR', in: [4, 5], out: 6 },
+      { type: 'XNOR', in: [9, 10], out: 8 },
+      { type: 'XNOR', in: [12, 13], out: 11 }
+    ]
+  },
+  '7474': {
+    name: '7474 (Dual D Flip-Flop)',
+    pins: 14,
+    desc: '۲ فلیپ‌فلاپ D با پایه‌های Set/Reset و Clock (پایه ۱۴: +5V، ۷: GND)',
+    gates: []
+  },
+  '7447': {
+    name: '7447 (BCD به 7-Segment)',
+    pins: 16,
+    desc: 'دیکدر BCD به نمایشگر ۷ قسمتی ۱۶ پایه (پایه ۱۶: +5V، پایه ۸: GND)',
+    gates: []
+  },
+  '7476': {
+    name: '7476 (Dual JK Flip-Flop)',
+    pins: 16,
+    desc: '۲ فلیپ‌فلاپ JK با ورودی‌های J, K, CLK (پایه ۵: +5V، پایه ۱۳: GND)',
+    vccPin: 5,
+    gndPin: 13,
+    gates: []
+  },
+  '7483': {
+    name: '7483 (جمع‌کننده ۴ بیتی)',
+    pins: 16,
+    desc: 'جمع‌کننده کامل باینری ۴ بیتی ۱۶ پایه (پایه ۵: +5V، پایه ۱۲: GND)',
+    vccPin: 5,
+    gndPin: 12,
+    gates: []
+  },
+  '74138': {
+    name: '74138 (دیکدر ۳ به ۸)',
+    pins: 16,
+    desc: 'دیکدر/دی‌مالتی‌پلکسر ۳ به ۸ خط ۱۶ پایه (پایه ۱۶: +5V، پایه ۸: GND)',
+    gates: []
+  },
+  '74151': {
+    name: '74151 (مالتی‌پلکسر ۸ به ۱)',
+    pins: 16,
+    desc: 'انتخابگر داده ۸ به ۱ با خروجی مکمل ۱۶ پایه (پایه ۱۶: +5V، پایه ۸: GND)',
+    gates: []
+  }
+};
+
+// ============================================================
+// Application State
+// ============================================================
+const state = {
+  boardType: '830',
+  psuType: '5v',
+  psuOn: true,
+  psuVoltage: 5.0,
+  psuVccHole: null,
+  psuGndHole: null,
+  pendingPsuTerminal: null,
+
+  activeTool: 'wire',
+  wireColor: '#ef4444',
+  ledColor: '#ef4444',
+  resistorIdx: 1,
+  icType: '7408',
+
+  pendingStartHole: null,
+  hoveredHoleId: null,
+  wires: [],
+  switches: [],
+  leds: [],
+  resistors: [],
+  ics: [],
+
+  holes: [],               // Array of { holeId, netId, pos: THREE.Vector3 }
+  holeById: new Map(),     // holeId -> { index, holeId, netId, pos }
+  holeState: new Map()     // holeId -> 'HIGH' | 'LOW' | 'FLOAT'
+};
+
+let uidCounter = 1;
+const nextId = (p) => `${p}-${uidCounter++}`;
+
+// ============================================================
+// Three.js Scene Globals
+// ============================================================
+let scene, camera, renderer, controls, raycaster, pointer;
+let boardGroup, holesMesh, componentsGroup;
+let psuVccJackPos = new THREE.Vector3(-10, 0.8, -5.5);
+let psuGndJackPos = new THREE.Vector3(-8.5, 0.8, -5.5);
+const PITCH = 0.55; // Spacing between breadboard holes in 3D units
+
+document.addEventListener('DOMContentLoaded', () => {
+  initTabs();
+  initSidebarControls();
+  init3DScene();
+  build3DBreadboard();
+  renderSubOptions();
+  updateSimulation();
+  animate();
+});
+
+// ============================================================
+// Tabs & Sidebar Controls
+// ============================================================
+function initTabs() {
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
+      if (btn.dataset.tab === 'simulator') {
+        onWindowResize();
+      }
+    });
+  });
+}
+
+function initSidebarControls() {
+  const bbSelect = document.getElementById('breadboardType');
+  const allBbOptions = Array.from(bbSelect.options).map(o => ({ value: o.value, text: o.textContent }));
+
+  document.getElementById('breadboardSearch')?.addEventListener('input', (e) => {
+    const q = e.target.value.trim().toLowerCase();
+    const filtered = allBbOptions.filter(o => o.text.toLowerCase().includes(q) || o.value.includes(q));
+    bbSelect.innerHTML = filtered.length > 0
+      ? filtered.map(o => `<option value="${o.value}" ${o.value === state.boardType ? 'selected' : ''}>${o.text}</option>`).join('')
+      : `<option value="${state.boardType}">موردی یافت نشد</option>`;
+  });
+
+  bbSelect.addEventListener('change', (e) => {
+    state.boardType = e.target.value;
+    clearBoardData();
+    build3DBreadboard();
+    updateSimulation();
+    setStatus(`بردبرد سه‌بعدی به مدل ${e.target.value} سوراخه تغییر یافت.`);
+  });
+
+  const psuTypeEl = document.getElementById('psuType');
+  const psuSlider = document.getElementById('psuSlider');
+  psuTypeEl.addEventListener('change', (e) => {
+    state.psuType = e.target.value;
+    if (state.psuType === 'var') {
+      psuSlider.classList.remove('hidden');
+      state.psuVoltage = parseFloat(psuSlider.value);
+    } else {
+      psuSlider.classList.add('hidden');
+      state.psuVoltage = 5.0;
+    }
+    updatePsuDisplay();
+    updateSimulation();
+  });
+
+  psuSlider.addEventListener('input', (e) => {
+    state.psuVoltage = parseFloat(e.target.value);
+    updatePsuDisplay();
+    updateSimulation();
+  });
+
+  document.getElementById('psuPowerToggle').addEventListener('click', () => {
+    state.psuOn = !state.psuOn;
+    updatePsuDisplay();
+    updateSimulation();
+  });
+
+  document.getElementById('psuVccBtn').addEventListener('click', () => {
+    state.pendingPsuTerminal = state.pendingPsuTerminal === 'vcc' ? null : 'vcc';
+    state.pendingStartHole = null;
+    updatePsuTerminalButtons();
+    setStatus('روی یکی از سوراخ‌های ریل + بردبرد سه‌بعدی کلیک کنید تا گیره سوسماری قرمز وصل شود.');
+  });
+
+  document.getElementById('psuGndBtn').addEventListener('click', () => {
+    state.pendingPsuTerminal = state.pendingPsuTerminal === 'gnd' ? null : 'gnd';
+    state.pendingStartHole = null;
+    updatePsuTerminalButtons();
+    setStatus('روی یکی از سوراخ‌های ریل − بردبرد سه‌بعدی کلیک کنید تا گیره سوسماری مشکی وصل شود.');
+  });
+
+  document.getElementById('toolPalette').addEventListener('click', (e) => {
+    const btn = e.target.closest('.tool-btn');
+    if (!btn) return;
+    document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.activeTool = btn.dataset.tool;
+    state.pendingStartHole = null;
+    state.pendingPsuTerminal = null;
+    updatePsuTerminalButtons();
+    renderSubOptions();
+    updateToolHint();
+    updateHoleColors();
+  });
+
+  document.getElementById('clearBoardBtn').addEventListener('click', () => {
+    clearBoardData();
+    updateSimulation();
+    setStatus('تمام قطعات و سیم‌ها از روی بردبرد سه‌بعدی پاک شدند.');
+  });
+
+  document.getElementById('presetSelect').addEventListener('change', (e) => {
+    if (!e.target.value) return;
+    loadPreset(e.target.value);
+    e.target.value = '';
+  });
+
+  // Camera buttons
+  document.getElementById('camIsoBtn')?.addEventListener('click', () => setCameraView(0, 14, 15));
+  document.getElementById('camTopBtn')?.addEventListener('click', () => setCameraView(0, 20, 0.5));
+  document.getElementById('camSideBtn')?.addEventListener('click', () => setCameraView(12, 8, 12));
+  document.getElementById('camZoomInBtn')?.addEventListener('click', () => zoomCamera(0.8));
+  document.getElementById('camZoomOutBtn')?.addEventListener('click', () => zoomCamera(1.25));
+}
+
+function zoomCamera(factor) {
+  const offset = camera.position.clone().sub(controls.target);
+  const nextDist = THREE.MathUtils.clamp(
+    offset.length() * factor,
+    controls.minDistance,
+    controls.maxDistance
+  );
+  offset.setLength(nextDist);
+  camera.position.copy(controls.target).add(offset);
+  controls.update();
+}
+
+function setCameraView(x, y, z) {
+  camera.position.set(x, y, z);
+  controls.target.set(0, 0, 0);
+  controls.update();
+}
+
+function updatePsuDisplay() {
+  document.getElementById('psuVoltageText').textContent = `${state.psuVoltage.toFixed(1)}V`;
+  const badge = document.getElementById('psuStatusBadge');
+  badge.textContent = state.psuOn ? 'روشن' : 'خاموش';
+  badge.className = `psu-status ${state.psuOn ? 'on' : 'off'}`;
+}
+
+function updatePsuTerminalButtons() {
+  document.getElementById('psuVccBtn').classList.toggle('active', state.pendingPsuTerminal === 'vcc');
+  document.getElementById('psuGndBtn').classList.toggle('active', state.pendingPsuTerminal === 'gnd');
+}
+
+function renderSubOptions() {
+  const container = document.getElementById('subOptions');
+  if (state.activeTool === 'wire') {
+    const activeWire = WIRE_COLORS.find(c => c.value === state.wireColor) || WIRE_COLORS[0];
+    container.innerHTML = `
+      <label class="hint-text" style="margin-top:0">رنگ سیم رابط / سوسماری:</label>
+      <div class="color-swatches">
+        ${WIRE_COLORS.map(c => `
+          <button class="swatch ${state.wireColor === c.value ? 'active' : ''}"
+            style="background:${c.value}" title="${c.name}"
+            onclick="selectWireColor('${c.value}')"></button>
+        `).join('')}
+      </div>
+      <div class="wire-role-box">
+        <div><strong>${activeWire.name}:</strong> ${activeWire.role}</div>
+        <div class="wire-role-list">
+          ${WIRE_COLORS.map(c => `<span>• <strong>${c.name}:</strong> ${c.role}</span>`).join('')}
+        </div>
+      </div>
+    `;
+  } else if (state.activeTool === 'led') {
+    container.innerHTML = `
+      <label class="hint-text" style="margin-top:0">رنگ ال‌ای‌دی:</label>
+      <div class="color-swatches">
+        ${LED_COLORS.map(c => `
+          <button class="swatch ${state.ledColor === c.value ? 'active' : ''}"
+            style="background:${c.value}" title="${c.name}"
+            onclick="selectLedColor('${c.value}')"></button>
+        `).join('')}
+      </div>
+    `;
+  } else if (state.activeTool === 'resistor') {
+    container.innerHTML = `
+      <div class="control-group" style="margin-bottom:0">
+        <label>مقدار مقاومت:</label>
+        <select class="select-control" onchange="selectResistor(this.value)">
+          ${RESISTOR_TYPES.map((r, i) => `
+            <option value="${i}" ${state.resistorIdx === i ? 'selected' : ''}>${r.label}</option>
+          `).join('')}
+        </select>
+      </div>
+    `;
+  } else if (state.activeTool === 'ic') {
+    container.innerHTML = `
+      <div class="control-group" style="margin-bottom:0">
+        <label>مدل آی‌سی (سری 74xx):</label>
+        <input type="text" id="icSearch" class="select-control search-input" placeholder="جستجوی نام یا کد آی‌سی (مثلاً 7408 یا AND)..." />
+        <select id="icSelect" class="select-control" onchange="selectIcType(this.value)">
+          ${Object.entries(IC_SPECS).map(([code, spec]) => `
+            <option value="${code}" ${state.icType === code ? 'selected' : ''}>${spec.name}</option>
+          `).join('')}
+        </select>
+      </div>
+      <p id="icDescText" class="hint-text">${IC_SPECS[state.icType].desc}</p>
+    `;
+    document.getElementById('icSearch')?.addEventListener('input', (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      const sel = document.getElementById('icSelect');
+      const matches = Object.entries(IC_SPECS).filter(([code, spec]) =>
+        code.toLowerCase().includes(q) || spec.name.toLowerCase().includes(q) || spec.desc.toLowerCase().includes(q)
+      );
+      if (matches.length > 0) {
+        sel.innerHTML = matches.map(([code, spec]) =>
+          `<option value="${code}" ${state.icType === code ? 'selected' : ''}>${spec.name}</option>`
+        ).join('');
+        if (!matches.some(([code]) => code === state.icType)) {
+          state.icType = matches[0][0];
+          sel.value = state.icType;
+          document.getElementById('icDescText').textContent = IC_SPECS[state.icType].desc;
+        }
+      } else {
+        sel.innerHTML = `<option value="${state.icType}">آی‌سی یافت نشد</option>`;
+      }
+    });
+  } else {
+    container.innerHTML = `<p class="hint-text" style="margin-top:0">روی قطعه یا سیم سه‌بعدی کلیک کنید.</p>`;
+  }
+}
+
+window.selectWireColor = (c) => { state.wireColor = c; renderSubOptions(); };
+window.selectLedColor = (c) => { state.ledColor = c; renderSubOptions(); };
+window.selectResistor = (i) => { state.resistorIdx = parseInt(i, 10); };
+window.selectIcType = (code) => { state.icType = code; renderSubOptions(); };
+
+function updateToolHint() {
+  const hints = {
+    wire: 'ابزار «سیم رابط» فعال است. دو سوراخ روی بردبرد سه‌بعدی را کلیک کنید تا سیم خمیده نصب شود.',
+    switch: 'ابزار «کلید ورودی» فعال است. روی یک سوراخ کلیک کنید تا کلید سه‌بعدی 0/1 قرار گیرد.',
+    led: 'ابزار «ال‌ای‌دی» فعال است. ابتدا سوراخ آند (+) و سپس سوراخ کاتد (−) را کلیک کنید.',
+    resistor: 'ابزار «مقاومت» فعال است. دو سوراخ را برای دو سر مقاومت سه‌بعدی کلیک کنید.',
+    ic: 'ابزار «آی‌سی» فعال است. روی سوراخ ردیف E یا F کلیک کنید تا آی‌سی ۱۴ پایه روی شیار میانی نصب شود.',
+    delete: 'ابزار «حذف» فعال است. روی هر قطعه یا سیم سه‌بعدی کلیک کنید تا حذف شود.'
+  };
+  setStatus(hints[state.activeTool] || '');
+}
+
+function setStatus(msg) {
+  document.getElementById('statusMessage').textContent = msg;
+}
+
+// ============================================================
+// Three.js 3D Scene Setup
+// ============================================================
+function init3DScene() {
+  const canvas = document.getElementById('canvas3d');
+  const stage = document.getElementById('boardStage');
+
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color('#090e1a');
+
+  camera = new THREE.PerspectiveCamera(42, stage.clientWidth / stage.clientHeight, 0.1, 150);
+  camera.position.set(0, 14, 15);
+
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  renderer.setSize(stage.clientWidth, stage.clientHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+  controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.08;
+  controls.maxPolarAngle = Math.PI / 2 - 0.06;
+  controls.minDistance = 6;
+  controls.maxDistance = 42;
+  // Right-click or middle-click or Alt+drag rotates; let's allow normal drag to rotate and click (<5px move) to interact!
+
+  // Lights
+  const hemi = new THREE.HemisphereLight(0xe2e8f0, 0x1e293b, 1.15);
+  scene.add(hemi);
+
+  const dirLight = new THREE.DirectionalLight(0xffffff, 1.35);
+  dirLight.position.set(10, 22, 14);
+  dirLight.castShadow = true;
+  dirLight.shadow.mapSize.set(2048, 2048);
+  dirLight.shadow.camera.left = -25;
+  dirLight.shadow.camera.right = 25;
+  dirLight.shadow.camera.top = 15;
+  dirLight.shadow.camera.bottom = -15;
+  scene.add(dirLight);
+
+  // Lab Workbench Grid
+  const benchGeo = new THREE.PlaneGeometry(90, 60);
+  const benchMat = new THREE.MeshStandardMaterial({ color: 0x0b1220, roughness: 0.9 });
+  const bench = new THREE.Mesh(benchGeo, benchMat);
+  bench.rotation.x = -Math.PI / 2;
+  bench.position.y = -0.35;
+  bench.receiveShadow = true;
+  scene.add(bench);
+
+  const gridHelper = new THREE.GridHelper(80, 40, 0x1e293b, 0x162033);
+  gridHelper.position.y = -0.34;
+  scene.add(gridHelper);
+
+  boardGroup = new THREE.Group();
+  componentsGroup = new THREE.Group();
+  scene.add(boardGroup);
+  scene.add(componentsGroup);
+
+  raycaster = new THREE.Raycaster();
+  pointer = new THREE.Vector2();
+
+  // Pointer Events (distinguish click vs orbit drag)
+  let downPos = { x: 0, y: 0 };
+  canvas.addEventListener('pointerdown', (e) => {
+    downPos = { x: e.clientX, y: e.clientY };
+  });
+  canvas.addEventListener('pointerup', (e) => {
+    const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
+    if (dist < 6 && e.button === 0) {
+      onCanvasClick(e);
+    }
+  });
+  canvas.addEventListener('pointermove', onCanvasHover);
+  window.addEventListener('resize', onWindowResize);
+}
+
+function onWindowResize() {
+  const stage = document.getElementById('boardStage');
+  if (!stage || !renderer || !camera || stage.clientWidth === 0) return;
+  camera.aspect = stage.clientWidth / stage.clientHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(stage.clientWidth, stage.clientHeight);
+}
+
+function animate() {
+  requestAnimationFrame(animate);
+  controls.update();
+  renderer.render(scene, camera);
+}
+
+// ============================================================
+// 3D Breadboard & Bench PSU Builder
+// ============================================================
+function getBoardConfig() {
+  switch (state.boardType) {
+    case '170': return { cols: 17, hasRails: false, railGroups: 0, totalHoles: 170 };
+    case '270': return { cols: 27, hasRails: false, railGroups: 0, totalHoles: 270 };
+    case '400': return { cols: 30, hasRails: true, railGroups: 5, totalHoles: 400 };
+    case '630': return { cols: 63, hasRails: false, railGroups: 0, totalHoles: 630 };
+    case '800': return { cols: 60, hasRails: true, railGroups: 10, totalHoles: 800 };
+    default:    return { cols: 63, hasRails: true, railGroups: 10, totalHoles: 830 };
+  }
+}
+
+function build3DBreadboard() {
+  // Clear old board meshes
+  while (boardGroup.children.length > 0) {
+    boardGroup.remove(boardGroup.children[0]);
+  }
+  state.holes = [];
+  state.holeById.clear();
+
+  const cfg = getBoardConfig();
+  const boardWidth = cfg.cols * PITCH + 2.2;
+  const boardDepth = cfg.hasRails ? 9.6 : 6.8;
+  const boardHeight = 0.65;
+
+  // Main ABS Plastic Body
+  const bodyGeo = new THREE.BoxGeometry(boardWidth, boardHeight, boardDepth);
+  const bodyMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.45, metalness: 0.05 });
+  const body = new THREE.Mesh(bodyGeo, bodyMat);
+  body.position.y = -boardHeight / 2;
+  body.castShadow = true;
+  body.receiveShadow = true;
+  boardGroup.add(body);
+
+  // Central DIP Ravine Groove
+  const ravineGeo = new THREE.BoxGeometry(boardWidth - 0.8, 0.12, 0.55);
+  const ravineMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.7 });
+  const ravine = new THREE.Mesh(ravineGeo, ravineMat);
+  ravine.position.set(0, -0.02, 0);
+  boardGroup.add(ravine);
+
+  const startX = -((cfg.cols - 1) * PITCH) / 2;
+
+  // Helper to register a hole
+  const addHole = (holeId, netId, x, z) => {
+    const idx = state.holes.length;
+    const h = { index: idx, holeId, netId, pos: new THREE.Vector3(x, 0.01, z) };
+    state.holes.push(h);
+    state.holeById.set(holeId, h);
+  };
+
+  // Main Rows A-E (top, negative Z) and F-J (bottom, positive Z)
+  const topRows = ['A', 'B', 'C', 'D', 'E'];
+  const botRows = ['F', 'G', 'H', 'I', 'J'];
+
+  for (let c = 1; c <= cfg.cols; c++) {
+    const x = startX + (c - 1) * PITCH;
+    topRows.forEach((r, ri) => {
+      const z = -0.65 - (4 - ri) * PITCH; // E is closest to ravine (-0.65), A is -2.85
+      addHole(`${r}${c}`, `col-${c}-top`, x, z);
+    });
+    botRows.forEach((r, ri) => {
+      const z = 0.65 + ri * PITCH; // F is closest to ravine (+0.65), J is +2.85
+      addHole(`${r}${c}`, `col-${c}-bot`, x, z);
+    });
+  }
+
+  // Power Rails (Top & Bottom)
+  if (cfg.hasRails) {
+    const addRailStripe = (z, colorHex) => {
+      const stripe = new THREE.Mesh(
+        new THREE.BoxGeometry(boardWidth - 1.2, 0.02, 0.08),
+        new THREE.MeshBasicMaterial({ color: colorHex })
+      );
+      stripe.position.set(0, 0.005, z);
+      boardGroup.add(stripe);
+    };
+
+    // Top rail (-Z)
+    addRailStripe(-4.35, 0xef4444);
+    addRailStripe(-3.35, 0x3b82f6);
+    // Bottom rail (+Z)
+    addRailStripe(3.35, 0xef4444);
+    addRailStripe(4.35, 0x3b82f6);
+
+    const railWidth = (cfg.cols - 1) * PITCH;
+    const totalRailHoles = cfg.railGroups * 5;
+    const step = railWidth / Math.max(1, totalRailHoles + (cfg.railGroups - 1) * 0.6);
+
+    const buildRailHoles = (posName, zPos, zNeg) => {
+      let cursorX = startX;
+      for (let g = 0; g < cfg.railGroups; g++) {
+        for (let h = 0; h < 5; h++) {
+          const idx = g * 5 + h + 1;
+          addHole(`rail-${posName}-pos-${idx}`, `rail-${posName}-pos`, cursorX, zPos);
+          addHole(`rail-${posName}-neg-${idx}`, `rail-${posName}-neg`, cursorX, zNeg);
+          cursorX += step;
+        }
+        cursorX += step * 0.6;
+      }
+    };
+
+    buildRailHoles('top', -4.05, -3.6);
+    buildRailHoles('bot', 3.6, 4.05);
+  }
+
+  // Create InstancedMesh for all holes
+  const holeGeo = new THREE.BoxGeometry(0.28, 0.06, 0.28);
+  const holeMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 });
+  holesMesh = new THREE.InstancedMesh(holeGeo, holeMat, state.holes.length);
+  holesMesh.instanceMatrix.setUsage(THREE.StaticDrawUsage);
+
+  const dummy = new THREE.Object3D();
+  const defaultColor = new THREE.Color(0x1a202c);
+  state.holes.forEach((h, i) => {
+    dummy.position.copy(h.pos);
+    dummy.updateMatrix();
+    holesMesh.setMatrixAt(i, dummy.matrix);
+    holesMesh.setColorAt(i, defaultColor);
+  });
+  holesMesh.instanceMatrix.needsUpdate = true;
+  if (holesMesh.instanceColor) holesMesh.instanceColor.needsUpdate = true;
+  boardGroup.add(holesMesh);
+
+  // 3D Lab Power Supply Unit sitting behind the breadboard
+  build3DPowerSupply(boardDepth);
+
+  // Adjust camera nicely for board size
+  if (state.boardType === '170') {
+    setCameraView(0, 10, 10);
+  } else if (state.boardType === '400') {
+    setCameraView(0, 13, 13);
+  } else {
+    setCameraView(0, 15, 16);
+  }
+}
+
+function build3DPowerSupply(boardDepth) {
+  const psuZ = -boardDepth / 2 - 2.6;
+  const psuGroup = new THREE.Group();
+  psuGroup.position.set(-4, 0.7, psuZ);
+
+  const chassis = new THREE.Mesh(
+    new THREE.BoxGeometry(6.5, 2.1, 3.2),
+    new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.5, metalness: 0.2 })
+  );
+  chassis.castShadow = true;
+  psuGroup.add(chassis);
+
+  // Digital LCD Screen on PSU
+  const screen = new THREE.Mesh(
+    new THREE.BoxGeometry(2.6, 0.9, 0.1),
+    new THREE.MeshBasicMaterial({ color: 0x0284c7 })
+  );
+  screen.position.set(-1.3, 0.35, 1.58);
+  psuGroup.add(screen);
+
+  // Red + and Black - Banana Jacks
+  const jackGeo = new THREE.CylinderGeometry(0.22, 0.22, 0.35, 16);
+  const vccJack = new THREE.Mesh(jackGeo, new THREE.MeshStandardMaterial({ color: 0xdc2626 }));
+  vccJack.rotation.x = Math.PI / 2;
+  vccJack.position.set(1.3, -0.3, 1.7);
+  psuGroup.add(vccJack);
+
+  const gndJack = new THREE.Mesh(jackGeo, new THREE.MeshStandardMaterial({ color: 0x0f172a }));
+  gndJack.rotation.x = Math.PI / 2;
+  gndJack.position.set(2.3, -0.3, 1.7);
+  psuGroup.add(gndJack);
+
+  boardGroup.add(psuGroup);
+
+  psuVccJackPos = new THREE.Vector3(-4 + 1.3, 0.4, psuZ + 1.75);
+  psuGndJackPos = new THREE.Vector3(-4 + 2.3, 0.4, psuZ + 1.75);
+}
+
+// ============================================================
+// Raycasting & 3D Interactions
+// ============================================================
+function updatePointer(e) {
+  const rect = renderer.domElement.getBoundingClientRect();
+  pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+  pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+}
+
+function onCanvasHover(e) {
+  updatePointer(e);
+  raycaster.setFromCamera(pointer, camera);
+
+  const tooltip = document.getElementById('holeTooltip');
+  const stageRect = document.getElementById('boardStage').getBoundingClientRect();
+
+  const hits = raycaster.intersectObject(holesMesh, false);
+  if (hits.length > 0) {
+    const hole = state.holes[hits[0].instanceId];
+    if (state.hoveredHoleId !== hole.holeId) {
+      state.hoveredHoleId = hole.holeId;
+      updateHoleColors();
+    }
+    tooltip.textContent = hole.holeId;
+    tooltip.style.left = `${e.clientX - stageRect.left}px`;
+    tooltip.style.top = `${e.clientY - stageRect.top}px`;
+    tooltip.classList.remove('hidden');
+  } else {
+    if (state.hoveredHoleId !== null) {
+      state.hoveredHoleId = null;
+      updateHoleColors();
+    }
+    tooltip.classList.add('hidden');
+  }
+}
+
+function onCanvasClick(e) {
+  updatePointer(e);
+  raycaster.setFromCamera(pointer, camera);
+
+  // Check if user clicked a placed 3D component (Switch toggle or Delete mode)
+  const compHits = raycaster.intersectObjects(componentsGroup.children, true);
+  if (compHits.length > 0) {
+    let obj = compHits[0].object;
+    while (obj && !obj.userData?.kind) {
+      obj = obj.parent;
+    }
+    if (obj && obj.userData?.kind) {
+      const { kind, id } = obj.userData;
+      if (state.activeTool === 'delete') {
+        if (kind === 'wire') state.wires = state.wires.filter(x => x.id !== id);
+        if (kind === 'ic') state.ics = state.ics.filter(x => x.id !== id);
+        if (kind === 'led') state.leds = state.leds.filter(x => x.id !== id);
+        if (kind === 'resistor') state.resistors = state.resistors.filter(x => x.id !== id);
+        if (kind === 'switch') state.switches = state.switches.filter(x => x.id !== id);
+        updateSimulation();
+        return;
+      }
+      if (kind === 'switch') {
+        const sw = state.switches.find(s => s.id === id);
+        if (sw) {
+          sw.value = sw.value === 1 ? 0 : 1;
+          updateSimulation();
+          return;
+        }
+      }
+      if (kind === 'ic') {
+        const ic = state.ics.find(x => x.id === id);
+        if (ic) {
+          setStatus(`${IC_SPECS[ic.type].name}: ${IC_SPECS[ic.type].desc} | تغذیه: ${ic.powered ? 'متصل ✓' : 'قطع'}`);
+          return;
+        }
+      }
+    }
+  }
+
+  // Otherwise check breadboard holes
+  const holeHits = raycaster.intersectObject(holesMesh, false);
+  if (holeHits.length > 0) {
+    const hole = state.holes[holeHits[0].instanceId];
+    handleHoleClick(hole.holeId);
+  }
+}
+
+function handleHoleClick(holeId) {
+  // 1. PSU Alligator Clips
+  if (state.pendingPsuTerminal) {
+    if (state.pendingPsuTerminal === 'vcc') {
+      state.psuVccHole = holeId;
+      setStatus(`گیره سوسماری قرمز (+VCC) به ${holeId} متصل شد.`);
+    } else {
+      state.psuGndHole = holeId;
+      setStatus(`گیره سوسماری مشکی (GND) به ${holeId} متصل شد.`);
+    }
+    state.pendingPsuTerminal = null;
+    updatePsuTerminalButtons();
+    updateSimulation();
+    return;
+  }
+
+  // 2. Logic Input Switch
+  if (state.activeTool === 'switch') {
+    const existing = state.switches.find(s => s.hole === holeId);
+    if (existing) {
+      existing.value = existing.value === 1 ? 0 : 1;
+    } else {
+      state.switches.push({ id: nextId('sw'), hole: holeId, value: 0 });
+      setStatus(`کلید سه‌بعدی روی ${holeId} نصب شد. برای تغییر 0/1 رویش کلیک کنید.`);
+    }
+    updateSimulation();
+    return;
+  }
+
+  // 3. 14-pin or 16-pin DIP IC
+  if (state.activeTool === 'ic') {
+    const match = holeId.match(/^([A-J])(\d+)$/);
+    if (!match) {
+      setStatus('آی‌سی فقط روی ردیف‌های میانی (E یا F) قابل نصب است.');
+      return;
+    }
+    const startCol = parseInt(match[2], 10);
+    const spec = IC_SPECS[state.icType];
+    const pinCount = spec.pins || 14;
+    const spanCols = (pinCount / 2) - 1;
+    const cfg = getBoardConfig();
+    if (startCol + spanCols > cfg.cols) {
+      setStatus(`فضای کافی در سمت راست برای نصب آی‌سی ${pinCount} پایه وجود ندارد.`);
+      return;
+    }
+    const overlap = state.ics.some(ic => {
+      const otherSpan = ((IC_SPECS[ic.type]?.pins || 14) / 2) - 1;
+      return !(startCol + spanCols < ic.startCol || startCol > ic.startCol + otherSpan);
+    });
+    if (overlap) {
+      setStatus('این محل با یک آی‌سی دیگر تداخل دارد.');
+      return;
+    }
+    state.ics.push({ id: nextId('ic'), type: state.icType, startCol });
+    setStatus(`آی‌سی سه‌بعدی ${spec.name} از ستون ${startCol} تا ${startCol + spanCols} نصب شد.`);
+    updateSimulation();
+    return;
+  }
+
+  // 4. Two-Hole Tools: Wire, LED, Resistor
+  if (['wire', 'led', 'resistor'].includes(state.activeTool)) {
+    if (!state.pendingStartHole) {
+      state.pendingStartHole = holeId;
+      const label = state.activeTool === 'led' ? 'آند (+)' : 'نقطه اول';
+      setStatus(`${label} انتخاب شد (${holeId}). حالا نقطه دوم را کلیک کنید.`);
+      updateHoleColors();
+      return;
+    }
+
+    const startHole = state.pendingStartHole;
+    state.pendingStartHole = null;
+
+    if (startHole === holeId) {
+      setStatus('نقطه شروع و پایان نمی‌توانند یکسان باشند.');
+      updateHoleColors();
+      return;
+    }
+
+    if (state.activeTool === 'wire') {
+      state.wires.push({ id: nextId('w'), from: startHole, to: holeId, color: state.wireColor });
+      setStatus(`سیم رابط سه‌بعدی بین ${startHole} و ${holeId} وصل شد.`);
+    } else if (state.activeTool === 'led') {
+      state.leds.push({ id: nextId('led'), anode: startHole, cathode: holeId, color: state.ledColor });
+      setStatus(`ال‌ای‌دی سه‌بعدی نصب شد: آند (+) روی ${startHole} و کاتد (−) روی ${holeId}.`);
+    } else if (state.activeTool === 'resistor') {
+      state.resistors.push({ id: nextId('res'), holeA: startHole, holeB: holeId, specIdx: state.resistorIdx });
+      setStatus(`مقاومت سه‌بعدی ${RESISTOR_TYPES[state.resistorIdx].label} بین ${startHole} و ${holeId} نصب شد.`);
+    }
+    updateSimulation();
+  }
+}
+
+function clearBoardData() {
+  state.wires = [];
+  state.switches = [];
+  state.leds = [];
+  state.resistors = [];
+  state.ics = [];
+  state.psuVccHole = null;
+  state.psuGndHole = null;
+  state.pendingStartHole = null;
+}
+
+// ============================================================
+// Digital Logic Simulation Engine
+// ============================================================
+function getIcPinHole(ic, pin) {
+  const pinCount = IC_SPECS[ic.type]?.pins || 14;
+  const half = pinCount / 2;
+  if (pin >= 1 && pin <= half) return `F${ic.startCol + (pin - 1)}`;
+  return `E${ic.startCol + (pinCount - pin)}`;
+}
+
+function buildConnectedGroups() {
+  const parent = new Map();
+  const find = (x) => {
+    if (!parent.has(x)) parent.set(x, x);
+    if (parent.get(x) !== x) parent.set(x, find(parent.get(x)));
+    return parent.get(x);
+  };
+  const union = (a, b) => {
+    const ra = find(a);
+    const rb = find(b);
+    if (ra !== rb) parent.set(ra, rb);
+  };
+
+  state.holes.forEach(h => find(h.netId));
+  state.wires.forEach(w => {
+    const h1 = state.holeById.get(w.from);
+    const h2 = state.holeById.get(w.to);
+    if (h1 && h2) union(h1.netId, h2.netId);
+  });
+  state.resistors.forEach(r => {
+    const h1 = state.holeById.get(r.holeA);
+    const h2 = state.holeById.get(r.holeB);
+    if (h1 && h2) union(h1.netId, h2.netId);
+  });
+
+  return { find };
+}
+
+function evalGate(type, inputs) {
+  if (inputs.some(v => v === null)) return null;
+  switch (type) {
+    case 'NOT':  return inputs[0] === 1 ? 0 : 1;
+    case 'BUF':  return inputs[0] === 1 ? 1 : 0;
+    case 'AND':  return inputs.every(v => v === 1) ? 1 : 0;
+    case 'OR':   return inputs.some(v => v === 1) ? 1 : 0;
+    case 'NAND': return inputs.every(v => v === 1) ? 0 : 1;
+    case 'NOR':  return inputs.some(v => v === 1) ? 0 : 1;
+    case 'XOR':  return (inputs.reduce((s, v) => s + v, 0) % 2 === 1) ? 1 : 0;
+    case 'XNOR': return (inputs.reduce((s, v) => s + v, 0) % 2 === 0) ? 1 : 0;
+    default: return null;
+  }
+}
+
+function updateSimulation() {
+  const { find } = buildConnectedGroups();
+  const groupState = new Map();
+  const alerts = [];
+
+  const setGroup = (holeId, level) => {
+    const h = state.holeById.get(holeId);
+    if (!h) return;
+    const root = find(h.netId);
+    const cur = groupState.get(root);
+    if (!cur || cur === 'FLOAT') groupState.set(root, level);
+  };
+
+  const getGroup = (holeId) => {
+    const h = state.holeById.get(holeId);
+    if (!h) return 'FLOAT';
+    return groupState.get(find(h.netId)) || 'FLOAT';
+  };
+
+  const psuActive = state.psuOn && state.psuVoltage >= 3.0;
+  if (state.psuOn && state.psuVoltage > 5.5 && state.ics.length > 0) {
+    alerts.push('هشدار: ولتاژ منبع تغذیه بالای ۵.۵ ولت است و به آی‌سی‌های TTL آسیب می‌زند!');
+  }
+
+  if (psuActive) {
+    if (state.psuVccHole) setGroup(state.psuVccHole, 'HIGH');
+    if (state.psuGndHole) setGroup(state.psuGndHole, 'LOW');
+  }
+
+  state.switches.forEach(sw => {
+    setGroup(sw.hole, sw.value === 1 ? 'HIGH' : 'LOW');
+  });
+
+  for (let pass = 0; pass < 8; pass++) {
+    state.ics.forEach(ic => {
+      const spec = IC_SPECS[ic.type];
+      const pinCount = spec.pins || 14;
+      const vccPin = spec.vccPin || pinCount;
+      const gndPin = spec.gndPin || (pinCount / 2);
+      const vccHole = getIcPinHole(ic, vccPin);
+      const gndHole = getIcPinHole(ic, gndPin);
+      const hasPower = psuActive &&
+        state.psuVoltage <= 5.5 &&
+        getGroup(vccHole) === 'HIGH' &&
+        getGroup(gndHole) === 'LOW';
+
+      ic.powered = hasPower;
+      ic.burned = state.psuOn && state.psuVoltage > 5.5 &&
+        getGroup(vccHole) === 'HIGH' && getGroup(gndHole) === 'LOW';
+
+      if (!hasPower) return;
+
+      IC_SPECS[ic.type].gates.forEach(g => {
+        const inVals = g.in.map(p => {
+          const st = getGroup(getIcPinHole(ic, p));
+          if (st === 'HIGH') return 1;
+          if (st === 'LOW') return 0;
+          return null;
+        });
+        const outVal = evalGate(g.type, inVals);
+        if (outVal !== null) {
+          setGroup(getIcPinHole(ic, g.out), outVal === 1 ? 'HIGH' : 'LOW');
+        }
+      });
+    });
+  }
+
+  let ledWithoutResistor = false;
+  state.leds.forEach(led => {
+    const a = getGroup(led.anode);
+    const c = getGroup(led.cathode);
+    led.lit = (a === 'HIGH' && c === 'LOW');
+    if (led.lit && state.resistors.length === 0) ledWithoutResistor = true;
+  });
+
+  if (ledWithoutResistor) {
+    alerts.push('توصیه آزمایشگاهی: برای جلوگیری از سوختن LED، یک مقاومت ۲۲۰ یا ۳۳۰ اهم در مسیر آن قرار دهید.');
+  }
+
+  state.holeState.clear();
+  state.holes.forEach(h => {
+    state.holeState.set(h.holeId, getGroup(h.holeId));
+  });
+
+  const banner = document.getElementById('alertBanner');
+  if (alerts.length > 0) {
+    banner.textContent = alerts[0];
+    banner.classList.remove('hidden');
+  } else {
+    banner.classList.add('hidden');
+  }
+
+  const cfg = getBoardConfig();
+  const compCount = state.ics.length + state.leds.length + state.resistors.length + state.switches.length;
+  document.getElementById('boardStats').textContent =
+    `سوراخ‌ها: ${cfg.totalHoles} | قطعات: ${compCount} | سیم‌ها: ${state.wires.length}`;
+
+  updateHoleColors();
+  render3DComponents();
+}
+
+function updateHoleColors() {
+  if (!holesMesh) return;
+  const hoverNet = state.hoveredHoleId ? state.holeById.get(state.hoveredHoleId)?.netId : null;
+
+  const colDefault = new THREE.Color(0x1a202c);
+  const colHover = new THREE.Color(0xfacc15);
+  const colStart = new THREE.Color(0xf97316);
+  const colHigh = new THREE.Color(0xef4444);
+  const colLow = new THREE.Color(0x3b82f6);
+
+  state.holes.forEach((h, i) => {
+    let c = colDefault;
+    const st = state.holeState.get(h.holeId);
+    if (st === 'HIGH') c = colHigh;
+    else if (st === 'LOW') c = colLow;
+    if (hoverNet && h.netId === hoverNet) c = colHover;
+    if (state.pendingStartHole === h.holeId) c = colStart;
+    holesMesh.setColorAt(i, c);
+  });
+  if (holesMesh.instanceColor) holesMesh.instanceColor.needsUpdate = true;
+}
+
+// ============================================================
+// 3D Component Mesh Builders
+// ============================================================
+function render3DComponents() {
+  while (componentsGroup.children.length > 0) {
+    componentsGroup.remove(componentsGroup.children[0]);
+  }
+
+  const pinMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.85, roughness: 0.25 });
+
+  // 1. 3D Jumper Wires
+  state.wires.forEach(w => {
+    const h1 = state.holeById.get(w.from);
+    const h2 = state.holeById.get(w.to);
+    if (!h1 || !h2) return;
+
+    const p1 = h1.pos.clone();
+    const p2 = h2.pos.clone();
+    const dist = p1.distanceTo(p2);
+    const arcH = Math.min(2.6, 0.5 + dist * 0.22);
+    const mid = p1.clone().add(p2).multiplyScalar(0.5);
+    mid.y += arcH;
+
+    const curve = new THREE.CatmullRomCurve3([
+      p1.clone().add(new THREE.Vector3(0, 0.05, 0)),
+      p1.clone().add(new THREE.Vector3(0, arcH * 0.65, 0)),
+      mid,
+      p2.clone().add(new THREE.Vector3(0, arcH * 0.65, 0)),
+      p2.clone().add(new THREE.Vector3(0, 0.05, 0))
+    ]);
+
+    const tube = new THREE.Mesh(
+      new THREE.TubeGeometry(curve, 24, 0.065, 8, false),
+      new THREE.MeshStandardMaterial({ color: w.color, roughness: 0.4 })
+    );
+    tube.castShadow = true;
+    tube.userData = { kind: 'wire', id: w.id };
+    componentsGroup.add(tube);
+  });
+
+  // 2. 3D Alligator Clip Leads from Power Supply
+  const drawAlligator = (startPos, holeId, colorHex) => {
+    const h = state.holeById.get(holeId);
+    if (!h) return;
+    const endPos = h.pos.clone();
+    const mid = startPos.clone().add(endPos).multiplyScalar(0.5);
+    mid.y += 1.8;
+
+    const curve = new THREE.CatmullRomCurve3([startPos, mid, endPos.clone().add(new THREE.Vector3(0, 0.2, 0))]);
+    const cable = new THREE.Mesh(
+      new THREE.TubeGeometry(curve, 24, 0.075, 8, false),
+      new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.5 })
+    );
+    cable.castShadow = true;
+    componentsGroup.add(cable);
+
+    // Metallic alligator jaw
+    const clip = new THREE.Mesh(
+      new THREE.ConeGeometry(0.14, 0.45, 6),
+      pinMat
+    );
+    clip.position.copy(endPos).add(new THREE.Vector3(0, 0.22, 0));
+    clip.rotation.x = Math.PI;
+    componentsGroup.add(clip);
+  };
+
+  if (state.psuVccHole) drawAlligator(psuVccJackPos, state.psuVccHole, 0xef4444);
+  if (state.psuGndHole) drawAlligator(psuGndJackPos, state.psuGndHole, 0x1e293b);
+
+  // 3. 3D 14-Pin / 16-Pin DIP ICs
+  state.ics.forEach(ic => {
+    const pinCount = IC_SPECS[ic.type]?.pins || 14;
+    const spanCols = (pinCount / 2) - 1;
+    const hLeft = state.holeById.get(`E${ic.startCol}`);
+    const hRight = state.holeById.get(`F${ic.startCol + spanCols}`);
+    if (!hLeft || !hRight) return;
+
+    const center = hLeft.pos.clone().add(hRight.pos).multiplyScalar(0.5);
+    const width = spanCols * PITCH + 0.45;
+    const depth = 1.05;
+    const height = 0.42;
+
+    const icGroup = new THREE.Group();
+    icGroup.userData = { kind: 'ic', id: ic.id };
+
+    // IC Epoxy Body with Canvas Label
+    const tex = createIcLabelTexture(ic.type);
+    const topMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.45 });
+    const sideMat = new THREE.MeshStandardMaterial({ color: ic.burned ? 0x450a0a : 0x111827, roughness: 0.5 });
+    const icMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(width, height, depth),
+      [sideMat, sideMat, topMat, sideMat, sideMat, sideMat]
+    );
+    icMesh.position.set(center.x, 0.35, center.z);
+    icMesh.castShadow = true;
+    icGroup.add(icMesh);
+
+    // Metallic Pins dipping into E & F rows
+    const pinGeo = new THREE.BoxGeometry(0.08, 0.38, 0.08);
+    for (let p = 1; p <= pinCount; p++) {
+      const pHole = state.holeById.get(getIcPinHole(ic, p));
+      if (!pHole) continue;
+      const pin = new THREE.Mesh(pinGeo, pinMat);
+      pin.position.set(pHole.pos.x, 0.18, pHole.pos.z);
+      icGroup.add(pin);
+    }
+
+    componentsGroup.add(icGroup);
+  });
+
+  // 4. 3D Resistors
+  state.resistors.forEach(r => {
+    const h1 = state.holeById.get(r.holeA);
+    const h2 = state.holeById.get(r.holeB);
+    if (!h1 || !h2) return;
+
+    const p1 = h1.pos.clone();
+    const p2 = h2.pos.clone();
+    const mid = p1.clone().add(p2).multiplyScalar(0.5);
+    const resY = 0.42;
+    const spec = RESISTOR_TYPES[r.specIdx];
+
+    const resGroup = new THREE.Group();
+    resGroup.userData = { kind: 'resistor', id: r.id };
+
+    // Leads
+    const leadCurve = new THREE.CatmullRomCurve3([
+      p1.clone(),
+      p1.clone().add(new THREE.Vector3(0, resY, 0)),
+      p2.clone().add(new THREE.Vector3(0, resY, 0)),
+      p2.clone()
+    ]);
+    const leads = new THREE.Mesh(new THREE.TubeGeometry(leadCurve, 12, 0.035, 6, false), pinMat);
+    resGroup.add(leads);
+
+    // Ceramic Body
+    const body = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.14, 0.14, 0.85, 16),
+      new THREE.MeshStandardMaterial({ color: 0xe7cfa8, roughness: 0.4 })
+    );
+    body.position.set(mid.x, resY, mid.z);
+    const dir = p2.clone().sub(p1).normalize();
+    body.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+    body.castShadow = true;
+    resGroup.add(body);
+
+    // Color Bands
+    spec.bands.forEach((bColor, idx) => {
+      const band = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.146, 0.146, 0.07, 16),
+        new THREE.MeshStandardMaterial({ color: bColor })
+      );
+      const offset = (idx - 1.5) * 0.17;
+      band.position.copy(body.position).add(dir.clone().multiplyScalar(offset));
+      band.quaternion.copy(body.quaternion);
+      resGroup.add(band);
+    });
+
+    componentsGroup.add(resGroup);
+  });
+
+  // 5. 3D LEDs
+  state.leds.forEach(led => {
+    const h1 = state.holeById.get(led.anode);
+    const h2 = state.holeById.get(led.cathode);
+    if (!h1 || !h2) return;
+
+    const mid = h1.pos.clone().add(h2.pos).multiplyScalar(0.5);
+    const ledGroup = new THREE.Group();
+    ledGroup.userData = { kind: 'led', id: led.id };
+
+    // Legs
+    [h1.pos, h2.pos].forEach(p => {
+      const legCurve = new THREE.CatmullRomCurve3([
+        p.clone(),
+        p.clone().add(new THREE.Vector3(0, 0.35, 0)),
+        new THREE.Vector3(mid.x, 0.45, mid.z)
+      ]);
+      const leg = new THREE.Mesh(new THREE.TubeGeometry(legCurve, 8, 0.03, 6, false), pinMat);
+      ledGroup.add(leg);
+    });
+
+    const baseColor = new THREE.Color(led.color);
+    const lensMat = new THREE.MeshStandardMaterial({
+      color: led.lit ? baseColor : 0x64748b,
+      emissive: led.lit ? baseColor : 0x000000,
+      emissiveIntensity: led.lit ? 2.2 : 0,
+      transparent: true,
+      opacity: led.lit ? 0.95 : 0.72,
+      roughness: 0.15
+    });
+
+    const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.36, 20), lensMat);
+    cyl.position.set(mid.x, 0.62, mid.z);
+    ledGroup.add(cyl);
+
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(0.24, 20, 12), lensMat);
+    dome.position.set(mid.x, 0.8, mid.z);
+    ledGroup.add(dome);
+
+    if (led.lit) {
+      const glowLight = new THREE.PointLight(baseColor, 2.5, 4.5);
+      glowLight.position.set(mid.x, 1.0, mid.z);
+      ledGroup.add(glowLight);
+    }
+
+    componentsGroup.add(ledGroup);
+  });
+
+  // 6. 3D Tactile Logic Input Switches
+  state.switches.forEach(sw => {
+    const h = state.holeById.get(sw.hole);
+    if (!h) return;
+
+    const swGroup = new THREE.Group();
+    swGroup.userData = { kind: 'switch', id: sw.id };
+
+    const base = new THREE.Mesh(
+      new THREE.BoxGeometry(0.46, 0.25, 0.46),
+      new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.5 })
+    );
+    base.position.set(h.pos.x, 0.16, h.pos.z);
+    base.castShadow = true;
+    swGroup.add(base);
+
+    const capColor = sw.value === 1 ? 0xef4444 : 0x3b82f6;
+    const cap = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.14, 0.16, 0.22, 16),
+      new THREE.MeshStandardMaterial({
+        color: capColor,
+        emissive: capColor,
+        emissiveIntensity: 0.45
+      })
+    );
+    cap.position.set(h.pos.x, 0.36, h.pos.z);
+    swGroup.add(cap);
+
+    componentsGroup.add(swGroup);
+  });
+}
+
+function createIcLabelTexture(code) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 96;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#111827';
+  ctx.fillRect(0, 0, 256, 96);
+
+  // Notch on left
+  ctx.fillStyle = '#475569';
+  ctx.beginPath();
+  ctx.arc(0, 48, 18, -Math.PI / 2, Math.PI / 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#e2e8f0';
+  ctx.font = 'bold 34px monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(`SN${code}N`, 132, 48);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  return tex;
+}
+
+// ============================================================
+// Preset Lab Circuits
+// ============================================================
+function loadPreset(name) {
+  if (state.boardType === '170') {
+    state.boardType = '830';
+    document.getElementById('breadboardType').value = '830';
+    build3DBreadboard();
+  }
+  clearBoardData();
+
+  state.psuOn = true;
+  state.psuVoltage = 5.0;
+  updatePsuDisplay();
+
+  state.psuVccHole = 'rail-top-pos-1';
+  state.psuGndHole = 'rail-top-neg-1';
+
+  if (name === 'and_gate' || name === 'nand_gate') {
+    const icType = name === 'and_gate' ? '7408' : '7400';
+    state.ics.push({ id: nextId('ic'), type: icType, startCol: 10 });
+    state.wires.push({ id: nextId('w'), from: 'A10', to: 'rail-top-pos-10', color: '#ef4444' });
+    state.wires.push({ id: nextId('w'), from: 'J16', to: 'rail-top-neg-16', color: '#1e293b' });
+    state.switches.push({ id: nextId('sw'), hole: 'J10', value: 1 });
+    state.switches.push({ id: nextId('sw'), hole: 'J11', value: 1 });
+    state.resistors.push({ id: nextId('res'), holeA: 'H12', holeB: 'H20', specIdx: 1 });
+    state.leds.push({
+      id: nextId('led'),
+      anode: 'G20',
+      cathode: 'G22',
+      color: name === 'and_gate' ? '#ef4444' : '#eab308'
+    });
+    state.wires.push({ id: nextId('w'), from: 'J22', to: 'rail-top-neg-22', color: '#1e293b' });
+    setStatus(`مدار سه‌بعدی ${IC_SPECS[icType].name} بارگذاری شد. روی کلیدهای 0/1 کلیک کنید.`);
+  } else if (name === 'not_gate') {
+    state.ics.push({ id: nextId('ic'), type: '7404', startCol: 10 });
+    state.wires.push({ id: nextId('w'), from: 'A10', to: 'rail-top-pos-10', color: '#ef4444' });
+    state.wires.push({ id: nextId('w'), from: 'J16', to: 'rail-top-neg-16', color: '#1e293b' });
+    state.switches.push({ id: nextId('sw'), hole: 'J10', value: 0 });
+    state.resistors.push({ id: nextId('res'), holeA: 'H11', holeB: 'H19', specIdx: 1 });
+    state.leds.push({ id: nextId('led'), anode: 'G19', cathode: 'G21', color: '#22c55e' });
+    state.wires.push({ id: nextId('w'), from: 'J21', to: 'rail-top-neg-21', color: '#1e293b' });
+    setStatus('مدار سه‌بعدی گیت NOT (7404) بارگذاری شد. ورودی ۰ است پس LED روشن است!');
+  }
+
+  updateSimulation();
+}
