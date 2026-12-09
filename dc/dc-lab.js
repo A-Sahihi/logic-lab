@@ -623,8 +623,11 @@ import { solveDC } from "./dc-solver.js";
       const c=componentById(component.dataset.component);
       pushHistory();
       state.selectedId=c.id;
+      renderInspector();
       activeDrag={kind:"component",id:c.id,pointerX:p.x,pointerY:p.y,startX:c.x,startY:c.y};
     } else if(event.target.dataset.dcBg==="1"||event.target.closest("[data-dc-bg]")||event.target===svg){
+      state.selectedId=null;
+      renderInspector();
       activeDrag={kind:"pan",pointerX:p.x,pointerY:p.y,panX:state.panX,panY:state.panY};
     }
     svg.setPointerCapture(event.pointerId);
