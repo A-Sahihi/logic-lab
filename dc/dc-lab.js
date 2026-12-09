@@ -85,9 +85,9 @@ import { solveDC } from "./dc-solver.js";
     pushHistory();
     const id = uid(type === "resistor" ? "R" : "PSU");
     if (type === "resistor") {
-      const nominal = 100;
-      const toleranceEnabled = false;
-      const actual = nominal;
+      const nominal = Number($("dcPlacementResistance").value);
+      const toleranceEnabled = state.toleranceOnPlacement;
+      const actual = nominal * (toleranceEnabled ? (1 + (Math.random() * 0.1 - 0.05)) : 1);
       state.components.push({
         id,type,x,y,rotation:0,nominal,actual,toleranceEnabled,
         tolerance:5, terminals:{a:id+":a",b:id+":b"}
@@ -305,7 +305,9 @@ import { solveDC } from "./dc-solver.js";
     textEl(g,-170,45,"OUTPUT",{class:"dc-label",fill:"#303941","font-size":8,"data-control":"output"});
     svgEl("rect",{x:-196,y:68,width:84,height:22,rx:5,fill:state.output?"#2d8b55":"#56616a",stroke:"#d5dadd","data-control":"output"},g);
     textEl(g,-154,83,state.output?"OUTPUT ON":"OUTPUT OFF",{class:"dc-label",fill:"#fff","font-size":8,"text-anchor":"middle","data-control":"output"});
-    svgEl("rect",{x:-55,y:68,width:100,height:22,rx:5,fill:state.power?"#68747d":"#424a50",stroke:"#d5dadd","data-control":"power"},g);\n    textEl(g,-5,83,state.power?"POWER ON":"POWER OFF",{class:"dc-label",fill:"#fff","font-size":8,"text-anchor":"middle","data-control":"power"});\n    svgEl("rect",{x:75,y:68,width:112,height:22,rx:5,fill:"#3b454e",stroke:"#d5dadd","data-control":"tracking"},g);
+    svgEl("rect",{x:-55,y:68,width:100,height:22,rx:5,fill:state.power?"#68747d":"#424a50",stroke:"#d5dadd","data-control":"power"},g);
+    textEl(g,-5,83,state.power?"POWER ON":"POWER OFF",{class:"dc-label",fill:"#fff","font-size":8,"text-anchor":"middle","data-control":"power"});
+    svgEl("rect",{x:75,y:68,width:112,height:22,rx:5,fill:"#3b454e",stroke:"#d5dadd","data-control":"tracking"},g);
     textEl(g,131,83,state.tracking.toUpperCase(),{class:"dc-label",fill:"#fff","font-size":8,"text-anchor":"middle","data-control":"tracking"});
     const terminals=[
       ["ch2n",-160,"#22262b","CH2−"],["ch2p",-92,"#dc343c","CH2+"],
@@ -456,7 +458,8 @@ import { solveDC } from "./dc-solver.js";
       $("dcPower").addEventListener("change",e=>{pushHistory();state.power=e.target.checked;solveAndRender();});
       $("dcOutput").addEventListener("change",e=>{pushHistory();state.output=e.target.checked;solveAndRender();});
       [["dcCh1V","ch1","voltage"],["dcCh1I","ch1","currentLimit"],["dcCh2V","ch2","voltage"],["dcCh2I","ch2","currentLimit"]].forEach(([id,ch,key])=>{
-        $(id).addEventListener("pointerdown",()=>pushHistory());\n        $(id).addEventListener("input",e=>{
+        $(id).addEventListener("pointerdown",()=>pushHistory());
+        $(id).addEventListener("input",e=>{
           state[ch][key]=Number(e.target.value);
           if (state.tracking==="parallel") {
             state.ch2.voltage=state.ch1.voltage;
@@ -496,7 +499,8 @@ import { solveDC } from "./dc-solver.js";
     const control=event.target.closest("[data-control]");
     if (control) {
       const name=control.dataset.control;
-      if (name==="output") {pushHistory();state.output=!state.output;solveAndRender();return;}\n      if (name==="power") {pushHistory();state.power=!state.power;solveAndRender();return;}
+      if (name==="output") {pushHistory();state.output=!state.output;solveAndRender();return;}
+      if (name==="power") {pushHistory();state.power=!state.power;solveAndRender();return;}
       if (name==="tracking") {
         pushHistory();
         state.tracking=state.tracking==="independent"?"series":state.tracking==="series"?"parallel":"independent";
@@ -547,6 +551,7 @@ import { solveDC } from "./dc-solver.js";
     if (wire) {event.preventDefault();deleteWire(wire.dataset.wire);}
   });
   svg.addEventListener("pointermove",event=>{
+    if(pointers.has(event.pointerId))pointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
     const p=svgPoint(event);
     pointerWorld=p;
     if (wireStart) render();
@@ -571,6 +576,7 @@ import { solveDC } from "./dc-solver.js";
     const p=svgPoint(event);
     if(component){
       const c=componentById(component.dataset.component);
+      pushHistory();
       state.selectedId=c.id;
       activeDrag={kind:"component",id:c.id,pointerX:p.x,pointerY:p.y,startX:c.x,startY:c.y};
     } else if(event.target.dataset.dcBg==="1"||event.target.closest("[data-dc-bg]")||event.target===svg){
@@ -579,6 +585,7 @@ import { solveDC } from "./dc-solver.js";
     svg.setPointerCapture(event.pointerId);
   });
   svg.addEventListener("pointerup",event=>{
+    if(activeDrag?.kind==="palette")return;
     pointers.delete(event.pointerId);
     if(pinchStart && pointers.size<2)pinchStart=null;
     if(activeDrag?.kind==="component"){solveAndRender();}
@@ -674,7 +681,15 @@ import { solveDC } from "./dc-solver.js";
     }catch(e){setToast("JSON نامعتبر یا ناسازگار است.");}
     event.target.value="";
   });
-  $("dcProbeMode").addEventListener("click",()=>{\n    state.probeMode=!state.probeMode;\n    $("dcProbeMode").classList.toggle("dc-primary",state.probeMode);\n    $("dcProbeMode").textContent=state.probeMode?"پروب فعال · انتخاب ترمینال":"پروب آزمایشی";\n    wireStart=null;render();\n  });\n  $("dcPlacementResistance").addEventListener("change",()=>{setToast("مقدار برای ماژول مقاومت بعدی انتخاب شد.");});\n  $("dcTolerancePlacement").addEventListener("change",event=>{state.toleranceOnPlacement=event.target.checked;setToast("تلورانس برای مقاومت‌های بعدی "+(state.toleranceOnPlacement?"فعال شد.":"غیرفعال شد."));});\n  $("dcExperiments").addEventListener("change",()=>{
+  $("dcProbeMode").addEventListener("click",()=>{
+    state.probeMode=!state.probeMode;
+    $("dcProbeMode").classList.toggle("dc-primary",state.probeMode);
+    $("dcProbeMode").textContent=state.probeMode?"پروب فعال · انتخاب ترمینال":"پروب آزمایشی";
+    wireStart=null;render();
+  });
+  $("dcPlacementResistance").addEventListener("change",()=>{setToast("مقدار برای ماژول مقاومت بعدی انتخاب شد.");});
+  $("dcTolerancePlacement").addEventListener("change",event=>{state.toleranceOnPlacement=event.target.checked;setToast("تلورانس برای مقاومت‌های بعدی "+(state.toleranceOnPlacement?"فعال شد.":"غیرفعال شد."));});
+  $("dcExperiments").addEventListener("change",()=>{
     setToast("آزمایش‌های آماده در مرحلهٔ ۵ اضافه می‌شوند.");
     $("dcExperiments").value="";
   });
