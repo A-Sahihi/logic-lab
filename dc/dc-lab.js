@@ -193,7 +193,7 @@ import {
 
   function meterSourcePairs(psu) {
     if(!psu)return [];
-    if(state.tracking==="series")return [[psu.terminals.ch1p,psu.terminals.ch2n]];
+    if(state.tracking==="series")return [[psu.terminals.ch1p,psu.terminals.ch1n],[psu.terminals.ch2p,psu.terminals.ch2n],[psu.terminals.ch1p,psu.terminals.ch2n]];
     return [[psu.terminals.ch1p,psu.terminals.ch1n],[psu.terminals.ch2p,psu.terminals.ch2n]];
   }
 
