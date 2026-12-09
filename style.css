@@ -1892,3 +1892,4 @@ body {
 @media (max-width: 760px) {
   .viewport-drawer.is-collapsed .viewport-drawer-toggle { width: 20px; min-height: 46px; }
 }
+\n.sidebar .panel-card.is-collapsed { min-height: 0; }\n
