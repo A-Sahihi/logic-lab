@@ -1,5 +1,13 @@
 {
   "dependencies": {
     "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.2"
+  },
+  "scripts": {
+    "test:dc": "node tests/run-all.cjs",
+    "test:dc:stage3-4": "node tests/dc-browser-tests.cjs",
+    "test:dc:stage5": "node tests/stage5-browser-tests.cjs"
   }
 }

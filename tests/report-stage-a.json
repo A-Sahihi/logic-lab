@@ -1,0 +1,131 @@
+{
+  "generatedAt": "2026-12-09T23:31:15.652Z",
+  "results": [
+    {
+      "name": "بارگذاری صفحه و نبود خطای Console",
+      "result": "PASS",
+      "evidence": "document.readyState=complete; console errors=0"
+    },
+    {
+      "name": "عملکرد سه تب و حفظ تب‌های قبلی",
+      "result": "PASS",
+      "evidence": "simulator visible; catalog cards=49; DC visible"
+    },
+    {
+      "name": "درگ واقعی قطعه از پالت به میز",
+      "result": "PASS",
+      "evidence": "palette pointer drag placed component; count=1"
+    },
+    {
+      "name": "کلیک دو ترمینال، چند سیم روی یک ترمینال و حذف سیم با کلیک راست",
+      "result": "PASS",
+      "evidence": "3 terminal-pair wires; shared node accepted; contextmenu removed one"
+    },
+    {
+      "name": "Undo و Redo",
+      "result": "PASS",
+      "evidence": "undo restored 3 wires; redo restored 2 wires"
+    },
+    {
+      "name": "ذخیره و بارگذاری localStorage",
+      "result": "PASS",
+      "evidence": "saved and restored 3 components"
+    },
+    {
+      "name": "خروجی و ورودی JSON",
+      "result": "PASS",
+      "evidence": "JSON import/export restored 3 components"
+    },
+    {
+      "name": "حالت‌های Tracking منبع و GND شناور",
+      "result": "PASS",
+      "evidence": "Independent/Series/Parallel selectable; PSU GND remains unconnected"
+    },
+    {
+      "name": "نمایش ریسپانسیو موبایل 390، تبلت و دسکتاپ",
+      "result": "PASS",
+      "evidence": "[{\"width\":390,\"scroll\":390,\"stage\":376},{\"width\":768,\"scroll\":768,\"stage\":544},{\"width\":1440,\"scroll\":1440,\"stage\":896}]"
+    },
+    {
+      "name": "تعامل لمسی شبیه‌سازی‌شده",
+      "result": "PASS",
+      "evidence": "touch tap added one resistor"
+    },
+    {
+      "name": "آزمون‌های پایهٔ حل‌گر DC",
+      "result": "PASS",
+      "evidence": "9 از 9 آزمون موفق بود.; errors=0"
+    },
+    {
+      "name": "قانون اهم: 4V، 100Ω، آمپرمتر 10A و ولت‌متر",
+      "result": "PASS",
+      "evidence": "I=0.04 A (~40mA); V=4 V"
+    },
+    {
+      "name": "اثر مقاومت داخلی 1Ω ورودی mA",
+      "result": "PASS",
+      "evidence": "display=39.6 mA; 1Ω burden included"
+    },
+    {
+      "name": "100Ω و 1kΩ سری با 11V و ورودی mA",
+      "result": "PASS",
+      "evidence": "display=9.99 mA"
+    },
+    {
+      "name": "اهم‌متر 1kΩ و بی‌اثر بودن جریان آزمایشی 1A بر منبع و فیوز",
+      "result": "PASS",
+      "evidence": "1.00 kΩ; PSU remains 4.00V/0.00A; both fuses healthy"
+    },
+    {
+      "name": "اهم‌متر روی مدار متصل به منبع خطا می‌دهد",
+      "result": "PASS",
+      "evidence": "live circuit rejected with safety warning"
+    },
+    {
+      "name": "قطبیت معکوس و نمایش مقدار منفی",
+      "result": "PASS",
+      "evidence": "display=-4.00 V"
+    },
+    {
+      "name": "رنج 200mV روی 4V نمایش 1.",
+      "result": "PASS",
+      "evidence": "display=1."
+    },
+    {
+      "name": "محدودکنندهٔ جریان 20mA و حالت CC با افت به 2V",
+      "result": "PASS",
+      "evidence": "V=2 V; PSU reports CC at 20mA"
+    },
+    {
+      "name": "فیوز 10A می‌سوزد، تعویض می‌شود و ورودی دوباره کار می‌کند",
+      "result": "PASS",
+      "evidence": "10A fuse tripped at 0 display, replaced, then measured 0.04 A in series"
+    },
+    {
+      "name": "فیوز mA مستقل می‌سوزد و پس از تعویض ورودی mA کار می‌کند",
+      "result": "PASS",
+      "evidence": "mA fuse tripped, replaced; 39.6mA measured; 10A fuse remained healthy"
+    },
+    {
+      "name": "ورودی اشتباه مولتی‌متر خطا می‌دهد",
+      "result": "PASS",
+      "evidence": "wrong jack shows Err and warning"
+    },
+    {
+      "name": "مولتی‌متر ACV روی منبع DC صفر نشان می‌دهد",
+      "result": "PASS",
+      "evidence": "ACV display=0.0V"
+    },
+    {
+      "name": "حفظ وضعیت فیوز در Undo/Redo، localStorage و JSON",
+      "result": "PASS",
+      "evidence": "both mA and 10A blown states survived undo/redo, localStorage and JSON roundtrip"
+    },
+    {
+      "name": "خروجی واقعی Tracking در سه حالت Independent، Series و Parallel",
+      "result": "PASS",
+      "evidence": "{\"independent\":4,\"series\":8,\"parallel\":4}"
+    }
+  ],
+  "consoleErrors": []
+}

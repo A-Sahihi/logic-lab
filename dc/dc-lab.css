@@ -1,6 +1,6 @@
 /* DC laboratory only. All selectors are prefixed to avoid affecting the existing tabs. */
 body:has(#tab-dc.active) > .ribbon-bar { display:none; }
-#tab-dc.dc-tab-panel { padding: 12px; min-height: calc(100vh - 100px); background: #111722; }
+#tab-dc.dc-tab-panel { display:block !important; padding: 12px; min-height: calc(100vh - 100px); background: #111722; }
 .dc-lab { color:#e8e2d8; font-family:inherit; }
 .dc-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:7px; padding:9px; margin-bottom:10px; border:1px solid #39404a; border-radius:12px; background:linear-gradient(180deg,#242b34,#191f27); }
 .dc-toolbar button,.dc-toolbar select,.dc-panel button,.dc-panel select,.dc-panel input { font:inherit; }
@@ -82,3 +82,5 @@ body:has(#tab-dc.active) > .ribbon-bar { display:none; }
   .dc-stage .dc-meter-component { cursor:move; }
   #dcInspector .dc-spec-grid { grid-template-columns:1fr 1fr; }
 }
+
+.dc-education{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}.dc-edu-card{padding:16px;min-width:0}.dc-edu-card h3{color:#f3e6d2;margin:0 0 10px}.dc-edu-card p,.dc-edu-card li{color:#d2c2ad;font-size:13px;line-height:1.8}.dc-exp-parts{display:flex;gap:6px;flex-wrap:wrap}.dc-exp-parts span,.dc-theory-item{background:#211b16;border:1px solid #594735;border-radius:8px;padding:8px;color:#e8d8c4;font-size:12px}.dc-edu-head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.dc-edu-head>div{display:flex;gap:6px}.dc-table-scroll{overflow:auto}.dc-data-table{width:100%;border-collapse:collapse;min-width:600px;font-size:12px}.dc-data-table th,.dc-data-table td{padding:8px;border-bottom:1px solid #51402f;text-align:center;color:#e9dac6}.dc-vi-chart{width:100%;height:auto;background:#17130f;border-radius:10px}.dc-education #dcTheoryCompare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}@media(max-width:900px){.dc-education{grid-template-columns:1fr}}@media(max-width:520px){.dc-edu-card{padding:11px}.dc-edu-head>div{width:100%}.dc-edu-head .dc-btn{flex:1;font-size:11px;padding:7px 5px}}

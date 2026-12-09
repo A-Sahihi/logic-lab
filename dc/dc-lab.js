@@ -23,7 +23,7 @@ import {
     components: [], wires: [], selectedId: null, wireColor:"red", toleranceOnPlacement:false,
     tracking:"independent", output:false, power:true,
     ch1:{voltage:4,currentLimit:1}, ch2:{voltage:4,currentLimit:1},
-    zoom:1, panX:0, panY:0, nextId:1, meterReadings:{},
+    zoom:1, panX:0, panY:0, nextId:1, meterReadings:{}, experiment:null, dataRows:[],
     solverResult:null
   };
   const history = { undo:[], redo:[], applying:false };
@@ -49,10 +49,13 @@ import {
     components:clone(state.components), wires:clone(state.wires),
     selectedId:state.selectedId, wireColor:state.wireColor, toleranceOnPlacement:state.toleranceOnPlacement,
     tracking:state.tracking, output:state.output, power:state.power,
-    ch1:clone(state.ch1), ch2:clone(state.ch2), nextId:state.nextId
+    ch1:clone(state.ch1), ch2:clone(state.ch2), nextId:state.nextId,
+    experiment:state.experiment, dataRows:clone(state.dataRows||[])
   });
   function restore(data) {
     Object.assign(state, clone(data));
+    state.dataRows=Array.isArray(data.dataRows)?data.dataRows:[];
+    state.experiment=data.experiment||null;
     state.meterReadings = {};
     solveAndRender();
   }
@@ -628,7 +631,8 @@ import {
     const selected=componentById(state.selectedId);
     if (selected) {
       const g=svgEl("g",{},world);
-      const p={x:selected.x,y:selected.y-74};
+      const labelOffset=selected.type==="psu"?-122:selected.type.startsWith("meter")?-143:-62;
+      const p={x:selected.x,y:selected.y+labelOffset};
       textEl(g,p.x,p.y,selected.id,{class:"dc-label",fill:"#fff","font-size":13,"text-anchor":"middle",stroke:"#201710","stroke-width":3,"paint-order":"stroke"});
     }
     $("dcZoomLabel").textContent=Math.round(state.zoom*100)+"%";
@@ -900,7 +904,11 @@ import {
     if (wireStart) render();
     if (activeDrag?.kind==="component") {
       const c=componentById(activeDrag.id);
-      if(c){c.x=activeDrag.startX+(p.x-activeDrag.pointerX)/state.zoom;c.y=activeDrag.startY+(p.y-activeDrag.pointerY)/state.zoom;render();}
+      if(c){
+        const moved=Math.hypot(event.clientX-activeDrag.startClientX,event.clientY-activeDrag.startClientY)>3;
+        if(moved&&!activeDrag.historyPushed){pushHistory();activeDrag.historyPushed=true;}
+        if(activeDrag.historyPushed){c.x=activeDrag.startX+(p.x-activeDrag.pointerX)/state.zoom;c.y=activeDrag.startY+(p.y-activeDrag.pointerY)/state.zoom;render();}
+      }
     } else if (activeDrag?.kind==="pan") {
       state.panX=activeDrag.panX+(p.x-activeDrag.pointerX);
       state.panY=activeDrag.panY+(p.y-activeDrag.pointerY);
@@ -908,6 +916,10 @@ import {
     }
   });
   svg.addEventListener("pointerdown",event=>{
+    if(event.button===2){
+      const wire=event.target.closest("[data-wire]");
+      if(wire){event.preventDefault();event.stopPropagation();deleteWire(wire.dataset.wire);return;}
+    }
     pointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
     if(pointers.size===2){
       const pts=[...pointers.values()];
@@ -915,14 +927,15 @@ import {
       activeDrag=null; return;
     }
     if(event.target.closest("[data-terminal]")||event.target.closest("[data-control]")||event.target.closest("[data-meter-control]"))return;
+    if(event.target.closest("[data-wire]"))return;
     const component=event.target.closest("[data-component]");
     const p=svgPoint(event);
     if(component){
       const c=componentById(component.dataset.component);
-      pushHistory();
       state.selectedId=c.id;
       renderInspector();
-      activeDrag={kind:"component",id:c.id,pointerX:p.x,pointerY:p.y,startX:c.x,startY:c.y};
+      activeDrag={kind:"component",id:c.id,pointerX:p.x,pointerY:p.y,startX:c.x,startY:c.y,
+        startClientX:event.clientX,startClientY:event.clientY,historyPushed:false};
     } else if(event.target.dataset.dcBg==="1"||event.target.closest("[data-dc-bg]")||event.target===svg){
       state.selectedId=null;
       renderInspector();
@@ -934,7 +947,7 @@ import {
     if(activeDrag?.kind==="palette")return;
     pointers.delete(event.pointerId);
     if(pinchStart && pointers.size<2)pinchStart=null;
-    if(activeDrag?.kind==="component"){solveAndRender();}
+    if(activeDrag?.kind==="component"&&activeDrag.historyPushed){solveAndRender();}
     activeDrag=null;
   });
   svg.addEventListener("pointercancel",event=>{pointers.delete(event.pointerId);activeDrag=null;pinchStart=null;});
@@ -1029,10 +1042,7 @@ import {
   });
   $("dcPlacementResistance").addEventListener("change",()=>{setToast("مقدار برای ماژول مقاومت بعدی انتخاب شد.");});
   $("dcTolerancePlacement").addEventListener("change",event=>{state.toleranceOnPlacement=event.target.checked;setToast("تلورانس برای مقاومت‌های بعدی "+(state.toleranceOnPlacement?"فعال شد.":"غیرفعال شد."));});
-  $("dcExperiments").addEventListener("change",()=>{
-    setToast("آزمایش‌های آماده در مرحلهٔ ۵ اضافه می‌شوند.");
-    $("dcExperiments").value="";
-  });
+  // Experiment menu is handled by dc-education.js
   document.addEventListener("keydown",event=>{
     if(event.key==="Delete"&&state.selectedId&&!["INPUT","SELECT","TEXTAREA"].includes(document.activeElement.tagName))deleteComponent(state.selectedId);
     if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="z"){event.preventDefault();event.shiftKey?redo():undo();}
@@ -1040,6 +1050,7 @@ import {
     if(event.key==="Escape"){wireStart=null;render();}
   });
 
+  window.dcLabAPI={state,uid,terminalKeys,solveAndRender,pushHistory,setToast,componentById};
   // A clean initial bench: PSU and resistor are available from the palette, not pre-wired.
   solveAndRender();
 })();
