@@ -150,7 +150,7 @@ function solveComponent(circuit, nodes, elements, options, limitedSources) {
       // A current-limited source behaves as a current source with a tiny output
       // conductance, allowing its terminal voltage to fall under overload.
       stampCurrent(rhs, nodeIndex, a, b, limit * sign);
-      const rout = Math.max(Number(element.outputResistance) || 1e-6, 1e-6);
+      const rout = Math.max(Number(element.outputResistance) || 1e9, 1e6);
       stampConductance(matrix, nodeIndex, a, b, 1 / rout);
     }
   }
