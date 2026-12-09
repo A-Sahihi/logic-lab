@@ -9,7 +9,7 @@ export const DC_METER_MODE_OPTIONS = [
 
 export const DC_METER_RANGES = {
   DCV: [
-    { value: "200mV", fullScale: 200, factor: 1000, decimals: 1, unit: "mV", multiplier: 1000 },
+    { value: "200mV", fullScale: 199.9, factor: 1000, decimals: 1, unit: "mV", multiplier: 1000 },
     { value: "2V", fullScale: 2, factor: 1, decimals: 3, unit: "V", multiplier: 1 },
     { value: "20V", fullScale: 20, factor: 1, decimals: 2, unit: "V", multiplier: 1 },
     { value: "200V", fullScale: 200, factor: 1, decimals: 1, unit: "V", multiplier: 1 }
