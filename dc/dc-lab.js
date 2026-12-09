@@ -1,7 +1,11 @@
 import {
-  createCircuit, addNode, addGround, addResistor, addVoltageSource
+  createCircuit, addNode, addGround, addResistor, addVoltageSource, addCurrentSource
 } from "./dc-model.js";
 import { solveDC } from "./dc-solver.js";
+import {
+  DC_METER_MODE_OPTIONS, DC_METER_RANGES, dcMeterRange,
+  dcMeterJackForRange, dcMeterFormat
+} from "./dc-instruments.js";
 
 (() => {
   "use strict";
@@ -16,10 +20,10 @@ import { solveDC } from "./dc-solver.js";
   };
   const RESISTOR_VALUES = [10,47,100,220,470,1000,2200,4700,10000];
   const state = {
-    components: [], wires: [], selectedId: null, wireColor:"red", toleranceOnPlacement:false, probeMode:false,
+    components: [], wires: [], selectedId: null, wireColor:"red", toleranceOnPlacement:false,
     tracking:"independent", output:false, power:true,
     ch1:{voltage:4,currentLimit:1}, ch2:{voltage:4,currentLimit:1},
-    zoom:1, panX:0, panY:0, nextId:1, probe:null,
+    zoom:1, panX:0, panY:0, nextId:1, meterReadings:{},
     solverResult:null
   };
   const history = { undo:[], redo:[], applying:false };
@@ -30,7 +34,8 @@ import { solveDC } from "./dc-solver.js";
   const clone = value => JSON.parse(JSON.stringify(value));
   const uid = prefix => prefix + state.nextId++;
   const terminalKeys = type => type === "resistor" ? ["a","b"] :
-    ["ch2n","ch2p","gnd","ch1n","ch1p"];
+    type === "psu" ? ["ch2n","ch2p","gnd","ch1n","ch1p"] :
+    ["com","v","ma","a10"];
   const componentById = id => state.components.find(item => item.id === id);
   const fmt = (value, digits=2) => Number.isFinite(value) ? value.toFixed(digits) : "—";
   const setToast = message => {
@@ -48,7 +53,7 @@ import { solveDC } from "./dc-solver.js";
   });
   function restore(data) {
     Object.assign(state, clone(data));
-    state.probe = null;
+    state.meterReadings = {};
     solveAndRender();
   }
   function pushHistory() {
@@ -83,24 +88,33 @@ import { solveDC } from "./dc-solver.js";
 
   function addComponent(type, x=600, y=380) {
     pushHistory();
-    const id = uid(type === "resistor" ? "R" : "PSU");
-    if (type === "resistor") {
-      const nominal = Number($("dcPlacementResistance").value);
-      const toleranceEnabled = state.toleranceOnPlacement;
-      const actual = nominal * (toleranceEnabled ? (1 + (Math.random() * 0.1 - 0.05)) : 1);
+    const prefix=type==="resistor"?"R":type==="psu"?"PSU":"DMM";
+    const id=uid(prefix);
+    if (type==="resistor") {
+      const nominal=Number($("dcPlacementResistance").value);
+      const toleranceEnabled=state.toleranceOnPlacement;
+      const actual=nominal*(toleranceEnabled?(1+(Math.random()*0.1-0.05)):1);
       state.components.push({
         id,type,x,y,rotation:0,nominal,actual,toleranceEnabled,
-        tolerance:5, terminals:{a:id+":a",b:id+":b"}
+        tolerance:5,terminals:{a:id+":a",b:id+":b"}
       });
-    } else {
+    } else if (type==="psu") {
       state.components.push({
         id,type,x,y,rotation:0,
         terminals:Object.fromEntries(terminalKeys("psu").map(key=>[key,id+":"+key]))
       });
+    } else {
+      const defaults={meterG:"MS8200G",meterC:"MS8200C",meterY:"DT-9205A"};
+      state.components.push({
+        id,type,x,y,rotation:0,model:defaults[type]||"Digital Multimeter",
+        mode:"DCV",range:"20V",powered:true,hold:false,holdSnapshot:null,
+        fuseMA:true,fuse10A:true,status:"آماده اندازه‌گیری",
+        terminals:Object.fromEntries(terminalKeys(type).map(key=>[key,id+":"+key]))
+      });
     }
-    state.selectedId = id;
+    state.selectedId=id;
     solveAndRender();
-    setToast(type === "resistor" ? "ماژول مقاومت اضافه شد." : "منبع تغذیه اضافه شد.");
+    setToast(type==="resistor"?"ماژول مقاومت اضافه شد.":type==="psu"?"منبع تغذیه اضافه شد.":"مولتی‌متر اضافه شد.");
   }
 
   function addWire(from, to) {
