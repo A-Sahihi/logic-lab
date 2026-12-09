@@ -43,7 +43,7 @@
 
   <main class="app-shell">
     <!-- TAB 1: INTERACTIVE SIMULATOR -->
-    <section id="tab-simulator" class="tab-panel active">
+    <section id="tab-simulator" class="tab-panel active dock-top">
       <aside class="sidebar">
         <div class="panel-card">
           <div class="panel-header">
@@ -148,6 +148,17 @@
         </div>
       </aside>
 
+      <div class="sidebar-dockbar" aria-label="تنظیم جای پنل ابزارها">
+        <label for="sidebarDockPosition">جای پنل ابزارها</label>
+        <select id="sidebarDockPosition" class="select-control">
+          <option value="top" selected>بالا</option>
+          <option value="right">راست</option>
+          <option value="left">چپ</option>
+          <option value="bottom">پایین</option>
+        </select>
+        <button id="sidebarCollapseBtn" class="sidebar-collapse-btn" type="button" aria-expanded="true" aria-label="جمع کردن پنل">پنل را جمع کن <span aria-hidden="true">↑</span></button>
+      </div>
+
       <div class="workspace">
         <div class="workspace-toolbar">
           <div class="legend">
@@ -169,12 +180,9 @@
             <button class="btn btn-sm" id="camZoomInBtn" title="بزرگ‌نمایی" aria-label="بزرگ‌نمایی">🔍+</button>
             <button class="btn btn-sm" id="camZoomOutBtn" title="کوچک‌نمایی" aria-label="کوچک‌نمایی">🔍−</button>
           </div>
-          <div class="camera-pad" role="group" aria-label="حرکت دادن نمای سه‌بعدی">
-            <button class="camera-pad-btn camera-up" id="camPanUpBtn" aria-label="حرکت به بالا" title="بالا">▲</button>
-            <button class="camera-pad-btn camera-left" id="camPanLeftBtn" aria-label="حرکت به چپ" title="چپ">◀</button>
-            <button class="camera-pad-btn camera-home" id="camPanCenterBtn" aria-label="بازگشت به مرکز" title="مرکز">⌖</button>
-            <button class="camera-pad-btn camera-right" id="camPanRightBtn" aria-label="حرکت به راست" title="راست">▶</button>
-            <button class="camera-pad-btn camera-down" id="camPanDownBtn" aria-label="حرکت به پایین" title="پایین">▼</button>
+          <div class="camera-rails" aria-label="کشوهای جابه‌جایی نمای سه‌بعدی">
+            <input id="cameraPanHorizontal" class="camera-rail camera-rail-horizontal" type="range" min="0" max="100" value="50" aria-label="کشیدن دوربین به چپ و راست" title="برای جابه‌جایی چپ و راست بکشید">
+            <input id="cameraPanVertical" class="camera-rail camera-rail-vertical" type="range" min="0" max="100" value="50" aria-label="کشیدن دوربین به بالا و پایین" title="برای جابه‌جایی بالا و پایین بکشید">
           </div>
           <div id="holeTooltip" class="hole-tooltip hidden"></div>
         </div>
