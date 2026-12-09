@@ -659,15 +659,69 @@ import {
     return {x:(p.x-state.panX)/state.zoom,y:(p.y-state.panY)/state.zoom};
   }
 
-  function renderProbe() {
-    const out=$("dcProbeReadout");
-    if (!state.probe) {
-      out.textContent="پروب آزمایشی: برای مشاهده ولتاژ، روی یکی از ترمینال‌ها کلیک کنید.";
+  function renderMeterStatus() {
+    const panel=$("dcMeterStatus");
+    if(!panel)return;
+    const meters=state.components.filter(c=>c.type.startsWith("meter"));
+    if(!meters.length){
+      panel.textContent="مولتی‌متر را اضافه کنید، حالت اندازه‌گیری و رنج را انتخاب کنید و سیم‌ها را به ورودی‌های درست وصل کنید.";
       return;
     }
-    const v=terminalVoltage(state.probe.terminal);
-    out.textContent=v===null ? "حل مدار در دسترس نیست." :
-      `پروب ${state.probe.label}: ${fmt(v,4)} V نسبت به مرجع مؤلفه`;
+    const warnings=meters.filter(m=>m.status&&m.status!=="آماده اندازه‌گیری"&&m.status!=="اندازه‌گیری انجام شد.").map(m=>m.model+": "+m.status);
+    panel.textContent=warnings.length?warnings.join(" | "):"مولتی‌مترها آماده‌اند. برای ولتاژ از COM و VΩ، و برای جریان از COM و ورودی متناسب با رنج استفاده کنید.";
+    panel.classList.toggle("dc-warning",warnings.length>0);
+  }
+
+  function renderMeterInspector(meter,box) {
+    const modeOptions=DC_METER_MODE_OPTIONS.map(item=>`<option value="${item.value}" ${meter.mode===item.value?"selected":""}>${item.label}</option>`).join("");
+    const rangeOptions=(DC_METER_RANGES[meter.mode]||[]).map(item=>`<option value="${item.value}" ${meter.range===item.value?"selected":""}>${item.value}</option>`).join("");
+    const reading=state.meterReadings[meter.id];
+    box.innerHTML=`<h2>مولتی‌متر ${meter.model}</h2>
+      <div class="dc-field"><label for="dcMeterMode">حالت اندازه‌گیری</label><select id="dcMeterMode">${modeOptions}</select></div>
+      <div class="dc-field"><label for="dcMeterRange">رنج دستی</label><select id="dcMeterRange">${rangeOptions||'<option value="">بدون رنج</option>'}</select></div>
+      <div class="dc-spec-grid">
+        <div class="dc-spec"><small>وضعیت نمایشگر</small><strong>${meter.powered?"روشن":"خاموش"}</strong></div>
+        <div class="dc-spec"><small>وضعیت Hold</small><strong>${meter.hold?"فعال":"غیرفعال"}</strong></div>
+      </div>
+      <div class="dc-status ${reading?.error?"dc-warning":""}">${meter.status||"آماده اندازه‌گیری"}</div>
+      <h3>کنترل‌ها</h3>
+      <button class="dc-btn" data-meter-action="power">${meter.powered?"خاموش کردن":"روشن کردن"} Power</button>
+      <button class="dc-btn" data-meter-action="hold">${meter.hold?"آزاد کردن":"نگه‌داشتن"} Hold</button>
+      <h3>فیوزها</h3>
+      <div class="dc-spec-grid">
+        <div class="dc-spec"><small>فیوز mA</small><strong>${meter.fuseMA?"سالم":"سوخته"}</strong><button class="dc-btn" data-meter-action="fuseMA" ${meter.fuseMA?"disabled":""}>تعویض فیوز mA</button></div>
+        <div class="dc-spec"><small>فیوز 10A</small><strong>${meter.fuse10A?"سالم":"سوخته"}</strong><button class="dc-btn" data-meter-action="fuse10A" ${meter.fuse10A?"disabled":""}>تعویض فیوز 10A</button></div>
+      </div>
+      <div class="dc-status">ورودی‌ها: COM، VΩ، mA و 10A. ورودی انتخابی باید با حالت و رنج سلکتور تطابق داشته باشد. ولت‌متر 10MΩ و آمپرمتر به‌ترتیب 1Ω یا 0.01Ω مقاومت داخلی دارد.</div>
+      <button class="dc-btn" data-inspector-action="rotate">چرخش ۹۰°</button>
+      <button class="dc-btn dc-danger" data-inspector-action="delete">حذف مولتی‌متر</button>`;
+    $("dcMeterMode").addEventListener("change",event=>{
+      pushHistory();meter.mode=event.target.value;
+      const defaults={DCV:"20V",ACV:"200V",DCA:"20mA",OHM:"2kΩ",OFF:meter.range};
+      meter.range=defaults[meter.mode]||meter.range;
+      meter.hold=false;meter.holdSnapshot=null;
+      solveAndRender();
+    });
+    $("dcMeterRange").addEventListener("change",event=>{
+      if(!event.target.value)return;
+      pushHistory();meter.range=event.target.value;solveAndRender();
+    });
+    box.querySelectorAll("[data-meter-action]").forEach(button=>button.addEventListener("click",()=>{
+      const action=button.dataset.meterAction;
+      pushHistory();
+      if(action==="power"){meter.powered=!meter.powered;meter.hold=false;meter.holdSnapshot=null;}
+      if(action==="hold"){
+        if(!meter.hold){meter.holdSnapshot=clone(meterDisplayData(meter));meter.hold=true;}
+        else{meter.hold=false;meter.holdSnapshot=null;}
+      }
+      if(action==="fuseMA")meter.fuseMA=true;
+      if(action==="fuse10A")meter.fuse10A=true;
+      solveAndRender();
+    }));
+    box.querySelectorAll("[data-inspector-action]").forEach(button=>button.addEventListener("click",()=>{
+      if(button.dataset.inspectorAction==="delete")deleteComponent(meter.id);
+      if(button.dataset.inspectorAction==="rotate"){pushHistory();meter.rotation=(meter.rotation+90)%360;solveAndRender();}
+    }));
   }
 
   function renderInspector() {
@@ -692,7 +746,7 @@ import {
         c.actual=c.nominal*(c.toleranceEnabled?(1+(Math.random()*0.1-0.05)):1);
         solveAndRender();
       });
-    } else {
+    } else if (c.type==="psu") {
       const s1=sourceState("ch1"),s2=sourceState("ch2");
       box.innerHTML=`<h2>منبع تغذیه GW INSTEK GPS-2303</h2>
         <div class="dc-field"><div class="dc-field-row"><label>حالت Tracking</label><strong>${state.tracking.toUpperCase()}</strong></div><select id="dcTracking"><option value="independent">Independent</option><option value="series">Series</option><option value="parallel">Parallel</option></select></div>
@@ -732,6 +786,9 @@ import {
         });
         $(id).addEventListener("change",()=>solveAndRender());
       });
+    } else {
+      renderMeterInspector(c,box);
+      return;
     }
     box.querySelectorAll("[data-inspector-action]").forEach(button=>button.addEventListener("click",()=>{
       if (button.dataset.inspectorAction==="delete") deleteComponent(c.id);
@@ -786,7 +843,7 @@ import {
       const label=owner.type==="resistor"?owner.id+" / "+terminal.dataset.key:owner.id+" / "+terminal.dataset.key.toUpperCase();
       if (event.altKey) {
         state.probe={terminal:id,label};
-        renderProbe();
+        renderMeterStatus();
       } else {
         selectTerminal(id);
       }
@@ -949,12 +1006,6 @@ import {
     }catch(e){setToast("JSON نامعتبر یا ناسازگار است.");}
     event.target.value="";
   });
-  $("dcProbeMode").addEventListener("click",()=>{
-    state.probeMode=!state.probeMode;
-    $("dcProbeMode").classList.toggle("dc-primary",state.probeMode);
-    $("dcProbeMode").textContent=state.probeMode?"پروب فعال · انتخاب ترمینال":"پروب آزمایشی";
-    wireStart=null;render();
-  });
   $("dcPlacementResistance").addEventListener("change",()=>{setToast("مقدار برای ماژول مقاومت بعدی انتخاب شد.");});
   $("dcTolerancePlacement").addEventListener("change",event=>{state.toleranceOnPlacement=event.target.checked;setToast("تلورانس برای مقاومت‌های بعدی "+(state.toleranceOnPlacement?"فعال شد.":"غیرفعال شد."));});
   $("dcExperiments").addEventListener("change",()=>{
@@ -967,9 +1018,6 @@ import {
     if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="y"){event.preventDefault();redo();}
     if(event.key==="Escape"){wireStart=null;render();}
   });
-
-  // The test probe is intentionally temporary and uses Alt+click to avoid accidental wire connections.
-  $("dcProbeReadout").title="ابتدا حالت پروب را فعال کنید، سپس روی ترمینال کلیک کنید.";
 
   // A clean initial bench: PSU and resistor are available from the palette, not pre-wired.
   solveAndRender();
