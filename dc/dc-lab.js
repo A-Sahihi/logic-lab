@@ -456,7 +456,7 @@ import { solveDC } from "./dc-solver.js";
       $("dcPower").addEventListener("change",e=>{pushHistory();state.power=e.target.checked;solveAndRender();});
       $("dcOutput").addEventListener("change",e=>{pushHistory();state.output=e.target.checked;solveAndRender();});
       [["dcCh1V","ch1","voltage"],["dcCh1I","ch1","currentLimit"],["dcCh2V","ch2","voltage"],["dcCh2I","ch2","currentLimit"]].forEach(([id,ch,key])=>{
-        $(id).addEventListener("pointerdown",()=>pushHistory(),{once:true});\n        $(id).addEventListener("input",e=>{
+        $(id).addEventListener("pointerdown",()=>pushHistory());\n        $(id).addEventListener("input",e=>{
           state[ch][key]=Number(e.target.value);
           if (state.tracking==="parallel") {
             state.ch2.voltage=state.ch1.voltage;
