@@ -16,7 +16,7 @@ import { solveDC } from "./dc-solver.js";
   };
   const RESISTOR_VALUES = [10,47,100,220,470,1000,2200,4700,10000];
   const state = {
-    components: [], wires: [], selectedId: null, wireColor:"red",
+    components: [], wires: [], selectedId: null, wireColor:"red", toleranceOnPlacement:false, probeMode:false,
     tracking:"independent", output:false, power:true,
     ch1:{voltage:4,currentLimit:1}, ch2:{voltage:4,currentLimit:1},
     zoom:1, panX:0, panY:0, nextId:1, probe:null,
@@ -42,7 +42,7 @@ import { solveDC } from "./dc-solver.js";
   };
   const snapshot = () => ({
     components:clone(state.components), wires:clone(state.wires),
-    selectedId:state.selectedId, wireColor:state.wireColor,
+    selectedId:state.selectedId, wireColor:state.wireColor, toleranceOnPlacement:state.toleranceOnPlacement,
     tracking:state.tracking, output:state.output, power:state.power,
     ch1:clone(state.ch1), ch2:clone(state.ch2), nextId:state.nextId
   });
@@ -305,7 +305,7 @@ import { solveDC } from "./dc-solver.js";
     textEl(g,-170,45,"OUTPUT",{class:"dc-label",fill:"#303941","font-size":8,"data-control":"output"});
     svgEl("rect",{x:-196,y:68,width:84,height:22,rx:5,fill:state.output?"#2d8b55":"#56616a",stroke:"#d5dadd","data-control":"output"},g);
     textEl(g,-154,83,state.output?"OUTPUT ON":"OUTPUT OFF",{class:"dc-label",fill:"#fff","font-size":8,"text-anchor":"middle","data-control":"output"});
-    svgEl("rect",{x:75,y:68,width:112,height:22,rx:5,fill:"#3b454e",stroke:"#d5dadd","data-control":"tracking"},g);
+    svgEl("rect",{x:-55,y:68,width:100,height:22,rx:5,fill:state.power?"#68747d":"#424a50",stroke:"#d5dadd","data-control":"power"},g);\n    textEl(g,-5,83,state.power?"POWER ON":"POWER OFF",{class:"dc-label",fill:"#fff","font-size":8,"text-anchor":"middle","data-control":"power"});\n    svgEl("rect",{x:75,y:68,width:112,height:22,rx:5,fill:"#3b454e",stroke:"#d5dadd","data-control":"tracking"},g);
     textEl(g,131,83,state.tracking.toUpperCase(),{class:"dc-label",fill:"#fff","font-size":8,"text-anchor":"middle","data-control":"tracking"});
     const terminals=[
       ["ch2n",-160,"#22262b","CH2−"],["ch2p",-92,"#dc343c","CH2+"],
@@ -313,7 +313,7 @@ import { solveDC } from "./dc-solver.js";
     ];
     terminals.forEach(([key,x,color,label])=>{
       svgEl("circle",{cx:x,cy:83,r:11,fill:color,stroke:"#d7dde1","stroke-width":2},g);
-      svgEl("circle",{class:"dc-terminal",cx:x,cy:83,r:7,fill:color,"data-terminal":c.terminals[key],"data-owner":c.id,"data-key":key});
+      svgEl("circle",{class:"dc-terminal",cx:x,cy:83,r:7,fill:color,"data-terminal":c.terminals[key],"data-owner":c.id,"data-key":key},g);
       textEl(g,x,103,label,{class:"dc-label",fill:"#26313a","font-size":7,"text-anchor":"middle"});
     });
   }
@@ -412,7 +412,7 @@ import { solveDC } from "./dc-solver.js";
     if (c.type==="resistor") {
       box.innerHTML=`<h2>ماژول مقاومت</h2>
         <div class="dc-field"><label for="dcResValue">مقدار اسمی</label><select id="dcResValue">${RESISTOR_VALUES.map(v=>`<option value="${v}" ${v===c.nominal?"selected":""}>${v>=1000?v/1000+" kΩ":v+" Ω"}</option>`).join("")}</select></div>
-        <label class="dc-field"><span><input id="dcTolerance" type="checkbox" ${c.toleranceEnabled?"checked":""}> تلورانس ±۵٪</span></label>
+        <div class="dc-status">تلورانس زمان قرارگیری: ${c.toleranceEnabled?"±۵٪ فعال":"غیرفعال"}</div>
         <div class="dc-spec-grid"><div class="dc-spec"><small>مقدار واقعی</small><strong>${c.actual>=1000?fmt(c.actual/1000,3)+" kΩ":fmt(c.actual,2)+" Ω"}</strong></div><div class="dc-spec"><small>مقدار اسمی</small><strong>${c.nominal} Ω</strong></div></div>
         <div class="dc-status">مقدار واقعی فقط هنگام قرارگیری قطعه تعیین می‌شود و با تغییر تنظیمات بعدی ثابت می‌ماند. برای تعیین نمونه جدید، قطعه را حذف و دوباره اضافه کنید.</div>
         <h3>مدیریت قطعه</h3><button class="dc-btn" data-inspector-action="rotate">چرخش ۹۰°</button> <button class="dc-btn dc-danger" data-inspector-action="delete">حذف قطعه</button>`;
@@ -456,7 +456,7 @@ import { solveDC } from "./dc-solver.js";
       $("dcPower").addEventListener("change",e=>{pushHistory();state.power=e.target.checked;solveAndRender();});
       $("dcOutput").addEventListener("change",e=>{pushHistory();state.output=e.target.checked;solveAndRender();});
       [["dcCh1V","ch1","voltage"],["dcCh1I","ch1","currentLimit"],["dcCh2V","ch2","voltage"],["dcCh2I","ch2","currentLimit"]].forEach(([id,ch,key])=>{
-        $(id).addEventListener("input",e=>{
+        $(id).addEventListener("pointerdown",()=>pushHistory(),{once:true});\n        $(id).addEventListener("input",e=>{
           state[ch][key]=Number(e.target.value);
           if (state.tracking==="parallel") {
             state.ch2.voltage=state.ch1.voltage;
@@ -464,7 +464,7 @@ import { solveDC } from "./dc-solver.js";
           }
           buildAndSolve(); render(); renderInspectorLiveLabels();
         });
-        $(id).addEventListener("change",()=>{pushHistory();solveAndRender();});
+        $(id).addEventListener("change",()=>solveAndRender());
       });
     }
     box.querySelectorAll("[data-inspector-action]").forEach(button=>button.addEventListener("click",()=>{
@@ -496,7 +496,7 @@ import { solveDC } from "./dc-solver.js";
     const control=event.target.closest("[data-control]");
     if (control) {
       const name=control.dataset.control;
-      if (name==="output") {pushHistory();state.output=!state.output;solveAndRender();return;}
+      if (name==="output") {pushHistory();state.output=!state.output;solveAndRender();return;}\n      if (name==="power") {pushHistory();state.power=!state.power;solveAndRender();return;}
       if (name==="tracking") {
         pushHistory();
         state.tracking=state.tracking==="independent"?"series":state.tracking==="series"?"parallel":"independent";
@@ -581,7 +581,7 @@ import { solveDC } from "./dc-solver.js";
   svg.addEventListener("pointerup",event=>{
     pointers.delete(event.pointerId);
     if(pinchStart && pointers.size<2)pinchStart=null;
-    if(activeDrag?.kind==="component"){pushHistory();solveAndRender();}
+    if(activeDrag?.kind==="component"){solveAndRender();}
     activeDrag=null;
   });
   svg.addEventListener("pointercancel",event=>{pointers.delete(event.pointerId);activeDrag=null;pinchStart=null;});
@@ -674,7 +674,7 @@ import { solveDC } from "./dc-solver.js";
     }catch(e){setToast("JSON نامعتبر یا ناسازگار است.");}
     event.target.value="";
   });
-  $("dcExperiments").addEventListener("change",()=>{
+  $("dcProbeMode").addEventListener("click",()=>{\n    state.probeMode=!state.probeMode;\n    $("dcProbeMode").classList.toggle("dc-primary",state.probeMode);\n    $("dcProbeMode").textContent=state.probeMode?"پروب فعال · انتخاب ترمینال":"پروب آزمایشی";\n    wireStart=null;render();\n  });\n  $("dcPlacementResistance").addEventListener("change",()=>{setToast("مقدار برای ماژول مقاومت بعدی انتخاب شد.");});\n  $("dcTolerancePlacement").addEventListener("change",event=>{state.toleranceOnPlacement=event.target.checked;setToast("تلورانس برای مقاومت‌های بعدی "+(state.toleranceOnPlacement?"فعال شد.":"غیرفعال شد."));});\n  $("dcExperiments").addEventListener("change",()=>{
     setToast("آزمایش‌های آماده در مرحلهٔ ۵ اضافه می‌شوند.");
     $("dcExperiments").value="";
   });
@@ -686,7 +686,7 @@ import { solveDC } from "./dc-solver.js";
   });
 
   // The test probe is intentionally temporary and uses Alt+click to avoid accidental wire connections.
-  $("dcProbeReadout").title="برای مشاهده ولتاژ یک ترمینال، کلید Alt را نگه دارید و روی ترمینال کلیک کنید.";
+  $("dcProbeReadout").title="ابتدا حالت پروب را فعال کنید، سپس روی ترمینال کلیک کنید.";
 
   // A clean initial bench: PSU and resistor are available from the palette, not pre-wired.
   solveAndRender();
