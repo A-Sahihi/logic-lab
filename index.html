@@ -29,16 +29,26 @@
       </button>
     </nav>
 
-    <div class="topbar-actions">
-      <select id="presetSelect" class="select-control" title="مدارهای آماده">
-        <option value="">-- بارگذاری مدار نمونه --</option>
-        <option value="and_gate">آزمایش گیت AND (آی‌سی 7408)</option>
-        <option value="not_gate">آزمایش گیت NOT (آی‌سی 7404)</option>
-        <option value="nand_gate">آزمایش گیت NAND (آی‌سی 7400)</option>
-      </select>
-      <button id="clearBoardBtn" class="btn btn-danger-outline">پاک کردن برد</button>
-    </div>
   </header>
+  <div class="ribbon-bar" role="toolbar" aria-label="فرمان‌های اصلی آزمایشگاه">
+    <div class="ribbon-group">
+      <span class="ribbon-group-title">مدارهای آماده</span>
+      <div class="topbar-actions">
+        <select id="presetSelect" class="select-control" title="مدارهای آماده">
+          <option value="">-- بارگذاری مدار نمونه --</option>
+          <option value="and_gate">آزمایش گیت AND (آی‌سی 7408)</option>
+          <option value="not_gate">آزمایش گیت NOT (آی‌سی 7404)</option>
+          <option value="nand_gate">آزمایش گیت NAND (آی‌سی 7400)</option>
+        </select>
+      </div>
+    </div>
+    <div class="ribbon-group">
+      <span class="ribbon-group-title">مدیریت برد</span>
+      <div class="topbar-actions">
+        <button id="clearBoardBtn" class="btn btn-danger-outline">پاک کردن برد</button>
+      </div>
+    </div>
+  </div>
 
   <main class="app-shell">
     <!-- TAB 1: INTERACTIVE SIMULATOR -->
