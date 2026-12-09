@@ -1234,7 +1234,7 @@ body {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: start;
 }
-#tab-simulator.dock-top .sidebar-dockbar,
+#tab-simulator.dock-top .sidebar-dockbar { width: fit-content; order: -1; }
 #tab-simulator.dock-bottom .sidebar-dockbar { width: fit-content; }
 #tab-simulator.dock-top .workspace,
 #tab-simulator.dock-bottom .workspace { width: 100%; }
