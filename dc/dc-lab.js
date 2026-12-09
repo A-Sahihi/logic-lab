@@ -918,7 +918,7 @@ import {
       pinchStart={distance:Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y),zoom:state.zoom};
       activeDrag=null; return;
     }
-    if(event.target.closest("[data-terminal]")||event.target.closest("[data-control]"))return;
+    if(event.target.closest("[data-terminal]")||event.target.closest("[data-control]")||event.target.closest("[data-meter-control]"))return;
     const component=event.target.closest("[data-component]");
     const p=svgPoint(event);
     if(component){
