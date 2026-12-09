@@ -1294,3 +1294,95 @@ body {
     writing-mode: horizontal-tb;
   }
 }
+
+
+/* Refined compact workspace controls */
+.sidebar .panel-card {
+  background: rgba(30, 41, 59, .78);
+  border-color: rgba(100, 116, 139, .34);
+  border-radius: 10px;
+  padding: 12px;
+  box-shadow: 0 5px 18px rgba(2, 6, 23, .12);
+}
+.sidebar .panel-header h2 {
+  font-size: .86rem;
+  margin-bottom: 8px;
+}
+.sidebar .control-group { margin-bottom: 8px; }
+.tool-panel-card {
+  position: relative;
+  min-height: 310px;
+}
+.tool-panel-card .tool-palette {
+  position: absolute;
+  left: 12px;
+  top: 48px;
+  width: 42px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.tool-panel-card .tool-btn {
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, .72);
+}
+.tool-panel-card .tool-btn > span:last-child { display: none; }
+.tool-panel-card .tool-btn .tool-dot {
+  width: 13px;
+  height: 13px;
+}
+.tool-panel-card .tool-btn .tool-badge {
+  min-width: 25px;
+  min-height: 25px;
+  display: grid;
+  place-items: center;
+  font-size: .72rem;
+}
+.tool-panel-card .sub-options {
+  margin-left: 52px;
+  min-height: 220px;
+}
+.tool-panel-card .tool-btn:hover,
+.tool-panel-card .tool-btn:focus-visible {
+  border-color: var(--primary);
+  background: rgba(59, 130, 246, .18);
+  outline: none;
+}
+.camera-controls {
+  top: 12px;
+  right: 12px;
+  left: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+}
+.camera-controls .btn {
+  min-width: 42px;
+  min-height: 31px;
+  padding: 4px 7px;
+  border-radius: 7px;
+  background: rgba(15, 23, 42, .78);
+  border-color: rgba(148, 163, 184, .38);
+  backdrop-filter: blur(7px);
+  font-size: .68rem;
+  white-space: nowrap;
+}
+.camera-controls #camZoomInBtn,
+.camera-controls #camZoomOutBtn {
+  min-height: 34px;
+  font-size: .9rem;
+  padding: 3px 6px;
+}
+@media (max-width: 640px) {
+  .tool-panel-card { min-height: 300px; }
+  .tool-panel-card .tool-palette { left: 9px; top: 44px; }
+  .tool-panel-card .sub-options { margin-left: 48px; }
+  .camera-controls { top: 8px; right: 8px; gap: 4px; }
+  .camera-controls .btn { min-width: 38px; min-height: 29px; font-size: .62rem; }
+}
