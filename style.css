@@ -1386,3 +1386,132 @@ body {
   .camera-controls { top: 8px; right: 8px; gap: 4px; }
   .camera-controls .btn { min-width: 38px; min-height: 29px; font-size: .62rem; }
 }
+
+
+/* Viewport-first tool rail and lightweight workspace panels */
+.sidebar { width: 276px; gap: 9px; }
+.sidebar .panel-card {
+  background: rgba(30, 41, 59, .58);
+  border-color: rgba(100, 116, 139, .25);
+  border-radius: 9px;
+  padding: 10px 11px;
+  box-shadow: none;
+}
+.sidebar .panel-header h2 {
+  font-size: .82rem;
+  margin-bottom: 7px;
+  color: #cbd5e1;
+}
+.sidebar .control-group { margin-bottom: 7px; }
+.sidebar .psu-box {
+  background: rgba(15, 23, 42, .48);
+  border-color: rgba(100, 116, 139, .22);
+  padding: 8px;
+}
+.tool-settings-card { min-height: 76px; }
+.tool-settings-card .sub-options { min-height: 0; }
+.viewport-tool-rail {
+  position: absolute;
+  z-index: 15;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  width: 44px;
+  padding: 7px 5px;
+  border: 1px solid rgba(148, 163, 184, .25);
+  border-radius: 13px;
+  background: rgba(15, 23, 42, .72);
+  box-shadow: 0 8px 24px rgba(2, 6, 23, .22);
+  backdrop-filter: blur(10px);
+}
+.viewport-tool-rail .tool-btn {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: #cbd5e1;
+  cursor: pointer;
+}
+.viewport-tool-rail .tool-btn:hover,
+.viewport-tool-rail .tool-btn:focus-visible {
+  border-color: rgba(96, 165, 250, .75);
+  background: rgba(59, 130, 246, .14);
+  outline: none;
+}
+.viewport-tool-rail .tool-btn.active {
+  color: #bfdbfe;
+  background: rgba(59, 130, 246, .22);
+  border-color: rgba(96, 165, 250, .8);
+}
+.tool-symbol {
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  min-height: 22px;
+  font-family: 'Vazirmatn', sans-serif;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1;
+}
+.viewport-tool-rail .tool-btn[data-tool="switch"] .tool-symbol { font-size: 10px; }
+.viewport-tool-rail .tool-btn[data-tool="ic"] .tool-symbol { font-size: 12px; }
+.viewport-tool-rail .led-symbol { color: #fb7185; font-size: 20px; }
+.viewport-tool-rail .delete-symbol { color: #fca5a5; font-size: 23px; }
+.viewport-tool-rail .wire-symbol { color: #f87171; font-size: 23px; }
+.camera-controls {
+  top: 10px;
+  right: 10px;
+  left: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid rgba(148, 163, 184, .22);
+  border-radius: 11px;
+  background: rgba(15, 23, 42, .68);
+  box-shadow: 0 6px 18px rgba(2, 6, 23, .16);
+  backdrop-filter: blur(9px);
+}
+.camera-controls .btn {
+  min-width: 38px;
+  min-height: 28px;
+  padding: 3px 6px;
+  border-radius: 7px;
+  font-size: .64rem;
+  background: rgba(30, 41, 59, .72);
+  border-color: rgba(148, 163, 184, .22);
+  white-space: nowrap;
+}
+.camera-controls #camZoomInBtn,
+.camera-controls #camZoomOutBtn {
+  min-height: 32px;
+  font-size: .88rem;
+}
+@media (max-width: 700px) {
+  .viewport-tool-rail {
+    left: 6px;
+    top: auto;
+    bottom: 12px;
+    transform: none;
+    width: auto;
+    flex-direction: row;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 10px;
+  }
+  .viewport-tool-rail .tool-btn { width: 31px; height: 31px; min-width: 31px; }
+  .camera-controls { top: 6px; right: 6px; gap: 3px; padding: 4px; }
+  .camera-controls .btn { min-width: 34px; min-height: 26px; font-size: .58rem; }
+  .camera-controls #camZoomInBtn,
+  .camera-controls #camZoomOutBtn { min-height: 28px; }
+}
