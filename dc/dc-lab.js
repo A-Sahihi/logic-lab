@@ -1,0 +1,693 @@
+import {
+  createCircuit, addNode, addResistor, addVoltageSource
+} from "./dc-model.js";
+import { solveDC } from "./dc-solver.js";
+
+(() => {
+  "use strict";
+  const NS = "http://www.w3.org/2000/svg";
+  const $ = id => document.getElementById(id);
+  const root = $("dcLab");
+  if (!root) return;
+
+  const COLORS = {
+    red:"#e33b42", black:"#20242a", blue:"#3478c8",
+    yellow:"#edc83d", teal:"#20a7a1", brown:"#a66a42"
+  };
+  const RESISTOR_VALUES = [10,47,100,220,470,1000,2200,4700,10000];
+  const state = {
+    components: [], wires: [], selectedId: null, wireColor:"red",
+    tracking:"independent", output:false, power:true,
+    ch1:{voltage:4,currentLimit:1}, ch2:{voltage:4,currentLimit:1},
+    zoom:1, panX:0, panY:0, nextId:1, probe:null,
+    solverResult:null
+  };
+  const history = { undo:[], redo:[], applying:false };
+  let wireStart = null, pointerWorld = {x:600,y:380}, previewWire = null;
+  const pointers = new Map();
+  let pinchStart = null, activeDrag = null, toastTimer = null;
+
+  const clone = value => JSON.parse(JSON.stringify(value));
+  const uid = prefix => prefix + state.nextId++;
+  const terminalKeys = type => type === "resistor" ? ["a","b"] :
+    ["ch2n","ch2p","gnd","ch1n","ch1p"];
+  const componentById = id => state.components.find(item => item.id === id);
+  const fmt = (value, digits=2) => Number.isFinite(value) ? value.toFixed(digits) : "—";
+  const setToast = message => {
+    const el = $("dcToast");
+    el.textContent = message;
+    el.classList.add("dc-show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("dc-show"), 2200);
+  };
+  const snapshot = () => ({
+    components:clone(state.components), wires:clone(state.wires),
+    selectedId:state.selectedId, wireColor:state.wireColor,
+    tracking:state.tracking, output:state.output, power:state.power,
+    ch1:clone(state.ch1), ch2:clone(state.ch2), nextId:state.nextId
+  });
+  function restore(data) {
+    Object.assign(state, clone(data));
+    state.probe = null;
+    solveAndRender();
+  }
+  function pushHistory() {
+    if (history.applying) return;
+    history.undo.push(snapshot());
+    if (history.undo.length > 80) history.undo.shift();
+    history.redo.length = 0;
+    updateHistoryButtons();
+  }
+  function undo() {
+    if (!history.undo.length) return;
+    history.applying = true;
+    history.redo.push(snapshot());
+    const previous = history.undo.pop();
+    restore(previous);
+    history.applying = false;
+    updateHistoryButtons();
+  }
+  function redo() {
+    if (!history.redo.length) return;
+    history.applying = true;
+    history.undo.push(snapshot());
+    const next = history.redo.pop();
+    restore(next);
+    history.applying = false;
+    updateHistoryButtons();
+  }
+  function updateHistoryButtons() {
+    $("dcUndo").disabled = !history.undo.length;
+    $("dcRedo").disabled = !history.redo.length;
+  }
+
+  function addComponent(type, x=600, y=380) {
+    pushHistory();
+    const id = uid(type === "resistor" ? "R" : "PSU");
+    if (type === "resistor") {
+      const nominal = 100;
+      const toleranceEnabled = false;
+      const actual = nominal;
+      state.components.push({
+        id,type,x,y,rotation:0,nominal,actual,toleranceEnabled,
+        tolerance:5, terminals:{a:id+":a",b:id+":b"}
+      });
+    } else {
+      state.components.push({
+        id,type,x,y,rotation:0,
+        terminals:Object.fromEntries(terminalKeys("psu").map(key=>[key,id+":"+key]))
+      });
+    }
+    state.selectedId = id;
+    solveAndRender();
+    setToast(type === "resistor" ? "ماژول مقاومت اضافه شد." : "منبع تغذیه اضافه شد.");
+  }
+
+  function addWire(from, to) {
+    if (from === to) { setToast("دو سر سیم باید دو ترمینال متفاوت باشند."); return; }
+    if (state.wires.some(w => (w.from===from && w.to===to)||(w.from===to && w.to===from))) {
+      setToast("این اتصال از قبل وجود دارد."); return;
+    }
+    pushHistory();
+    state.wires.push({id:uid("W"),from,to,color:state.wireColor});
+    wireStart = null;
+    solveAndRender();
+    setToast("اتصال الکتریکی برقرار شد.");
+  }
+
+  function deleteComponent(id) {
+    const component = componentById(id);
+    if (!component) return;
+    pushHistory();
+    const terminals = new Set(Object.values(component.terminals));
+    state.wires = state.wires.filter(w => !terminals.has(w.from) && !terminals.has(w.to));
+    state.components = state.components.filter(item=>item.id!==id);
+    state.selectedId = null;
+    wireStart = null;
+    solveAndRender();
+  }
+  function deleteWire(id) {
+    pushHistory();
+    state.wires = state.wires.filter(w=>w.id!==id);
+    solveAndRender();
+  }
+
+  function terminalPosition(component, key) {
+    const local = component.type === "resistor"
+      ? {a:{x:-102,y:0},b:{x:102,y:0}}
+      : {
+        ch2n:{x:-160,y:83},ch2p:{x:-92,y:83},gnd:{x:0,y:83},
+        ch1n:{x:92,y:83},ch1p:{x:160,y:83}
+      };
+    const p = local[key], angle = component.rotation*Math.PI/180;
+    return {
+      x:component.x+p.x*Math.cos(angle)-p.y*Math.sin(angle),
+      y:component.y+p.x*Math.sin(angle)+p.y*Math.cos(angle)
+    };
+  }
+
+  function unionFind() {
+    const parent = new Map();
+    const find = x => {
+      if (!parent.has(x)) parent.set(x,x);
+      if (parent.get(x)!==x) parent.set(x,find(parent.get(x)));
+      return parent.get(x);
+    };
+    const union = (a,b) => {
+      const ra=find(a), rb=find(b);
+      if (ra!==rb) parent.set(rb,ra);
+    };
+    state.components.forEach(c=>Object.values(c.terminals).forEach(find));
+    state.wires.forEach(w=>union(w.from,w.to));
+    if (state.tracking==="series") {
+      const psu=state.components.find(c=>c.type==="psu");
+      if (psu) union(psu.terminals.ch2p,psu.terminals.ch1n);
+    } else if (state.tracking==="parallel") {
+      const psu=state.components.find(c=>c.type==="psu");
+      if (psu) {
+        union(psu.terminals.ch2p,psu.terminals.ch1p);
+        union(psu.terminals.ch2n,psu.terminals.ch1n);
+      }
+    }
+    return find;
+  }
+
+  function buildAndSolve() {
+    const circuit=createCircuit();
+    const find=unionFind();
+    const nodeFor=terminal=>find(terminal);
+    state.components.forEach(c=>Object.values(c.terminals).forEach(t=>addNode(circuit,nodeFor(t))));
+    for (const c of state.components) {
+      if (c.type==="resistor") {
+        addResistor(circuit,c.id,nodeFor(c.terminals.a),nodeFor(c.terminals.b),c.actual);
+      }
+    }
+    const psu=state.components.find(c=>c.type==="psu");
+    if (psu) {
+      const enabled=state.power && state.output;
+      const ch1=state.ch1, ch2=state.ch2;
+      if (state.tracking==="parallel") {
+        addVoltageSource(circuit,psu.id+"_PAR",
+          nodeFor(psu.terminals.ch1p),nodeFor(psu.terminals.ch1n),
+          ch1.voltage,{currentLimit:ch1.currentLimit+ch2.currentLimit,enabled,label:"CH1+CH2 Parallel"});
+      } else {
+        addVoltageSource(circuit,psu.id+"_CH1",
+          nodeFor(psu.terminals.ch1p),nodeFor(psu.terminals.ch1n),
+          ch1.voltage,{currentLimit:ch1.currentLimit,enabled,label:"CH1"});
+        addVoltageSource(circuit,psu.id+"_CH2",
+          nodeFor(psu.terminals.ch2p),nodeFor(psu.terminals.ch2n),
+          ch2.voltage,{currentLimit:ch2.currentLimit,enabled,label:"CH2"});
+      }
+    }
+    const result=solveDC(circuit);
+    state.solverResult=result;
+    state.nodeFor=nodeFor;
+    state.lastCircuit=circuit;
+    return result;
+  }
+
+  function terminalVoltage(terminalId) {
+    if (!state.solverResult?.ok) return null;
+    const node=state.nodeFor(terminalId);
+    return state.solverResult.nodes[node] ?? 0;
+  }
+  function sourceState(channel) {
+    const psu=state.components.find(c=>c.type==="psu");
+    if (!psu || !state.power || !state.output || !state.solverResult?.ok) {
+      return {voltage:0,current:0,cc:false};
+    }
+    const suffix=state.tracking==="parallel" ? "_PAR" : "_"+channel.toUpperCase();
+    const id=psu.id+suffix;
+    const result=state.solverResult.elements[id];
+    if (!result) return {voltage:0,current:0,cc:false};
+    let current=Math.abs(result.current);
+    if (state.tracking==="parallel") current/=2;
+    const voltage=channel==="ch1" ? Math.abs(terminalVoltage(psu.terminals.ch1p)-terminalVoltage(psu.terminals.ch1n))
+      : Math.abs(terminalVoltage(psu.terminals.ch2p)-terminalVoltage(psu.terminals.ch2n));
+    return {voltage,current,cc:!!result.currentLimited};
+  }
+
+  function solveAndRender() {
+    buildAndSolve();
+    render();
+    renderInspector();
+    updateHistoryButtons();
+  }
+
+  function svgEl(tag,attrs={},parent) {
+    const el=document.createElementNS(NS,tag);
+    Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,String(v)));
+    if (parent) parent.appendChild(el);
+    return el;
+  }
+  function textEl(parent,x,y,text,attrs={}) {
+    const el=svgEl("text",{x,y,...attrs},parent);
+    el.textContent=text;
+    return el;
+  }
+  function renderDesk(scene) {
+    svgEl("rect",{x:0,y:0,width:1200,height:760,fill:"url(#dcDesk)","data-dc-bg":"1"},scene);
+    svgEl("path",{d:"M0 30 H1200 M0 730 H1200",stroke:"#5b4430","stroke-opacity":".18","stroke-width":2},scene);
+  }
+  function renderResistor(c,parent) {
+    const g=svgEl("g",{class:"dc-component"+(state.selectedId===c.id?" dc-selected":""),transform:`translate(${c.x} ${c.y}) rotate(${c.rotation})`,"data-component":c.id},parent);
+    svgEl("rect",{class:"dc-hit",x:-116,y:-45,width:232,height:90,rx:14,fill:"#b6c4c5","fill-opacity":".12",stroke:"#c9d8d7","stroke-opacity":".65","stroke-width":2},g);
+    svgEl("rect",{x:-106,y:-37,width:212,height:74,rx:11,fill:"#dce7e5","fill-opacity":".12",stroke:"#ffffff","stroke-opacity":".45"},g);
+    svgEl("path",{d:"M-95 0 H-48 M48 0 H95",stroke:"#b7bfc3","stroke-width":5},g);
+    svgEl("rect",{x:-50,y:-13,width:100,height:26,rx:12,fill:c.actual>=1000?"#f4f0e6":"#dfcba7",stroke:"#a99a7c","stroke-width":1.5},g);
+    const bands=c.nominal===100?["#8b4513","#111","#8b4513","#d7b65b"]:
+      c.nominal===220?["#c0392b","#e67e22","#8b4513","#d7b65b"]:
+      c.nominal===470?["#d7b65b","#8b4513","#8b4513","#d7b65b"]:
+      ["#8b4513","#111","#d7b65b","#d7b65b"];
+    bands.forEach((color,i)=>svgEl("rect",{x:-39+i*21,y:-12,width:5,height:24,fill:color},g));
+    svgEl("circle",{cx:-103,cy:0,r:13,fill:"#d8e4e5","fill-opacity":".22",stroke:"#d4e0e0","stroke-width":3},g);
+    svgEl("circle",{cx:103,cy:0,r:13,fill:"#d8e4e5","fill-opacity":".22",stroke:"#d4e0e0","stroke-width":3},g);
+    svgEl("circle",{cx:-103,cy:0,r:4,fill:"#26313a"},g);
+    svgEl("circle",{cx:103,cy:0,r:4,fill:"#26313a"},g);
+    textEl(g,0,-22,"µF  |  Ω",{class:"dc-label",fill:"#d6e0df","font-size":8,"text-anchor":"middle"});
+    textEl(g,0,29,`${c.nominal>=1000?c.nominal/1000+"k":c.nominal}Ω`,{class:"dc-label",fill:"#fff","font-size":13,"text-anchor":"middle"});
+    textEl(g,0,59,"LAB MODULE",{class:"dc-label",fill:"#9caeb0","font-size":7,"text-anchor":"middle"});
+    [["a",-103],["b",103]].forEach(([key,x])=>{
+      svgEl("circle",{class:"dc-terminal",cx:x,cy:0,r:8,fill:"#c7d3d7","data-terminal":c.terminals[key],"data-owner":c.id,"data-key":key},g);
+    });
+  }
+  function renderPsu(c,parent) {
+    const g=svgEl("g",{class:"dc-component"+(state.selectedId===c.id?" dc-selected":""),transform:`translate(${c.x} ${c.y}) rotate(${c.rotation})`,"data-component":c.id},parent);
+    svgEl("rect",{class:"dc-hit",x:-205,y:-105,width:410,height:210,rx:16,fill:"#b9c0c5",stroke:"#e0e4e7","stroke-width":2},g);
+    svgEl("rect",{x:-198,y:-98,width:396,height:196,rx:12,fill:"url(#dcPsuBody)",stroke:"#7c858c"},g);
+    const displays=[
+      {key:"ch2",kind:"A",x:-148,value:sourceState("ch2").current},
+      {key:"ch2v",kind:"V",x:-55,value:sourceState("ch2").voltage},
+      {key:"ch1",kind:"A",x:48,value:sourceState("ch1").current},
+      {key:"ch1v",kind:"V",x:148,value:sourceState("ch1").voltage}
+    ];
+    displays.forEach((d,i)=>{
+      svgEl("rect",{x:d.x-42,y:-78,width:84,height:43,rx:4,fill:"#101317",stroke:"#68737b"},g);
+      textEl(g,d.x,-50,d.kind==="A"?fmt(d.value,2):fmt(d.value,2),{class:"dc-display","font-size":20,"text-anchor":"middle"});
+      textEl(g,d.x,-83,i<2?(i===0?"A  CH2":"V  CH2"):(i===2?"A  CH1":"V  CH1"),{class:"dc-label",fill:"#333b43","font-size":9,"text-anchor":"middle"});
+    });
+    textEl(g,0,-18,"LABORATORY DC POWER SUPPLY",{class:"dc-label",fill:"#303941","font-size":11,"text-anchor":"middle"});
+    textEl(g,0,-4,"GW INSTEK GPS-2303",{class:"dc-label",fill:"#303941","font-size":12,"text-anchor":"middle"});
+    // Four functional rotary controls: click steps value; exact adjustment is available in inspector.
+    const knobs=[
+      {x:-145,label:"CURRENT",control:"ch2-current",v:state.ch2.currentLimit},
+      {x:-65,label:"VOLTAGE",control:"ch2-voltage",v:state.ch2.voltage},
+      {x:65,label:"CURRENT",control:"ch1-current",v:state.ch1.currentLimit},
+      {x:145,label:"VOLTAGE",control:"ch1-voltage",v:state.ch1.voltage}
+    ];
+    knobs.forEach(k=>{
+      svgEl("circle",{cx:k.x,cy:34,r:17,fill:"#707b83",stroke:"#e0e4e7","stroke-width":2,"data-control":k.control},g);
+      svgEl("path",{d:`M${k.x} 34 l0 -11`,stroke:"#202a31","stroke-width":3,"stroke-linecap":"round","data-control":k.control},g);
+      textEl(g,k.x,60,k.label,{class:"dc-label",fill:"#303941","font-size":7,"text-anchor":"middle"});
+    });
+    const ledOn=state.power&&state.output;
+    svgEl("circle",{cx:-185,cy:42,r:6,fill:ledOn?"#35d06a":"#53605b",class:"dc-led","data-control":"output"},g);
+    textEl(g,-170,45,"OUTPUT",{class:"dc-label",fill:"#303941","font-size":8,"data-control":"output"});
+    svgEl("rect",{x:-196,y:68,width:84,height:22,rx:5,fill:state.output?"#2d8b55":"#56616a",stroke:"#d5dadd","data-control":"output"},g);
+    textEl(g,-154,83,state.output?"OUTPUT ON":"OUTPUT OFF",{class:"dc-label",fill:"#fff","font-size":8,"text-anchor":"middle","data-control":"output"});
+    svgEl("rect",{x:75,y:68,width:112,height:22,rx:5,fill:"#3b454e",stroke:"#d5dadd","data-control":"tracking"},g);
+    textEl(g,131,83,state.tracking.toUpperCase(),{class:"dc-label",fill:"#fff","font-size":8,"text-anchor":"middle","data-control":"tracking"});
+    const terminals=[
+      ["ch2n",-160,"#22262b","CH2−"],["ch2p",-92,"#dc343c","CH2+"],
+      ["gnd",0,"#328d56","GND"],["ch1n",92,"#3478c8","CH1−"],["ch1p",160,"#e4c63c","CH1+"]
+    ];
+    terminals.forEach(([key,x,color,label])=>{
+      svgEl("circle",{cx:x,cy:83,r:11,fill:color,stroke:"#d7dde1","stroke-width":2},g);
+      svgEl("circle",{class:"dc-terminal",cx:x,cy:83,r:7,fill:color,"data-terminal":c.terminals[key],"data-owner":c.id,"data-key":key});
+      textEl(g,x,103,label,{class:"dc-label",fill:"#26313a","font-size":7,"text-anchor":"middle"});
+    });
+  }
+
+  function render() {
+    const svg=$("dcSvg");
+    const scene=$("dcScene");
+    scene.replaceChildren();
+    const defs=svg.querySelector("defs");
+    defs.innerHTML=`
+      <linearGradient id="dcDesk" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#34261d"/><stop offset=".48" stop-color="#211a15"/><stop offset="1" stop-color="#120f0d"/>
+      </linearGradient>
+      <linearGradient id="dcPsuBody" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#e0e3e5"/><stop offset="1" stop-color="#aeb6bc"/>
+      </linearGradient>
+      <filter id="dcShadow" x="-30%" y="-30%" width="160%" height="160%">
+        <feGaussianBlur stdDeviation="8"/>
+      </filter>`;
+    const world=svgEl("g",{transform:`translate(${state.panX} ${state.panY}) scale(${state.zoom})`},scene);
+    renderDesk(world);
+    const wireLayer=svgEl("g",{},world);
+    for (const wire of state.wires) {
+      const a=terminalWorld(wire.from), b=terminalWorld(wire.to);
+      if (!a||!b) continue;
+      const dx=b.x-a.x, bend=Math.max(45,Math.abs(dx)*.42);
+      const d=`M${a.x} ${a.y} C${a.x+Math.sign(dx||1)*bend} ${a.y-35}, ${b.x-Math.sign(dx||1)*bend} ${b.y+35}, ${b.x} ${b.y}`;
+      svgEl("path",{class:"dc-wire",d,stroke:COLORS[wire.color]||COLORS.red,"data-wire":wire.id},wireLayer);
+      svgEl("path",{class:"dc-wire-highlight",d,stroke:"#ffffff","stroke-opacity":".3"},wireLayer);
+    }
+    if (wireStart) {
+      const a=terminalWorld(wireStart);
+      if (a) {
+        const b=screenToWorldFromPoint(pointerWorld);
+        const dx=b.x-a.x, bend=Math.max(35,Math.abs(dx)*.4);
+        svgEl("path",{class:"dc-wire",d:`M${a.x} ${a.y} C${a.x+bend} ${a.y-30}, ${b.x-bend} ${b.y+30}, ${b.x} ${b.y}`,stroke:COLORS[state.wireColor],"stroke-dasharray":"8 5","pointer-events":"none"},wireLayer);
+      }
+    }
+    const compLayer=svgEl("g",{},world);
+    state.components.forEach(c=>c.type==="resistor"?renderResistor(c,compLayer):renderPsu(c,compLayer));
+    const selected=componentById(state.selectedId);
+    if (selected) {
+      const g=svgEl("g",{},world);
+      const p={x:selected.x,y:selected.y-74};
+      textEl(g,p.x,p.y,selected.id,{class:"dc-label",fill:"#fff","font-size":13,"text-anchor":"middle",stroke:"#201710","stroke-width":3,"paint-order":"stroke"});
+    }
+    $("dcZoomLabel").textContent=Math.round(state.zoom*100)+"%";
+    $("dcComponentCount").textContent=String(state.components.length);
+    $("dcWireCount").textContent=String(state.wires.length);
+    renderProbe();
+  }
+
+  function terminalWorld(id) {
+    for (const c of state.components) {
+      const key=Object.keys(c.terminals).find(k=>c.terminals[k]===id);
+      if (key) return terminalPosition(c,key);
+    }
+    return null;
+  }
+  function screenToWorldFromPoint(p) {
+    return {x:(p.x-state.panX)/state.zoom,y:(p.y-state.panY)/state.zoom};
+  }
+  function svgPoint(event) {
+    const svg=$("dcSvg"), point=svg.createSVGPoint();
+    point.x=event.clientX; point.y=event.clientY;
+    const matrix=svg.getScreenCTM();
+    if (!matrix) return {x:600,y:380};
+    const local=point.matrixTransform(matrix.inverse());
+    return {x:local.x,y:local.y};
+  }
+  function worldPoint(event) {
+    const p=svgPoint(event);
+    return {x:(p.x-state.panX)/state.zoom,y:(p.y-state.panY)/state.zoom};
+  }
+
+  function renderProbe() {
+    const out=$("dcProbeReadout");
+    if (!state.probe) {
+      out.textContent="پروب آزمایشی: برای مشاهده ولتاژ، روی یکی از ترمینال‌ها کلیک کنید.";
+      return;
+    }
+    const v=terminalVoltage(state.probe.terminal);
+    out.textContent=v===null ? "حل مدار در دسترس نیست." :
+      `پروب ${state.probe.label}: ${fmt(v,4)} V نسبت به مرجع مؤلفه`;
+  }
+
+  function renderInspector() {
+    const box=$("dcInspector");
+    const c=componentById(state.selectedId);
+    if (!c) {
+      box.innerHTML=`<h2>مشخصات و کنترل‌ها</h2>
+        <p class="dc-inspector-empty">یک قطعه را انتخاب کنید تا مشخصات و کنترل‌های آن نمایش داده شود. برای اتصال، ابتدا رنگ سیم را انتخاب و سپس دو ترمینال را کلیک کنید.</p>
+        <div class="dc-status">مؤلفه‌های مدار: ${state.solverResult?.components?.length??0}<br>مؤلفه‌های شناور: ${state.solverResult?.diagnostics?.floatingComponentCount??0}</div>`;
+      return;
+    }
+    if (c.type==="resistor") {
+      box.innerHTML=`<h2>ماژول مقاومت</h2>
+        <div class="dc-field"><label for="dcResValue">مقدار اسمی</label><select id="dcResValue">${RESISTOR_VALUES.map(v=>`<option value="${v}" ${v===c.nominal?"selected":""}>${v>=1000?v/1000+" kΩ":v+" Ω"}</option>`).join("")}</select></div>
+        <label class="dc-field"><span><input id="dcTolerance" type="checkbox" ${c.toleranceEnabled?"checked":""}> تلورانس ±۵٪</span></label>
+        <div class="dc-spec-grid"><div class="dc-spec"><small>مقدار واقعی</small><strong>${c.actual>=1000?fmt(c.actual/1000,3)+" kΩ":fmt(c.actual,2)+" Ω"}</strong></div><div class="dc-spec"><small>مقدار اسمی</small><strong>${c.nominal} Ω</strong></div></div>
+        <div class="dc-status">مقدار واقعی فقط هنگام قرارگیری قطعه تعیین می‌شود و با تغییر تنظیمات بعدی ثابت می‌ماند. برای تعیین نمونه جدید، قطعه را حذف و دوباره اضافه کنید.</div>
+        <h3>مدیریت قطعه</h3><button class="dc-btn" data-inspector-action="rotate">چرخش ۹۰°</button> <button class="dc-btn dc-danger" data-inspector-action="delete">حذف قطعه</button>`;
+      $("dcResValue").addEventListener("change",e=>{
+        pushHistory(); c.nominal=Number(e.target.value);
+        // New nominal selection represents replacing the resistor element.
+        c.actual=c.nominal*(c.toleranceEnabled?(1+(Math.random()*0.1-0.05)):1);
+        solveAndRender();
+      });
+      $("dcTolerance").addEventListener("change",e=>{
+        pushHistory(); c.toleranceEnabled=e.target.checked;
+        c.actual=c.nominal*(c.toleranceEnabled?(1+(Math.random()*0.1-0.05)):1);
+        solveAndRender();
+      });
+    } else {
+      const s1=sourceState("ch1"),s2=sourceState("ch2");
+      box.innerHTML=`<h2>منبع تغذیه GW INSTEK GPS-2303</h2>
+        <div class="dc-field"><div class="dc-field-row"><label>حالت Tracking</label><strong>${state.tracking.toUpperCase()}</strong></div><select id="dcTracking"><option value="independent">Independent</option><option value="series">Series</option><option value="parallel">Parallel</option></select></div>
+        <label class="dc-field"><span><input id="dcPower" type="checkbox" ${state.power?"checked":""}> Power</span></label>
+        <label class="dc-field"><span><input id="dcOutput" type="checkbox" ${state.output?"checked":""}> Output On/Off</span></label>
+        <h3>CH1 · MASTER</h3>
+        <div class="dc-field"><div class="dc-field-row"><label>Voltage</label><strong>${fmt(state.ch1.voltage,1)} V</strong></div><input id="dcCh1V" type="range" min="0" max="30" step=".1" value="${state.ch1.voltage}"></div>
+        <div class="dc-field"><div class="dc-field-row"><label>Current limit</label><strong>${fmt(state.ch1.currentLimit,2)} A</strong></div><input id="dcCh1I" type="range" min=".01" max="3" step=".01" value="${state.ch1.currentLimit}"></div>
+        <h3>CH2 · SLAVE</h3>
+        <div class="dc-field"><div class="dc-field-row"><label>Voltage</label><strong>${fmt(state.ch2.voltage,1)} V</strong></div><input id="dcCh2V" type="range" min="0" max="30" step=".1" value="${state.ch2.voltage}" ${state.tracking==="parallel"?"disabled":""}></div>
+        <div class="dc-field"><div class="dc-field-row"><label>Current limit</label><strong>${fmt(state.ch2.currentLimit,2)} A</strong></div><input id="dcCh2I" type="range" min=".01" max="3" step=".01" value="${state.ch2.currentLimit}" ${state.tracking==="parallel"?"disabled":""}></div>
+        <div class="dc-spec-grid">
+          <div class="dc-spec"><small>CH1 · نمایش</small><strong>${fmt(s1.voltage)}V / ${fmt(s1.current)}A</strong><small>${s1.cc?"CC":"CV"}</small></div>
+          <div class="dc-spec"><small>CH2 · نمایش</small><strong>${fmt(s2.voltage)}V / ${fmt(s2.current)}A</strong><small>${s2.cc?"CC":"CV"}</small></div>
+        </div>
+        <div class="dc-status">CH1 و CH2 در حالت مستقل شناورند. ترمینال GND سبز مستقل است و به‌صورت پیش‌فرض به هیچ نقطه‌ای متصل نیست. در Series، CH2+ به CH1− متصل می‌شود. در Parallel خروجی‌ها مشترک‌اند.</div>
+        <h3>مدیریت قطعه</h3><button class="dc-btn" data-inspector-action="rotate">چرخش ۹۰°</button> <button class="dc-btn dc-danger" data-inspector-action="delete">حذف منبع</button>`;
+      $("dcTracking").value=state.tracking;
+      $("dcTracking").addEventListener("change",e=>{
+        pushHistory(); state.tracking=e.target.value;
+        if (state.tracking==="parallel") {
+          state.ch2.voltage=state.ch1.voltage;
+        }
+        solveAndRender();
+      });
+      $("dcPower").addEventListener("change",e=>{pushHistory();state.power=e.target.checked;solveAndRender();});
+      $("dcOutput").addEventListener("change",e=>{pushHistory();state.output=e.target.checked;solveAndRender();});
+      [["dcCh1V","ch1","voltage"],["dcCh1I","ch1","currentLimit"],["dcCh2V","ch2","voltage"],["dcCh2I","ch2","currentLimit"]].forEach(([id,ch,key])=>{
+        $(id).addEventListener("input",e=>{
+          state[ch][key]=Number(e.target.value);
+          if (state.tracking==="parallel") {
+            state.ch2.voltage=state.ch1.voltage;
+            state.ch2.currentLimit=state.ch1.currentLimit;
+          }
+          buildAndSolve(); render(); renderInspectorLiveLabels();
+        });
+        $(id).addEventListener("change",()=>{pushHistory();solveAndRender();});
+      });
+    }
+    box.querySelectorAll("[data-inspector-action]").forEach(button=>button.addEventListener("click",()=>{
+      if (button.dataset.inspectorAction==="delete") deleteComponent(c.id);
+      if (button.dataset.inspectorAction==="rotate") {pushHistory();c.rotation=(c.rotation+90)%360;solveAndRender();}
+    }));
+  }
+  function renderInspectorLiveLabels() {
+    // Keep the current slider interaction responsive; the next render refreshes exact readouts.
+    const labels=$("dcInspector").querySelectorAll(".dc-field-row strong");
+    const values=[state.ch1.voltage,state.ch1.currentLimit,state.ch2.voltage,state.ch2.currentLimit];
+    labels.forEach((label,i)=>{if(values[i]!==undefined)label.textContent=fmt(values[i],i%2?2:1)+(i%2?" A":" V");});
+  }
+
+  function selectTerminal(id) {
+    if (!wireStart) {
+      wireStart=id;
+      setToast("ترمینال اول انتخاب شد؛ ترمینال مقصد را انتخاب کنید.");
+      render();
+      return;
+    }
+    if (wireStart===id) {
+      wireStart=null; render(); setToast("انتخاب سیم لغو شد."); return;
+    }
+    addWire(wireStart,id);
+  }
+
+  function handleSvgClick(event) {
+    const control=event.target.closest("[data-control]");
+    if (control) {
+      const name=control.dataset.control;
+      if (name==="output") {pushHistory();state.output=!state.output;solveAndRender();return;}
+      if (name==="tracking") {
+        pushHistory();
+        state.tracking=state.tracking==="independent"?"series":state.tracking==="series"?"parallel":"independent";
+        if(state.tracking==="parallel"){state.ch2.voltage=state.ch1.voltage;state.ch2.currentLimit=state.ch1.currentLimit;}
+        solveAndRender(); return;
+      }
+      const [channel,kind]=name.split("-");
+      pushHistory();
+      const step=kind==="voltage"?.5:.05;
+      state[channel][kind]=Math.max(0,Math.min(kind==="voltage"?30:3,state[channel][kind]+step));
+      if(state.tracking==="parallel"){state.ch2.voltage=state.ch1.voltage;state.ch2.currentLimit=state.ch1.currentLimit;}
+      solveAndRender();return;
+    }
+    const terminal=event.target.closest("[data-terminal]");
+    if (terminal) {
+      const id=terminal.dataset.terminal;
+      const owner=componentById(terminal.dataset.owner);
+      const label=owner.type==="resistor"?owner.id+" / "+terminal.dataset.key:owner.id+" / "+terminal.dataset.key.toUpperCase();
+      if (event.altKey) {
+        state.probe={terminal:id,label};
+        renderProbe();
+      } else {
+        selectTerminal(id);
+      }
+      return;
+    }
+    const wire=event.target.closest("[data-wire]");
+    if (wire) {
+      state.selectedId=null;
+      renderInspector();
+      return;
+    }
+    const comp=event.target.closest("[data-component]");
+    if (comp) {
+      state.selectedId=comp.dataset.component;
+      render();renderInspector();
+      return;
+    }
+    if (event.target.dataset.dcBg==="1" || event.target.closest("[data-dc-bg]")) {
+      state.selectedId=null;renderInspector();render();
+    }
+  }
+
+  const svg=$("dcSvg");
+  svg.addEventListener("click",handleSvgClick);
+  svg.addEventListener("contextmenu",event=>{
+    const wire=event.target.closest("[data-wire]");
+    if (wire) {event.preventDefault();deleteWire(wire.dataset.wire);}
+  });
+  svg.addEventListener("pointermove",event=>{
+    const p=svgPoint(event);
+    pointerWorld=p;
+    if (wireStart) render();
+    if (activeDrag?.kind==="component") {
+      const c=componentById(activeDrag.id);
+      if(c){c.x=activeDrag.startX+(p.x-activeDrag.pointerX)/state.zoom;c.y=activeDrag.startY+(p.y-activeDrag.pointerY)/state.zoom;render();}
+    } else if (activeDrag?.kind==="pan") {
+      state.panX=activeDrag.panX+(p.x-activeDrag.pointerX);
+      state.panY=activeDrag.panY+(p.y-activeDrag.pointerY);
+      render();
+    }
+  });
+  svg.addEventListener("pointerdown",event=>{
+    pointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
+    if(pointers.size===2){
+      const pts=[...pointers.values()];
+      pinchStart={distance:Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y),zoom:state.zoom};
+      activeDrag=null; return;
+    }
+    if(event.target.closest("[data-terminal]")||event.target.closest("[data-control]"))return;
+    const component=event.target.closest("[data-component]");
+    const p=svgPoint(event);
+    if(component){
+      const c=componentById(component.dataset.component);
+      state.selectedId=c.id;
+      activeDrag={kind:"component",id:c.id,pointerX:p.x,pointerY:p.y,startX:c.x,startY:c.y};
+    } else if(event.target.dataset.dcBg==="1"||event.target.closest("[data-dc-bg]")||event.target===svg){
+      activeDrag={kind:"pan",pointerX:p.x,pointerY:p.y,panX:state.panX,panY:state.panY};
+    }
+    svg.setPointerCapture(event.pointerId);
+  });
+  svg.addEventListener("pointerup",event=>{
+    pointers.delete(event.pointerId);
+    if(pinchStart && pointers.size<2)pinchStart=null;
+    if(activeDrag?.kind==="component"){pushHistory();solveAndRender();}
+    activeDrag=null;
+  });
+  svg.addEventListener("pointercancel",event=>{pointers.delete(event.pointerId);activeDrag=null;pinchStart=null;});
+  svg.addEventListener("pointermove",event=>{
+    if(pointers.size===2&&pinchStart){
+      const pts=[...pointers.values()];
+      const distance=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+      state.zoom=Math.max(.45,Math.min(2.2,pinchStart.zoom*distance/pinchStart.distance));
+      render();
+    }
+  });
+  svg.addEventListener("wheel",event=>{
+    event.preventDefault();
+    const old=state.zoom, factor=event.deltaY<0?1.1:.9;
+    const p=svgPoint(event);
+    const wx=(p.x-state.panX)/old, wy=(p.y-state.panY)/old;
+    state.zoom=Math.max(.45,Math.min(2.2,old*factor));
+    state.panX=p.x-wx*state.zoom;state.panY=p.y-wy*state.zoom;
+    render();
+  },{passive:false});
+
+  // Palette supports pointer drag/drop and tap/click placement.
+  root.querySelectorAll("[data-add-component]").forEach(card=>{
+    card.addEventListener("pointerdown",event=>{
+      event.preventDefault();
+      activeDrag={kind:"palette",type:card.dataset.addComponent,startX:event.clientX,startY:event.clientY,moved:false};
+      const move=e=>{
+        if(!activeDrag||activeDrag.kind!=="palette")return;
+        if(Math.hypot(e.clientX-activeDrag.startX,e.clientY-activeDrag.startY)>8)activeDrag.moved=true;
+      };
+      const up=e=>{
+        window.removeEventListener("pointermove",move);
+        window.removeEventListener("pointerup",up);
+        if(!activeDrag||activeDrag.kind!=="palette")return;
+        const drag=activeDrag;activeDrag=null;
+        const rect=$("dcStageWrap").getBoundingClientRect();
+        if(e.clientX>=rect.left&&e.clientX<=rect.right&&e.clientY>=rect.top&&e.clientY<=rect.bottom){
+          const p=worldPoint(e);addComponent(drag.type,p.x,p.y);
+        } else if(!drag.moved){addComponent(drag.type,560+Math.random()*100,340+Math.random()*100);}
+      };
+      window.addEventListener("pointermove",move);
+      window.addEventListener("pointerup",up);
+    });
+  });
+
+  root.querySelectorAll("[data-wire-color]").forEach(button=>{
+    button.addEventListener("click",()=>{
+      state.wireColor=button.dataset.wireColor;
+      root.querySelectorAll("[data-wire-color]").forEach(b=>b.setAttribute("aria-pressed",String(b===button)));
+    });
+  });
+  $("dcUndo").addEventListener("click",undo);
+  $("dcRedo").addEventListener("click",redo);
+  $("dcClear").addEventListener("click",()=>{
+    if(!state.components.length&&!state.wires.length)return;
+    pushHistory();state.components=[];state.wires=[];state.selectedId=null;wireStart=null;solveAndRender();
+  });
+  $("dcRotate").addEventListener("click",()=>{
+    const c=componentById(state.selectedId);if(!c)return;
+    pushHistory();c.rotation=(c.rotation+90)%360;solveAndRender();
+  });
+  $("dcDelete").addEventListener("click",()=>{if(state.selectedId)deleteComponent(state.selectedId);});
+  $("dcZoomIn").addEventListener("click",()=>{state.zoom=Math.min(2.2,state.zoom*1.15);render();});
+  $("dcZoomOut").addEventListener("click",()=>{state.zoom=Math.max(.45,state.zoom/1.15);render();});
+  $("dcZoomReset").addEventListener("click",()=>{state.zoom=1;state.panX=0;state.panY=0;render();});
+
+  $("dcSave").addEventListener("click",()=>{
+    localStorage.setItem("logic-lab-dc-v1",JSON.stringify(snapshot()));
+    setToast("وضعیت میز در همین مرورگر ذخیره شد.");
+  });
+  $("dcLoad").addEventListener("click",()=>{
+    const raw=localStorage.getItem("logic-lab-dc-v1");
+    if(!raw){setToast("ذخیره‌ای پیدا نشد.");return;}
+    try{pushHistory();restore(JSON.parse(raw));setToast("وضعیت ذخیره‌شده بارگذاری شد.");}
+    catch(e){setToast("فایل ذخیره‌شده معتبر نیست.");}
+  });
+  $("dcExport").addEventListener("click",()=>{
+    const payload={format:"logic-lab-dc",version:1,state:snapshot()};
+    const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+    const url=URL.createObjectURL(blob),a=document.createElement("a");
+    a.href=url;a.download="logic-lab-dc-circuit.json";a.click();URL.revokeObjectURL(url);
+  });
+  $("dcImportButton").addEventListener("click",()=>$("dcImportFile").click());
+  $("dcImportFile").addEventListener("change",async event=>{
+    const file=event.target.files?.[0];if(!file)return;
+    try{
+      const payload=JSON.parse(await file.text()),data=payload.state||payload;
+      if(!Array.isArray(data.components)||!Array.isArray(data.wires))throw new Error("Invalid format");
+      pushHistory();restore(data);setToast("JSON با موفقیت بارگذاری شد.");
+    }catch(e){setToast("JSON نامعتبر یا ناسازگار است.");}
+    event.target.value="";
+  });
+  $("dcExperiments").addEventListener("change",()=>{
+    setToast("آزمایش‌های آماده در مرحلهٔ ۵ اضافه می‌شوند.");
+    $("dcExperiments").value="";
+  });
+  document.addEventListener("keydown",event=>{
+    if(event.key==="Delete"&&state.selectedId&&!["INPUT","SELECT","TEXTAREA"].includes(document.activeElement.tagName))deleteComponent(state.selectedId);
+    if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="z"){event.preventDefault();event.shiftKey?redo():undo();}
+    if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="y"){event.preventDefault();redo();}
+    if(event.key==="Escape"){wireStart=null;render();}
+  });
+
+  // The test probe is intentionally temporary and uses Alt+click to avoid accidental wire connections.
+  $("dcProbeReadout").title="برای مشاهده ولتاژ یک ترمینال، کلید Alt را نگه دارید و روی ترمینال کلیک کنید.";
+
+  // A clean initial bench: PSU and resistor are available from the palette, not pre-wired.
+  solveAndRender();
+})();
