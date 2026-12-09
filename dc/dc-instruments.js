@@ -43,7 +43,8 @@ export function dcMeterJackForRange(rangeValue) {
 
 export function dcMeterFormat(value, mode, rangeValue) {
   const range = dcMeterRange(mode, rangeValue);
-  if (!range || !Number.isFinite(value)) return { display: "Err", unit: "", overrange: false };
+  if (!range || Number.isNaN(value)) return { display: "Err", unit: "", overrange: false };
+  if (value === Infinity || value === -Infinity) return { display: "1.", unit: range.unit, overrange: true };
   const scaled = value * range.factor;
   if (Math.abs(scaled) > range.fullScale + Math.max(1e-12, range.fullScale * 1e-9)) {
     return { display: "1.", unit: range.unit, overrange: true };
