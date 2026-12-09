@@ -313,6 +313,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initTabs();
   initSidebarControls();
   initWorkspacePanel();
+  initViewportDrawers();
   init3DScene();
   build3DBreadboard();
   renderSubOptions();
@@ -501,6 +502,38 @@ function initWorkspacePanel() {
     try { localStorage.setItem('logicLabSidebarCollapsed', String(collapsed)); } catch (_) {}
     applyPosition(position.value);
     requestAnimationFrame(onWindowResize);
+  });
+}
+
+function initViewportDrawers() {
+  const drawers = [
+    { id: 'toolDrawer', buttonId: 'toolDrawerToggle', key: 'logicLabToolDrawerOpen' },
+    { id: 'cameraDrawer', buttonId: 'cameraDrawerToggle', key: 'logicLabCameraDrawerOpen' }
+  ];
+  drawers.forEach(({ id, buttonId, key }) => {
+    const drawer = document.getElementById(id);
+    const button = document.getElementById(buttonId);
+    if (!drawer || !button) return;
+    let open = true;
+    try {
+      const saved = localStorage.getItem(key);
+      if (saved !== null) open = saved === 'true';
+    } catch (_) {}
+    const apply = () => {
+      drawer.classList.toggle('is-collapsed', !open);
+      button.setAttribute('aria-expanded', String(open));
+      const label = id === 'toolDrawer' ? 'کشوی ابزارها' : 'کشوی نمای دوربین';
+      button.title = (open ? 'بستن ' : 'باز کردن ') + label;
+      const chevron = button.querySelector('.drawer-chevron');
+      if (chevron) chevron.textContent = id === 'toolDrawer' ? (open ? '‹' : '›') : (open ? '›' : '‹');
+    };
+    apply();
+    button.addEventListener('click', () => {
+      open = !open;
+      try { localStorage.setItem(key, String(open)); } catch (_) {}
+      apply();
+      requestAnimationFrame(onWindowResize);
+    });
   });
 }
 
