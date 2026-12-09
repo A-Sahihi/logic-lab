@@ -9,6 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <meta name="theme-color" content="#0f172a" />
   <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="dc/dc-lab.css" />
 </head>
 <body>
   <header class="topbar">
@@ -193,6 +194,75 @@
       </div>
     </section>
 
+
+    <!-- TAB 3: DC ELECTRICAL LAB -->
+    <section id="tab-dc" class="tab-panel dc-tab-panel">
+      <div class="dc-lab" id="dcLab">
+        <div class="dc-toolbar" role="toolbar" aria-label="ابزارهای آزمایشگاه DC">
+          <select id="dcExperiments" aria-label="آزمایش‌های آماده">
+            <option value="">آزمایش‌های آماده (مرحله ۵)</option>
+            <option value="ohm" disabled>قانون اهم</option>
+            <option value="series" disabled>مدار سری</option>
+          </select>
+          <button class="dc-btn" id="dcUndo" disabled>↶ Undo</button>
+          <button class="dc-btn" id="dcRedo" disabled>↷ Redo</button>
+          <span class="dc-separator"></span>
+          <button class="dc-btn" id="dcSave">ذخیره</button>
+          <button class="dc-btn" id="dcLoad">بارگذاری</button>
+          <button class="dc-btn" id="dcExport">خروجی JSON</button>
+          <button class="dc-btn" id="dcImportButton">ورود JSON</button>
+          <input class="dc-hidden-input" id="dcImportFile" type="file" accept="application/json,.json">
+          <button class="dc-btn dc-danger" id="dcClear">پاک کردن میز</button>
+        </div>
+        <div class="dc-layout">
+          <aside class="dc-panel dc-palette-panel">
+            <h2>قطعات و تجهیزات</h2>
+            <div class="dc-palette">
+              <button class="dc-part-card" data-add-component="resistor" type="button">
+                <span class="dc-part-icon">Ω</span><span>ماژول مقاومت<small>اکریلیک شفاف · ۱۰Ω تا ۱۰kΩ</small></span>
+              </button>
+              <button class="dc-part-card" data-add-component="psu" type="button">
+                <span class="dc-part-icon">⎓</span><span>منبع GPS-2303<small>دو کانال · ۰ تا ۳۰V</small></span>
+              </button>
+            </div>
+            <h3>رنگ سیم موزی</h3>
+            <div class="dc-color-picks" aria-label="انتخاب رنگ سیم">
+              <button class="dc-color-pick" style="background:#e33b42" data-wire-color="red" aria-label="قرمز" aria-pressed="true"></button>
+              <button class="dc-color-pick" style="background:#20242a" data-wire-color="black" aria-label="مشکی" aria-pressed="false"></button>
+              <button class="dc-color-pick" style="background:#3478c8" data-wire-color="blue" aria-label="آبی" aria-pressed="false"></button>
+              <button class="dc-color-pick" style="background:#edc83d" data-wire-color="yellow" aria-label="زرد" aria-pressed="false"></button>
+              <button class="dc-color-pick" style="background:#20a7a1" data-wire-color="teal" aria-label="سبزآبی" aria-pressed="false"></button>
+              <button class="dc-color-pick" style="background:#a66a42" data-wire-color="brown" aria-label="قهوه‌ای" aria-pressed="false"></button>
+            </div>
+            <p class="dc-stage-hint">قطعه را بکشید و روی میز رها کنید؛ در گوشی با لمس کارت قطعه آن را اضافه کنید. برای سیم‌کشی دو ترمینال را به‌ترتیب انتخاب کنید. برای لغو اتصال، Esc را بزنید.</p>
+          </aside>
+          <section class="dc-workspace">
+            <div class="dc-workspace-head">
+              <span>میز آزمایشگاه · سطح تیره براق</span>
+              <span>قطعات: <b id="dcComponentCount">0</b> · سیم‌ها: <b id="dcWireCount">0</b> · زوم: <b id="dcZoomLabel">100%</b></span>
+            </div>
+            <div class="dc-stage-wrap" id="dcStageWrap">
+              <svg class="dc-stage" id="dcSvg" viewBox="0 0 1200 760" role="img" aria-label="میز سه‌بعدی‌نما برای مدار DC">
+                <defs></defs><g id="dcScene"></g>
+              </svg>
+              <div class="dc-toast" id="dcToast"></div>
+            </div>
+            <div class="dc-workspace-head">
+              <button class="dc-btn" id="dcZoomOut">−</button>
+              <button class="dc-btn" id="dcZoomReset">نمای اصلی</button>
+              <button class="dc-btn" id="dcZoomIn">+</button>
+              <span>جابه‌جایی قطعه با کشیدن · زوم با چرخ ماوس یا pinch</span>
+            </div>
+            <div class="dc-probe-readout" id="dcProbeReadout">پروب آزمایشی: برای مشاهده ولتاژ، Alt+کلیک روی ترمینال.</div>
+          </section>
+          <aside class="dc-panel dc-inspector" id="dcInspector">
+            <h2>مشخصات و کنترل‌ها</h2>
+            <p class="dc-inspector-empty">یک قطعه را انتخاب کنید.</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
     <!-- TAB 2: CONCISE COMPONENT CATALOG -->
     <section id="tab-catalog" class="tab-panel">
       <div class="catalog-header">
@@ -226,6 +296,7 @@
   }
   </script>
   <script src="catalog.js"></script>
+  <script type="module" src="dc/dc-lab.js"></script>
   <script type="module" src="simulator3d.js"></script>
 </body>
 </html>
