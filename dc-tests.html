@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Logic Lab | DC Solver Tests</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; }
+    body { margin: 0; padding: 24px; background: #10151d; color: #e8edf4; }
+    main { max-width: 1000px; margin: auto; }
+    h1 { margin-top: 0; font-size: 1.5rem; }
+    p { color: #aeb9c8; line-height: 1.8; }
+    button { border: 0; border-radius: 8px; padding: 10px 16px; background: #2563eb; color: white; cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; margin-top: 18px; background: #18212d; }
+    th, td { padding: 11px; border-bottom: 1px solid #303b49; text-align: right; }
+    .pass { color: #4ade80; font-weight: 700; }
+    .fail { color: #fb7185; font-weight: 700; }
+    pre { white-space: pre-wrap; direction: ltr; text-align: left; background: #0b1017; padding: 14px; border-radius: 8px; }
+    .muted { color: #93a4b8; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>آزمون مستقل موتور مدار DC</h1>
+  <p>این صفحه را پس از قرار گرفتن در ریشهٔ مخزن با مرورگر باز کنید. آزمون‌ها مستقیماً ماژول‌های موتور را وارد می‌کنند و هیچ وابستگی خارجی ندارند.</p>
+  <button id="run">اجرای دوبارهٔ آزمون‌ها</button>
+  <p id="summary" class="muted">در انتظار اجرا…</p>
+  <table>
+    <thead><tr><th>آزمون</th><th>مقدار مورد انتظار</th><th>مقدار محاسبه‌شده</th><th>نتیجه</th></tr></thead>
+    <tbody id="results"></tbody>
+  </table>
+  <h2>گزارش فنی</h2>
+  <pre id="log">برای اجرا، دکمه را بزنید.</pre>
+</main>
+<script type="module">
+import {
+  createCircuit, addResistor, addVoltageSource, addGround
+} from "./dc/dc-model.js";
+import { solveDC, solveLinearSystem } from "./dc/dc-solver.js";
+
+const $ = id => document.getElementById(id);
+const close = (actual, expected, abs = 1e-7, rel = 1e-6) =>
+  Math.abs(actual - expected) <= abs + rel * Math.abs(expected);
+const fmt = value => Number.isFinite(value) ? Number(value).toPrecision(7) : String(value);
+const rows = [];
+const logs = [];
+
+function record(name, expected, actual, passed, detail = "") {
+  rows.push({ name, expected, actual, passed });
+  logs.push(`${passed ? "PASS" : "FAIL"} | ${name} | expected: ${expected} | actual: ${actual}${detail ? " | " + detail : ""}`);
+}
+
+function run() {
+  rows.length = 0;
+  logs.length = 0;
+
+  // 100 Ω + 4 V => 40 mA
+  {
+    const c = createCircuit();
+    addGround(c, "0");
+    addVoltageSource(c, "V1", "p", "0", 4, { currentLimit: 3 });
+    addResistor(c, "R1", "p", "0", 100);
+    const s = solveDC(c);
+    const i = s.elements.R1.current;
+    record("۱۰۰Ω با منبع ۴V", "40 mA", fmt(i * 1000) + " mA", s.ok && close(i, 0.04), JSON.stringify(s.diagnostics));
+  }
+
+  // Two 100 Ω resistors in series: 20 mA, 2 V drop each
+  {
+    const c = createCircuit();
+    addGround(c, "0");
+    addVoltageSource(c, "V1", "p", "0", 4, { currentLimit: 3 });
+    addResistor(c, "R1", "p", "m", 100);
+    addResistor(c, "R2", "m", "0", 100);
+    const s = solveDC(c);
+    const i = s.elements.R1.current;
+    const pass = s.ok && close(i, 0.02) && close(s.elements.R1.voltage, 2) && close(s.elements.R2.voltage, 2);
+    record("دو مقاومت ۱۰۰Ω سری", "20 mA و افت 2V روی هرکدام",
+      `${fmt(i * 1000)} mA؛ ${fmt(s.elements.R1.voltage)}V / ${fmt(s.elements.R2.voltage)}V`, pass);
+  }
+
+  // Two 100 Ω resistors in parallel: 80 mA total
+  {
+    const c = createCircuit();
+    addGround(c, "0");
+    addVoltageSource(c, "V1", "p", "0", 4, { currentLimit: 3 });
+    addResistor(c, "R1", "p", "0", 100);
+    addResistor(c, "R2", "p", "0", 100);
+    const s = solveDC(c);
+    const total = s.elements.R1.current + s.elements.R2.current;
+    record("دو مقاومت ۱۰۰Ω موازی", "80 mA مجموع", fmt(total * 1000) + " mA", s.ok && close(total, 0.08));
+  }
+
+  // 100 Ω + 1 kΩ at 11 V: 10 mA
+  {
+    const c = createCircuit();
+    addGround(c, "0");
+    addVoltageSource(c, "V1", "p", "0", 11, { currentLimit: 3 });
+    addResistor(c, "R1", "p", "m", 100);
+    addResistor(c, "R2", "m", "0", 1000);
+    const s = solveDC(c);
+    const i = s.elements.R1.current;
+    record("۱۰۰Ω + ۱kΩ سری با ۱۱V", "10 mA", fmt(i * 1000) + " mA", s.ok && close(i, 0.01));
+  }
+
+  // Current limit: 4 V source limited to 20 mA feeding 100 Ω => about 2 V
+  {
+    const c = createCircuit();
+    addGround(c, "0");
+    addVoltageSource(c, "V1", "p", "0", 4, { currentLimit: 0.02 });
+    addResistor(c, "R1", "p", "0", 100);
+    const s = solveDC(c);
+    const i = s.elements.R1.current;
+    record("فعال شدن محدودکنندهٔ جریان", "20 mA و افت ولتاژ به حدود 2V",
+      `${fmt(i * 1000)} mA؛ ${fmt(s.nodes.p)} V`,
+      s.ok && close(i, 0.02, 1e-6, 1e-5) && close(s.nodes.p, 2, 1e-4, 1e-4));
+  }
+
+  // Ohmmeter-equivalent passive resistance network: test 1 kΩ resistance
+  {
+    const c = createCircuit();
+    addResistor(c, "R1", "a", "b", 1000);
+    const s = solveDC(c);
+    // Equivalent resistance can be inferred by applying a 1 V test source in a separate circuit.
+    const t = createCircuit();
+    addGround(t, "b");
+    addVoltageSource(t, "VT", "a", "b", 1, { currentLimit: 1 });
+    addResistor(t, "R", "a", "b", 1000);
+    const measured = 1 / Math.abs(solveDC(t).elements.R.current);
+    record("مقاومت معادل ۱kΩ (روش منبع آزمون)", "1000 Ω", fmt(measured) + " Ω", s.ok && close(measured, 1000));
+  }
+
+  // Independent floating component should be solved locally and reported.
+  {
+    const c = createCircuit();
+    addVoltageSource(c, "V1", "x", "y", 5, { currentLimit: 1 });
+    addResistor(c, "R1", "x", "y", 1000);
+    const s = solveDC(c);
+    const floating = s.components.some(component => component.floating);
+    record("تشخیص مؤلفهٔ شناور", "گزارش FLOATING_COMPONENT", String(floating), s.ok && floating &&
+      s.warnings.some(w => w.code === "FLOATING_COMPONENT"));
+  }
+
+  // Gaussian elimination with row pivoting
+  {
+    const x = solveLinearSystem([[0, 2], [1, 1]], [4, 3]);
+    record("حذف گاوسی با pivoting", "x=[1,2]", `x=[${fmt(x[0])}, ${fmt(x[1])}]`,
+      close(x[0], 1) && close(x[1], 2));
+  }
+
+  const body = $("results");
+  body.replaceChildren();
+  for (const row of rows) {
+    const tr = document.createElement("tr");
+    for (const value of [row.name, row.expected, row.actual]) {
+      const td = document.createElement("td");
+      td.textContent = value;
+      tr.append(td);
+    }
+    const status = document.createElement("td");
+    status.textContent = row.passed ? "PASS" : "FAIL";
+    status.className = row.passed ? "pass" : "fail";
+    tr.append(status);
+    body.append(tr);
+  }
+  const passed = rows.filter(row => row.passed).length;
+  $("summary").textContent = `${passed} از ${rows.length} آزمون موفق بود.`;
+  $("log").textContent = logs.join("\n");
+}
+
+$("run").addEventListener("click", run);
+run();
+</script>
+</body>
+</html>
