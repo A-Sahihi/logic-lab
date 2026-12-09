@@ -455,11 +455,6 @@ import { solveDC } from "./dc-solver.js";
         c.actual=c.nominal*(c.toleranceEnabled?(1+(Math.random()*0.1-0.05)):1);
         solveAndRender();
       });
-      $("dcTolerance").addEventListener("change",e=>{
-        pushHistory(); c.toleranceEnabled=e.target.checked;
-        c.actual=c.nominal*(c.toleranceEnabled?(1+(Math.random()*0.1-0.05)):1);
-        solveAndRender();
-      });
     } else {
       const s1=sourceState("ch1"),s2=sourceState("ch2");
       box.innerHTML=`<h2>منبع تغذیه GW INSTEK GPS-2303</h2>
