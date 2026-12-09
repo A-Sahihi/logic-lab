@@ -256,6 +256,16 @@ const IC_SPECS = {
   }
 };
 
+// Common LS-TTL variants. Their ideal Boolean behavior matches the base 74xx part.
+Object.assign(IC_SPECS, {
+  '74LS00': { ...IC_SPECS['7400'], name: '74LS00 (چهار NAND دوورودی)' },
+  '74LS02': { ...IC_SPECS['7402'], name: '74LS02 (چهار NOR دوورودی)' },
+  '74LS04': { ...IC_SPECS['7404'], name: '74LS04 (شش معکوس‌کننده NOT)' },
+  '74LS08': { ...IC_SPECS['7408'], name: '74LS08 (چهار AND دوورودی)' },
+  '74LS32': { ...IC_SPECS['7432'], name: '74LS32 (چهار OR دوورودی)' },
+  '74LS86': { ...IC_SPECS['7486'], name: '74LS86 (چهار XOR دوورودی)' }
+});
+
 // ============================================================
 // Application State
 // ============================================================
@@ -674,6 +684,11 @@ function animate() {
 function getBoardConfig() {
   switch (state.boardType) {
     case '100': return { cols: 10, hasRails: false, railGroups: 0, totalHoles: 100 };
+    case '140': return { cols: 14, hasRails: false, railGroups: 0, totalHoles: 140 };
+    case '350': return { cols: 35, hasRails: false, railGroups: 0, totalHoles: 350 };
+    case '500': return { cols: 40, hasRails: true, railGroups: 5, totalHoles: 500 };
+    case '700': return { cols: 50, hasRails: true, railGroups: 10, totalHoles: 700 };
+    case '1000': return { cols: 80, hasRails: true, railGroups: 10, totalHoles: 1000 };
     case '170': return { cols: 17, hasRails: false, railGroups: 0, totalHoles: 170 };
     case '200': return { cols: 20, hasRails: false, railGroups: 0, totalHoles: 200 };
     case '270': return { cols: 27, hasRails: false, railGroups: 0, totalHoles: 270 };
