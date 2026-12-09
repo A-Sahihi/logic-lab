@@ -1736,3 +1736,159 @@ body {
   .ribbon-group { min-width: 165px; padding-inline: 8px; }
   .ribbon-group .select-control { min-width: 165px; font-size: .7rem; }
 }
+
+
+/* Compact application chrome and expandable settings cards.
+   The 3D canvas layout and drawer contents remain unchanged. */
+.topbar {
+  min-height: 52px;
+  padding: 6px 14px;
+  gap: 10px;
+}
+.brand { gap: 8px; min-width: 0; }
+.brand-icon { width: 32px; height: 32px; border-radius: 9px; font-size: 16px; }
+.brand h1 { font-size: .9rem; line-height: 1.25; }
+.subtitle { font-size: .66rem; line-height: 1.2; }
+.main-tabs { padding: 2px; border-radius: 8px; }
+.tab-btn { min-height: 32px; padding: 5px 12px; font-size: .76rem; border-radius: 6px; }
+
+.ribbon-bar {
+  min-height: 42px;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 14px;
+  box-shadow: none;
+}
+.ribbon-group {
+  flex-direction: row;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 0 10px;
+}
+.ribbon-group-title { font-size: .64rem; white-space: nowrap; }
+.ribbon-group .topbar-actions { width: auto; min-height: 30px; }
+.ribbon-group .select-control {
+  width: auto;
+  min-width: 190px;
+  min-height: 30px;
+  padding: 4px 8px;
+  font-size: .72rem;
+}
+.ribbon-group .btn { min-height: 30px; padding: 4px 9px; font-size: .72rem; }
+
+#tab-simulator.dock-top .sidebar,
+#tab-simulator.dock-bottom .sidebar { gap: 7px; }
+.sidebar { gap: 7px; }
+.sidebar .panel-card {
+  padding: 8px 10px;
+  border-radius: 9px;
+  box-shadow: none;
+}
+.sidebar .panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 27px;
+}
+.sidebar .panel-header h2 {
+  margin: 0;
+  font-size: .77rem;
+  line-height: 1.45;
+}
+.panel-card-toggle {
+  flex: 0 0 25px;
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  padding: 0;
+  border: 1px solid rgba(148,163,184,.2);
+  border-radius: 7px;
+  background: rgba(15,23,42,.52);
+  color: #cbd5e1;
+  font: 700 1rem/1 'Vazirmatn',sans-serif;
+  cursor: pointer;
+}
+.panel-card-toggle:hover {
+  color: #fff;
+  border-color: rgba(96,165,250,.6);
+  background: rgba(37,99,235,.16);
+}
+.sidebar .panel-card.is-collapsed > :not(.panel-header) { display: none !important; }
+.sidebar .panel-card.is-collapsed { padding-block: 6px; }
+.sidebar .control-group { margin-bottom: 6px; }
+.sidebar .select-control { min-height: 32px; padding-block: 5px; font-size: .74rem; }
+.sidebar .psu-box { margin-top: 6px; padding: 7px; }
+.sidebar .psu-voltage { font-size: 1rem; }
+.sidebar .hint-text { font-size: .68rem; line-height: 1.45; }
+.sidebar-dockbar {
+  min-height: 32px;
+  gap: 5px;
+  padding: 3px 6px;
+  border-radius: 8px;
+  font-size: .68rem;
+  box-shadow: none;
+}
+.sidebar-dockbar label { white-space: nowrap; }
+.sidebar-dockbar .select-control { min-height: 27px; padding: 3px 22px 3px 6px; font-size: .68rem; }
+.sidebar-collapse-btn { min-height: 27px; padding: 3px 7px; font-size: .68rem; }
+.workspace-toolbar { min-height: 30px; padding-block: 3px; }
+.legend-item, .board-stats { font-size: .68rem; }
+
+@media (max-width: 760px) {
+  .topbar {
+    display: flex;
+    min-height: 46px;
+    flex-wrap: nowrap;
+    padding: 5px 8px;
+    gap: 6px;
+  }
+  .brand { flex: 1 1 auto; }
+  .brand h1 { font-size: .78rem; }
+  .subtitle { display: none; }
+  .brand-icon { width: 29px; height: 29px; }
+  .main-tabs { flex: 0 0 auto; }
+  .tab-btn { padding: 5px 7px; font-size: .67rem; white-space: nowrap; }
+  .ribbon-bar { min-height: 36px; padding: 3px 7px; gap: 2px; }
+  .ribbon-group { padding-inline: 6px; gap: 5px; }
+  .ribbon-group-title { font-size: .59rem; }
+  .ribbon-group .select-control { min-width: 145px; min-height: 27px; font-size: .65rem; }
+  .ribbon-group .btn { min-height: 27px; padding: 3px 6px; font-size: .65rem; }
+  .sidebar-dockbar { gap: 4px; }
+  .sidebar-dockbar label { display: none; }
+}
+@media (max-width: 420px) {
+  .brand h1 { font-size: .72rem; }
+  .brand-icon { width: 26px; height: 26px; font-size: 14px; }
+  .tab-btn { padding-inline: 5px; font-size: .61rem; }
+  .ribbon-group-title { display: none; }
+  .ribbon-group .select-control { min-width: 125px; max-width: 155px; }
+}
+
+/* When either viewport drawer is closed, only its slim edge tab remains. */
+.viewport-drawer.is-collapsed {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.viewport-drawer-left.is-collapsed { left: 0; }
+.viewport-drawer-right.is-collapsed { right: 0; }
+.viewport-drawer.is-collapsed .viewport-drawer-toggle {
+  width: 23px;
+  min-height: 52px;
+  border-radius: 0 9px 9px 0;
+  border-inline-start: 0;
+  background: rgba(12,20,35,.76);
+}
+.viewport-drawer-right.is-collapsed .viewport-drawer-toggle {
+  border-radius: 9px 0 0 9px;
+  border-inline-end: 0;
+}
+.viewport-drawer.is-collapsed .drawer-chevron { font-size: 1.35rem; }
+@media (max-width: 760px) {
+  .viewport-drawer.is-collapsed .viewport-drawer-toggle { width: 20px; min-height: 46px; }
+}
