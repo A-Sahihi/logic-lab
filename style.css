@@ -1515,3 +1515,174 @@ body {
   .camera-controls #camZoomInBtn,
   .camera-controls #camZoomOutBtn { min-height: 28px; }
 }
+
+
+/* =========================================================
+   Application header and collapsible viewport drawers
+   ========================================================= */
+.topbar {
+  position: relative;
+  z-index: 30;
+  min-height: 76px;
+  padding: 12px 22px;
+  gap: 18px;
+  background: linear-gradient(180deg, #202d42 0%, #192538 100%);
+  border-bottom: 1px solid rgba(148, 163, 184, .22);
+  box-shadow: 0 5px 18px rgba(2, 6, 23, .18);
+}
+.brand { min-width: 220px; }
+.brand-icon {
+  width: 42px; height: 42px; border-radius: 12px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 4px 12px rgba(37,99,235,.22);
+}
+.brand h1 { font-size: 1.08rem; letter-spacing: -.25px; }
+.subtitle { margin-top: 2px; font-size: .72rem; }
+.main-tabs {
+  align-self: stretch;
+  align-items: center;
+  padding: 4px;
+  border-radius: 11px;
+  background: rgba(8, 15, 29, .52);
+  border-color: rgba(148, 163, 184, .18);
+}
+.tab-btn {
+  position: relative;
+  min-height: 40px;
+  padding: 8px 18px;
+  border-radius: 8px;
+  font-size: .82rem;
+}
+.tab-btn.active {
+  background: linear-gradient(180deg, #347ee8, #2563c7);
+  box-shadow: 0 3px 10px rgba(37,99,235,.22);
+}
+.topbar-actions {
+  padding: 6px;
+  border: 1px solid rgba(148,163,184,.16);
+  border-radius: 11px;
+  background: rgba(8,15,29,.28);
+}
+.topbar-actions .select-control {
+  min-height: 35px;
+  background: rgba(15,23,42,.72);
+  border-color: rgba(148,163,184,.2);
+}
+.topbar-actions .btn { min-height: 35px; }
+
+/* Side drawers sit over the 3D viewport, not in the settings sidebar. */
+.viewport-drawer {
+  position: absolute;
+  z-index: 18;
+  top: 50%;
+  display: flex;
+  align-items: stretch;
+  gap: 5px;
+  transform: translateY(-50%);
+  padding: 6px;
+  border: 1px solid rgba(148,163,184,.22);
+  border-radius: 13px;
+  background: rgba(12,20,35,.76);
+  box-shadow: 0 10px 28px rgba(0,0,0,.24);
+  backdrop-filter: blur(12px);
+  transition: padding .18s ease, background .18s ease;
+}
+.viewport-drawer-left { left: 10px; }
+.viewport-drawer-right { right: 10px; }
+.viewport-drawer-toggle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 29px;
+  min-height: 40px;
+  padding: 5px 2px;
+  border: 1px solid rgba(148,163,184,.17);
+  border-radius: 8px;
+  background: rgba(30,41,59,.8);
+  color: #cbd5e1;
+  font: 600 .65rem 'Vazirmatn',sans-serif;
+  cursor: pointer;
+}
+.viewport-drawer-toggle:hover {
+  color: #fff;
+  border-color: rgba(96,165,250,.65);
+  background: rgba(37,99,235,.2);
+}
+.drawer-chevron { font: 700 1.25rem/1 sans-serif; }
+.drawer-toggle-label { writing-mode: vertical-rl; letter-spacing: .2px; }
+.viewport-drawer .viewport-tool-rail,
+.viewport-drawer .camera-controls {
+  position: static;
+  transform: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  width: auto;
+  padding: 2px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.viewport-drawer .tool-btn {
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  padding: 0;
+}
+.viewport-drawer .camera-controls .btn {
+  min-width: 42px;
+  min-height: 31px;
+  padding: 4px 5px;
+  font-size: .68rem;
+}
+.viewport-drawer .camera-controls #camZoomInBtn,
+.viewport-drawer .camera-controls #camZoomOutBtn {
+  min-height: 34px;
+  font-size: 1.05rem;
+}
+.drawer-separator {
+  width: 25px;
+  height: 1px;
+  margin: 2px 0;
+  background: rgba(148,163,184,.24);
+}
+.viewport-drawer.is-collapsed { padding: 5px; }
+.viewport-drawer.is-collapsed .viewport-tool-rail,
+.viewport-drawer.is-collapsed .camera-controls { display: none; }
+.viewport-drawer.is-collapsed .viewport-drawer-toggle {
+  min-height: 76px;
+}
+.viewport-drawer.is-collapsed .drawer-toggle-label { display: none; }
+
+@media (max-width: 760px) {
+  .topbar {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 9px;
+    padding: 10px;
+  }
+  .brand { min-width: 0; }
+  .main-tabs { grid-column: 1 / -1; grid-row: 2; }
+  .topbar-actions { grid-column: 1 / -1; grid-row: 3; }
+  .viewport-drawer { top: 50%; gap: 3px; padding: 4px; }
+  .viewport-drawer-left { left: 5px; }
+  .viewport-drawer-right { right: 5px; }
+  .viewport-drawer-toggle { width: 25px; min-height: 36px; }
+  .viewport-drawer .tool-btn { width: 31px; height: 31px; min-width: 31px; }
+  .viewport-drawer .camera-controls .btn { min-width: 36px; min-height: 29px; font-size: .61rem; }
+}
+@media (max-width: 420px) {
+  .brand-icon { width: 35px; height: 35px; }
+  .brand h1 { font-size: .91rem; }
+  .subtitle { font-size: .64rem; }
+  .topbar-actions { display: grid; grid-template-columns: minmax(0,1fr) auto; }
+  .viewport-drawer { padding: 3px; }
+  .viewport-drawer-left { left: 3px; }
+  .viewport-drawer-right { right: 3px; }
+  .viewport-drawer .tool-btn { width: 28px; height: 28px; min-width: 28px; }
+  .viewport-drawer .camera-controls .btn { min-width: 32px; padding: 3px; font-size: .57rem; }
+}
