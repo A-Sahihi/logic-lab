@@ -221,11 +221,21 @@
           <aside class="dc-panel dc-palette-panel">
             <h2>قطعات و تجهیزات</h2>
             <div class="dc-palette">
-              <div class="dc-field"><label for="dcPlacementResistance">مقدار مقاومت هنگام افزودن</label><select id="dcPlacementResistance"><option value="10">10 Ω</option><option value="47">47 Ω</option><option value="100" selected>100 Ω</option><option value="220">220 Ω</option><option value="470">470 Ω</option><option value="1000">1 kΩ</option><option value="2200">2.2 kΩ</option><option value="4700">4.7 kΩ</option><option value="10000">10 kΩ</option></select></div>\n              <label class="dc-field"><span><input id="dcTolerancePlacement" type="checkbox"> تلورانس ±۵٪ برای مقاومت بعدی</span></label>\n              <button class="dc-part-card" data-add-component="resistor" type="button">
+              <div class="dc-field"><label for="dcPlacementResistance">مقدار مقاومت هنگام افزودن</label><select id="dcPlacementResistance"><option value="10">10 Ω</option><option value="47">47 Ω</option><option value="100" selected>100 Ω</option><option value="220">220 Ω</option><option value="470">470 Ω</option><option value="1000">1 kΩ</option><option value="2200">2.2 kΩ</option><option value="4700">4.7 kΩ</option><option value="10000">10 kΩ</option></select></div>\n              <label class="dc-field"><span><input id="dcTolerancePlacement" type="checkbox"> تلورانس ±۵٪ برای مقاومت بعدی</span></label>
+              <button class="dc-part-card" data-add-component="resistor" type="button">
                 <span class="dc-part-icon">Ω</span><span>ماژول مقاومت<small>اکریلیک شفاف · ۱۰Ω تا ۱۰kΩ</small></span>
               </button>
               <button class="dc-part-card" data-add-component="psu" type="button">
                 <span class="dc-part-icon">⎓</span><span>منبع GPS-2303<small>دو کانال · ۰ تا ۳۰V</small></span>
+              </button>
+              <button class="dc-part-card" data-add-component="meterG" type="button">
+                <span class="dc-part-icon">V</span><span>مولتی‌متر MS8200G<small>قرمز / سفید · سه‌ونیم‌رقمی</small></span>
+              </button>
+              <button class="dc-part-card" data-add-component="meterC" type="button">
+                <span class="dc-part-icon">V</span><span>مولتی‌متر MS8200C<small>نسخه کوچک‌تر · قرمز / سفید</small></span>
+              </button>
+              <button class="dc-part-card" data-add-component="meterY" type="button">
+                <span class="dc-part-icon">A</span><span>مولتی‌متر زرد DT-9205A<small>بدنه تیره · غلاف زرد</small></span>
               </button>
             </div>
             <h3>رنگ سیم موزی</h3>
@@ -299,6 +309,7 @@
   }
   </script>
   <script src="catalog.js"></script>
+  <script type="module" src="dc/dc-instruments.js"></script>
   <script type="module" src="dc/dc-lab.js"></script>
   <script type="module" src="simulator3d.js"></script>
 </body>
