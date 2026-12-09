@@ -513,6 +513,69 @@ import {
     });
   }
 
+  function meterDisplayData(meter) {
+    if(!meter.powered||meter.mode==="OFF")return {display:"OFF",unit:""};
+    if(meter.hold&&meter.holdSnapshot)return clone(meter.holdSnapshot);
+    const reading=state.meterReadings[meter.id];
+    if(!reading)return {display:"----",unit:""};
+    if(reading.error==="fuse"){
+      const zero=dcMeterFormat(0,meter.mode,meter.range);
+      return zero||{display:"0.00",unit:""};
+    }
+    if(reading.error)return {display:"Err",unit:""};
+    return dcMeterFormat(reading.value,meter.mode,meter.range);
+  }
+
+  function renderMeter(meter,parent) {
+    const scale=meter.type==="meterC"?.86:1;
+    const g=svgEl("g",{
+      class:"dc-component dc-meter-component"+(state.selectedId===meter.id?" dc-selected":""),
+      transform:`translate(${meter.x} ${meter.y}) rotate(${meter.rotation}) scale(${scale})`,
+      "data-component":meter.id
+    },parent);
+    const yellow=meter.type==="meterY";
+    const outer=yellow?"#e7c928":"#d94b37";
+    const face=yellow?"#182c43":"#eef0ec";
+    const ink=yellow?"#f4f7fa":"#28323a";
+    svgEl("rect",{x:-99,y:-127,width:198,height:250,rx:25,fill:"#000","fill-opacity":".42",filter:"url(#dcShadow)"},g);
+    svgEl("rect",{class:"dc-hit",x:-96,y:-125,width:192,height:244,rx:24,fill:outer,stroke:yellow?"#fff07a":"#f58a70","stroke-width":2},g);
+    svgEl("rect",{x:-82,y:-112,width:164,height:214,rx:17,fill:face,stroke:yellow?"#101b2b":"#b9c0c3","stroke-width":2},g);
+    textEl(g,0,-105,meter.model,{class:"dc-label",fill:ink,"font-size":9,"text-anchor":"middle"});
+    svgEl("rect",{x:-67,y:-91,width:134,height:43,rx:4,fill:yellow?"#a9b9a7":"#b7c4b4",stroke:"#66716d","stroke-width":2},g);
+    const lcd=meterDisplayData(meter);
+    textEl(g,0,-61,lcd.display,{class:"dc-meter-lcd",fill:"#1e2b25","font-size":24,"text-anchor":"middle","letter-spacing":1});
+    textEl(g,56,-80,lcd.unit||"",{class:"dc-label",fill:"#26352e","font-size":8,"text-anchor":"end"});
+    textEl(g,0,-37,"DIGITAL MULTIMETER",{class:"dc-label",fill:ink,"font-size":7,"text-anchor":"middle"});
+    const buttonSpecs=[
+      {x:-47,label:"PWR",action:"power",fill:"#69747b"},
+      {x:0,label:"HOLD",action:"hold",fill:"#edc83d"},
+      {x:47,label:"RANGE",action:"range",fill:"#edc83d"}
+    ];
+    buttonSpecs.forEach(b=>{
+      svgEl("circle",{cx:b.x,cy:-19,r:11,fill:b.fill,stroke:"#6a7378","stroke-width":1.5,"data-meter-control":b.action},g);
+      textEl(g,b.x,-2,b.label,{class:"dc-label",fill:ink,"font-size":6,"text-anchor":"middle","data-meter-control":b.action});
+    });
+    svgEl("circle",{cx:0,cy:43,r:42,fill:yellow?"#101c2b":"#c9ceca",stroke:yellow?"#71849a":"#778187","stroke-width":2},g);
+    svgEl("circle",{cx:0,cy:43,r:29,fill:yellow?"#253b53":"#8e999d",stroke:yellow?"#a9b7c2":"#eef1f1","stroke-width":2,"data-meter-control":"mode"},g);
+    const modes=[{label:"OFF",x:0,y:5},{label:"V",x:37,y:28},{label:"Ω",x:33,y:68},{label:"A",x:-34,y:68},{label:"AC",x:-38,y:28}];
+    modes.forEach(m=>textEl(g,m.x,m.y,m.label,{class:"dc-label",fill:ink,"font-size":7,"text-anchor":"middle"}));
+    const pointerAngle=({DCV:-45,ACV:-5,DCA:135,OHM:90,OFF:-90})[meter.mode]??-90;
+    const rad=pointerAngle*Math.PI/180;
+    svgEl("path",{d:`M0 43 L${Math.sin(rad)*32} ${43-Math.cos(rad)*32}`,stroke:yellow?"#f8f9fb":"#29343a","stroke-width":4,"stroke-linecap":"round","pointer-events":"none"},g);
+    textEl(g,0,94,meter.mode==="OHM"?"Ω":meter.mode,{class:"dc-label",fill:ink,"font-size":9,"text-anchor":"middle"});
+    const jackSpecs=[
+      ["com",-66,"#20242a","COM"],["v",-22,"#dc343c","VΩ"],["ma",22,"#dc343c","mA"],["a10",66,"#dc343c","10A"]
+    ];
+    jackSpecs.forEach(([key,x,color,label])=>{
+      svgEl("circle",{cx:x,cy:116,r:10,fill:color,stroke:"#dce2e5","stroke-width":2},g);
+      svgEl("circle",{class:"dc-terminal",cx:x,cy:116,r:7,fill:color,"data-terminal":meter.terminals[key],"data-owner":meter.id,"data-key":key},g);
+      textEl(g,x,108,label,{class:"dc-label",fill:yellow?"#fff":"#202a30","font-size":6,"text-anchor":"middle"});
+    });
+    if(!meter.fuseMA||!meter.fuse10A){
+      textEl(g,0,130,(!meter.fuseMA?"mA FUSE":"") + (!meter.fuseMA&&!meter.fuse10A?" / ":"") + (!meter.fuse10A?"10A FUSE":""),{class:"dc-label",fill:"#ffb4a8","font-size":7,"text-anchor":"middle"});
+    }
+  }
+
   function render() {
     const svg=$("dcSvg");
     const scene=$("dcScene");
@@ -548,7 +611,11 @@ import {
       }
     }
     const compLayer=svgEl("g",{},world);
-    state.components.forEach(c=>c.type==="resistor"?renderResistor(c,compLayer):renderPsu(c,compLayer));
+    state.components.forEach(c=>{
+      if(c.type==="resistor")renderResistor(c,compLayer);
+      else if(c.type==="psu")renderPsu(c,compLayer);
+      else renderMeter(c,compLayer);
+    });
     const plugLayer=svgEl("g",{"pointer-events":"none"},world);
     state.wires.forEach(wire=>{
       [wire.from,wire.to].forEach(id=>{
@@ -566,7 +633,7 @@ import {
     $("dcZoomLabel").textContent=Math.round(state.zoom*100)+"%";
     $("dcComponentCount").textContent=String(state.components.length);
     $("dcWireCount").textContent=String(state.wires.length);
-    renderProbe();
+    renderMeterStatus();
   }
 
   function terminalWorld(id) {
