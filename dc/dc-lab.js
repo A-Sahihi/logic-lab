@@ -253,6 +253,7 @@ import { solveDC } from "./dc-solver.js";
   }
   function renderResistor(c,parent) {
     const g=svgEl("g",{class:"dc-component"+(state.selectedId===c.id?" dc-selected":""),transform:`translate(${c.x} ${c.y}) rotate(${c.rotation})`,"data-component":c.id},parent);
+    svgEl("rect",{x:-112,y:-40,width:232,height:90,rx:14,fill:"#000","fill-opacity":".35",filter:"url(#dcShadow)"},g);
     svgEl("rect",{class:"dc-hit",x:-116,y:-45,width:232,height:90,rx:14,fill:"#b6c4c5","fill-opacity":".12",stroke:"#c9d8d7","stroke-opacity":".65","stroke-width":2},g);
     svgEl("rect",{x:-106,y:-37,width:212,height:74,rx:11,fill:"#dce7e5","fill-opacity":".12",stroke:"#ffffff","stroke-opacity":".45"},g);
     svgEl("path",{d:"M-95 0 H-48 M48 0 H95",stroke:"#b7bfc3","stroke-width":5},g);
@@ -306,6 +307,7 @@ import { solveDC } from "./dc-solver.js";
 
   function renderPsu(c,parent) {
     const g=svgEl("g",{class:"dc-component"+(state.selectedId===c.id?" dc-selected":""),transform:`translate(${c.x} ${c.y}) rotate(${c.rotation})`,"data-component":c.id},parent);
+    svgEl("rect",{x:-198,y:-98,width:410,height:210,rx:16,fill:"#000","fill-opacity":".4",filter:"url(#dcShadow)"},g);
     svgEl("rect",{class:"dc-hit",x:-205,y:-105,width:410,height:210,rx:16,fill:"#b9c0c5",stroke:"#e0e4e7","stroke-width":2},g);
     svgEl("rect",{x:-198,y:-98,width:396,height:196,rx:12,fill:"url(#dcPsuBody)",stroke:"#7c858c"},g);
     const displays=[
@@ -394,6 +396,14 @@ import { solveDC } from "./dc-solver.js";
     }
     const compLayer=svgEl("g",{},world);
     state.components.forEach(c=>c.type==="resistor"?renderResistor(c,compLayer):renderPsu(c,compLayer));
+    const plugLayer=svgEl("g",{"pointer-events":"none"},world);
+    state.wires.forEach(wire=>{
+      [wire.from,wire.to].forEach(id=>{
+        const p=terminalWorld(id); if(!p)return;
+        svgEl("circle",{cx:p.x,cy:p.y,r:6.5,fill:COLORS[wire.color]||COLORS.red,stroke:"#dce4e8","stroke-width":1.5},plugLayer);
+        svgEl("circle",{cx:p.x,cy:p.y,r:2.2,fill:"#30383e",stroke:"#f0f3f4","stroke-width":.7},plugLayer);
+      });
+    });
     const selected=componentById(state.selectedId);
     if (selected) {
       const g=svgEl("g",{},world);
