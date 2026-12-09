@@ -312,6 +312,7 @@ const PITCH = 0.55; // Spacing between breadboard holes in 3D units
 document.addEventListener('DOMContentLoaded', () => {
   initTabs();
   initSidebarControls();
+  initWorkspacePanel();
   init3DScene();
   build3DBreadboard();
   renderSubOptions();
@@ -429,11 +430,78 @@ function initSidebarControls() {
   document.getElementById('camSideBtn')?.addEventListener('click', () => setCameraView(12, 8, 12));
   document.getElementById('camZoomInBtn')?.addEventListener('click', () => zoomCamera(0.8));
   document.getElementById('camZoomOutBtn')?.addEventListener('click', () => zoomCamera(1.25));
-  document.getElementById('camPanUpBtn')?.addEventListener('click', () => panCamera(0, 1));
-  document.getElementById('camPanDownBtn')?.addEventListener('click', () => panCamera(0, -1));
-  document.getElementById('camPanLeftBtn')?.addEventListener('click', () => panCamera(-1, 0));
-  document.getElementById('camPanRightBtn')?.addEventListener('click', () => panCamera(1, 0));
-  document.getElementById('camPanCenterBtn')?.addEventListener('click', () => setCameraView(0, 14, 15));
+  initCameraRails();
+}
+
+function initCameraRails() {
+  const horizontal = document.getElementById('cameraPanHorizontal');
+  const vertical = document.getElementById('cameraPanVertical');
+  const bindRail = (rail, axis) => {
+    if (!rail) return;
+    let previous = Number(rail.value);
+    rail.addEventListener('input', () => {
+      const current = Number(rail.value);
+      const delta = current - previous;
+      previous = current;
+      if (axis === 'horizontal') panCamera(delta * 0.075, 0);
+      else panCamera(0, -delta * 0.075);
+    });
+    rail.addEventListener('pointerup', () => {
+      rail.value = '50';
+      previous = 50;
+    });
+    rail.addEventListener('change', () => {
+      rail.value = '50';
+      previous = 50;
+    });
+  };
+  bindRail(horizontal, 'horizontal');
+  bindRail(vertical, 'vertical');
+}
+
+function initWorkspacePanel() {
+  const section = document.getElementById('tab-simulator');
+  const sidebar = section?.querySelector('.sidebar');
+  const position = document.getElementById('sidebarDockPosition');
+  const collapse = document.getElementById('sidebarCollapseBtn');
+  if (!section || !sidebar || !position || !collapse) return;
+
+  const directions = {
+    top: { closed: '↑', open: '↓', name: 'بالا' },
+    bottom: { closed: '↓', open: '↑', name: 'پایین' },
+    right: { closed: '→', open: '←', name: 'راست' },
+    left: { closed: '←', open: '→', name: 'چپ' }
+  };
+
+  const applyPosition = (value) => {
+    const safeValue = directions[value] ? value : 'top';
+    section.classList.remove('dock-top', 'dock-bottom', 'dock-left', 'dock-right');
+    section.classList.add('dock-' + safeValue);
+    position.value = safeValue;
+    const stateKey = 'logicLabSidebarCollapsed';
+    const collapsed = section.classList.contains('sidebar-collapsed');
+    collapse.querySelector('span').textContent = collapsed ? directions[safeValue].open : directions[safeValue].closed;
+    collapse.setAttribute('aria-label', (collapsed ? 'باز کردن پنل از سمت ' : 'جمع کردن پنل به سمت ') + directions[safeValue].name);
+    collapse.setAttribute('aria-expanded', String(!collapsed));
+    collapse.title = collapse.getAttribute('aria-label');
+    try { localStorage.setItem('logicLabSidebarDock', safeValue); } catch (_) {}
+  };
+
+  let savedPosition = 'top';
+  try { savedPosition = localStorage.getItem('logicLabSidebarDock') || 'top'; } catch (_) {}
+  let savedCollapsed = false;
+  try { savedCollapsed = localStorage.getItem('logicLabSidebarCollapsed') === 'true'; } catch (_) {}
+  if (savedCollapsed) section.classList.add('sidebar-collapsed');
+  applyPosition(savedPosition);
+
+  position.addEventListener('change', () => applyPosition(position.value));
+  collapse.addEventListener('click', () => {
+    section.classList.toggle('sidebar-collapsed');
+    const collapsed = section.classList.contains('sidebar-collapsed');
+    try { localStorage.setItem('logicLabSidebarCollapsed', String(collapsed)); } catch (_) {}
+    applyPosition(position.value);
+    requestAnimationFrame(onWindowResize);
+  });
 }
 
 function panCamera(horizontal, vertical) {
