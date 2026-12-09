@@ -818,6 +818,31 @@ import {
   }
 
   function handleSvgClick(event) {
+    const meterControl=event.target.closest("[data-meter-control]");
+    if(meterControl){
+      const group=meterControl.closest("[data-component]");
+      const meter=group?componentById(group.dataset.component):null;
+      if(meter&&meter.type.startsWith("meter")){
+        const action=meterControl.dataset.meterControl;
+        pushHistory();
+        if(action==="power"){meter.powered=!meter.powered;meter.hold=false;meter.holdSnapshot=null;}
+        if(action==="hold"){
+          if(!meter.hold){meter.holdSnapshot=clone(meterDisplayData(meter));meter.hold=true;}
+          else{meter.hold=false;meter.holdSnapshot=null;}
+        }
+        if(action==="mode"){
+          const modes=["DCV","ACV","DCA","OHM","OFF"];
+          meter.mode=modes[(modes.indexOf(meter.mode)+1)%modes.length];
+          meter.range=({DCV:"20V",ACV:"200V",DCA:"20mA",OHM:"2kΩ",OFF:meter.range})[meter.mode];
+          meter.hold=false;meter.holdSnapshot=null;
+        }
+        if(action==="range"){
+          const ranges=DC_METER_RANGES[meter.mode]||[];
+          if(ranges.length){const index=ranges.findIndex(r=>r.value===meter.range);meter.range=ranges[(index+1)%ranges.length].value;}
+        }
+        solveAndRender();return;
+      }
+    }
     const control=event.target.closest("[data-control]");
     if (control) {
       const name=control.dataset.control;
