@@ -866,12 +866,7 @@ import {
       const id=terminal.dataset.terminal;
       const owner=componentById(terminal.dataset.owner);
       const label=owner.type==="resistor"?owner.id+" / "+terminal.dataset.key:owner.id+" / "+terminal.dataset.key.toUpperCase();
-      if (event.altKey) {
-        state.probe={terminal:id,label};
-        renderMeterStatus();
-      } else {
-        selectTerminal(id);
-      }
+      selectTerminal(id);
       return;
     }
     const wire=event.target.closest("[data-wire]");
