@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <meta name="theme-color" content="#0f172a" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -150,12 +151,19 @@
 
         <div class="board-stage" id="boardStage">
           <canvas id="canvas3d"></canvas>
-          <div class="camera-controls">
+          <div class="camera-controls" aria-label="حالت‌های دوربین">
             <button class="btn btn-sm" id="camIsoBtn">نمای سه‌بعدی</button>
             <button class="btn btn-sm" id="camTopBtn">نمای بالا</button>
             <button class="btn btn-sm" id="camSideBtn">نمای زاویه‌دار</button>
-            <button class="btn btn-sm" id="camZoomInBtn" title="بزرگ‌نمایی">🔍+</button>
-            <button class="btn btn-sm" id="camZoomOutBtn" title="کوچک‌نمایی">🔍−</button>
+            <button class="btn btn-sm" id="camZoomInBtn" title="بزرگ‌نمایی" aria-label="بزرگ‌نمایی">🔍+</button>
+            <button class="btn btn-sm" id="camZoomOutBtn" title="کوچک‌نمایی" aria-label="کوچک‌نمایی">🔍−</button>
+          </div>
+          <div class="camera-pad" role="group" aria-label="حرکت دادن نمای سه‌بعدی">
+            <button class="camera-pad-btn camera-up" id="camPanUpBtn" aria-label="حرکت به بالا" title="بالا">▲</button>
+            <button class="camera-pad-btn camera-left" id="camPanLeftBtn" aria-label="حرکت به چپ" title="چپ">◀</button>
+            <button class="camera-pad-btn camera-home" id="camPanCenterBtn" aria-label="بازگشت به مرکز" title="مرکز">⌖</button>
+            <button class="camera-pad-btn camera-right" id="camPanRightBtn" aria-label="حرکت به راست" title="راست">▶</button>
+            <button class="camera-pad-btn camera-down" id="camPanDownBtn" aria-label="حرکت به پایین" title="پایین">▼</button>
           </div>
           <div id="holeTooltip" class="hole-tooltip hidden"></div>
         </div>
