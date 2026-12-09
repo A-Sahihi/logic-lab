@@ -504,10 +504,12 @@ import { solveDC } from "./dc-solver.js";
     }));
   }
   function renderInspectorLiveLabels() {
-    // Keep the current slider interaction responsive; the next render refreshes exact readouts.
-    const labels=$("dcInspector").querySelectorAll(".dc-field-row strong");
+    const rows=[...$("dcInspector").querySelectorAll(".dc-field")].filter(row=>row.querySelector('input[type="range"]'));
     const values=[state.ch1.voltage,state.ch1.currentLimit,state.ch2.voltage,state.ch2.currentLimit];
-    labels.forEach((label,i)=>{if(values[i]!==undefined)label.textContent=fmt(values[i],i%2?2:1)+(i%2?" A":" V");});
+    rows.forEach((row,i)=>{
+      const label=row.querySelector(".dc-field-row strong");
+      if(label&&values[i]!==undefined)label.textContent=fmt(values[i],i%2?2:1)+(i%2?" A":" V");
+    });
   }
 
   function selectTerminal(id) {
