@@ -1,5 +1,5 @@
 import {
-  createCircuit, addNode, addResistor, addVoltageSource
+  createCircuit, addNode, addGround, addResistor, addVoltageSource
 } from "./dc-model.js";
 import { solveDC } from "./dc-solver.js";
 
@@ -184,6 +184,8 @@ import { solveDC } from "./dc-solver.js";
     }
     const psu=state.components.find(c=>c.type==="psu");
     if (psu) {
+      const gndConnected=state.wires.some(w=>w.from===psu.terminals.gnd||w.to===psu.terminals.gnd);
+      if (gndConnected) addGround(circuit,nodeFor(psu.terminals.gnd),"PSU GND");
       const enabled=state.power && state.output;
       const ch1=state.ch1, ch2=state.ch2;
       if (state.tracking==="parallel") {
