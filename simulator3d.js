@@ -804,8 +804,10 @@ function build3DBreadboard() {
   build3DPowerSupply(boardDepth);
 
   // Scale the initial camera distance for both compact and extra-wide boards.
-  const cameraDistance = Math.max(14, boardWidth * 0.62);
-  controls.maxDistance = Math.max(42, boardWidth * 2.2);
+  const verticalHalfFov = THREE.MathUtils.degToRad(camera.fov / 2);
+  const fitDistance = boardWidth / (2 * Math.tan(verticalHalfFov) * Math.max(camera.aspect, 0.45));
+  const cameraDistance = Math.max(14, fitDistance * 1.12);
+  controls.maxDistance = Math.max(42, boardWidth * 3.2);
   setCameraView(0, cameraDistance * 0.62, cameraDistance * 0.78);
 }
 
