@@ -1686,3 +1686,53 @@ body {
   .viewport-drawer .tool-btn { width: 28px; height: 28px; min-width: 28px; }
   .viewport-drawer .camera-controls .btn { min-width: 32px; padding: 3px; font-size: .57rem; }
 }
+
+
+/* Ribbon command strip beneath the application title bar */
+.ribbon-bar {
+  position: relative;
+  z-index: 25;
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  min-height: 66px;
+  padding: 7px 20px 8px;
+  background: linear-gradient(180deg, #1a2639 0%, #172235 100%);
+  border-bottom: 1px solid rgba(148,163,184,.2);
+  box-shadow: 0 3px 12px rgba(2,6,23,.12);
+}
+.ribbon-group {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  min-width: 190px;
+  padding: 2px 12px 4px;
+  border-inline-end: 1px solid rgba(148,163,184,.18);
+}
+.ribbon-group-title {
+  color: #94a3b8;
+  font-size: .66rem;
+  font-weight: 600;
+  letter-spacing: .15px;
+}
+.ribbon-group .topbar-actions {
+  width: 100%;
+  min-height: 34px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.ribbon-group .select-control {
+  width: 100%;
+  min-width: 230px;
+  min-height: 34px;
+  background: rgba(8,15,29,.58);
+  border-color: rgba(148,163,184,.22);
+}
+.ribbon-group .btn { min-height: 34px; }
+@media (max-width: 760px) {
+  .ribbon-bar { padding: 6px 10px; min-height: 60px; overflow-x: auto; }
+  .ribbon-group { min-width: 165px; padding-inline: 8px; }
+  .ribbon-group .select-control { min-width: 165px; font-size: .7rem; }
+}
