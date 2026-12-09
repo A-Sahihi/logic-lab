@@ -312,6 +312,7 @@ const PITCH = 0.55; // Spacing between breadboard holes in 3D units
 document.addEventListener('DOMContentLoaded', () => {
   initTabs();
   initSidebarControls();
+  initSidebarCardToggles();
   initWorkspacePanel();
   initViewportDrawers();
   init3DScene();
@@ -502,6 +503,42 @@ function initWorkspacePanel() {
     try { localStorage.setItem('logicLabSidebarCollapsed', String(collapsed)); } catch (_) {}
     applyPosition(position.value);
     requestAnimationFrame(onWindowResize);
+  });
+}
+
+function initSidebarCardToggles() {
+  const cards = document.querySelectorAll('#tab-simulator .sidebar .panel-card');
+  cards.forEach((card, index) => {
+    const header = card.querySelector('.panel-header');
+    const heading = header?.querySelector('h2');
+    if (!header || !heading) return;
+    const key = 'logicLabSidebarCard' + index + 'Open';
+    let open = false;
+    try {
+      const saved = localStorage.getItem(key);
+      if (saved !== null) open = saved === 'true';
+    } catch (_) {}
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'panel-card-toggle';
+    button.setAttribute('aria-expanded', String(open));
+    button.setAttribute('aria-label', (open ? 'بستن بخش ' : 'باز کردن بخش ') + heading.textContent.trim());
+    button.innerHTML = '<span aria-hidden="true">' + (open ? '⌄' : '‹') + '</span>';
+    button.title = button.getAttribute('aria-label');
+    header.appendChild(button);
+    const apply = () => {
+      card.classList.toggle('is-collapsed', !open);
+      button.setAttribute('aria-expanded', String(open));
+      button.setAttribute('aria-label', (open ? 'بستن بخش ' : 'باز کردن بخش ') + heading.textContent.trim());
+      button.title = button.getAttribute('aria-label');
+      button.querySelector('span').textContent = open ? '⌄' : '‹';
+    };
+    apply();
+    button.addEventListener('click', () => {
+      open = !open;
+      try { localStorage.setItem(key, String(open)); } catch (_) {}
+      apply();
+    });
   });
 }
 
