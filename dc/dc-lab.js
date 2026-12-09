@@ -267,6 +267,7 @@ import {
     for(const meter of state.components.filter(c=>c.type.startsWith("meter"))){
       meter.status="آماده اندازه‌گیری";
       if(!meter.powered||meter.mode==="OFF"){
+        meter.status="خاموش";
         state.meterReadings[meter.id]={value:null,error:"off",status:"خاموش"};
         continue;
       }
@@ -667,7 +668,7 @@ import {
       panel.textContent="مولتی‌متر را اضافه کنید، حالت اندازه‌گیری و رنج را انتخاب کنید و سیم‌ها را به ورودی‌های درست وصل کنید.";
       return;
     }
-    const warnings=meters.filter(m=>m.status&&m.status!=="آماده اندازه‌گیری"&&m.status!=="اندازه‌گیری انجام شد.").map(m=>m.model+": "+m.status);
+    const warnings=meters.filter(m=>m.status&&m.status!=="آماده اندازه‌گیری"&&m.status!=="اندازه‌گیری انجام شد."&&m.status!=="خاموش").map(m=>m.model+": "+m.status);
     panel.textContent=warnings.length?warnings.join(" | "):"مولتی‌مترها آماده‌اند. برای ولتاژ از COM و VΩ، و برای جریان از COM و ورودی متناسب با رنج استفاده کنید.";
     panel.classList.toggle("dc-warning",warnings.length>0);
   }
