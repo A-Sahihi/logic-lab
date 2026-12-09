@@ -68,3 +68,17 @@ body:has(#tab-dc.active) > .ribbon-bar { display:none; }
   .dc-toolbar select { min-width:120px; max-width:170px; font-size:.7rem; }
   .dc-inspector { grid-column:auto; }
 }
+
+/* DC multimeter face and status details */
+.dc-stage .dc-meter-component { cursor:move; }
+.dc-stage .dc-meter-lcd { font-family:"Courier New",monospace; font-weight:700; }
+.dc-stage .dc-meter-component [data-meter-control] { cursor:pointer; }
+.dc-stage .dc-meter-component [data-meter-control]:hover { filter:brightness(1.18); }
+.dc-meter-fuse-state { font-size:.68rem; color:#fca5a5; }
+#dcMeterStatus.dc-warning { border-color:#9a6b28; color:#fcd58a; background:#302617; }
+#dcInspector .dc-spec button { width:100%; margin-top:6px; padding:5px 6px; font-size:.66rem; }
+#dcInspector .dc-spec button:disabled { opacity:.45; }
+@media (max-width:700px) {
+  .dc-stage .dc-meter-component { cursor:move; }
+  #dcInspector .dc-spec-grid { grid-template-columns:1fr 1fr; }
+}
