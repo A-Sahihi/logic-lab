@@ -146,17 +146,18 @@ import {
     solveAndRender();
   }
 
-  function terminalPosition(component, key) {
-    const local = component.type === "resistor"
+  function terminalPosition(component,key) {
+    const meter=component.type.startsWith("meter");
+    const local=component.type==="resistor"
       ? {a:{x:-102,y:0},b:{x:102,y:0}}
-      : {
-        ch2n:{x:-160,y:83},ch2p:{x:-92,y:83},gnd:{x:0,y:83},
-        ch1n:{x:92,y:83},ch1p:{x:160,y:83}
-      };
-    const p = local[key], angle = component.rotation*Math.PI/180;
+      : meter
+        ? {com:{x:-66,y:116},v:{x:-22,y:116},ma:{x:22,y:116},a10:{x:66,y:116}}
+        : {ch2n:{x:-160,y:83},ch2p:{x:-92,y:83},gnd:{x:0,y:83},ch1n:{x:92,y:83},ch1p:{x:160,y:83}};
+    const scale=component.type==="meterC"?.86:1;
+    const p=local[key],px=p.x*scale,py=p.y*scale,angle=component.rotation*Math.PI/180;
     return {
-      x:component.x+p.x*Math.cos(angle)-p.y*Math.sin(angle),
-      y:component.y+p.x*Math.sin(angle)+p.y*Math.cos(angle)
+      x:component.x+px*Math.cos(angle)-py*Math.sin(angle),
+      y:component.y+px*Math.sin(angle)+py*Math.cos(angle)
     };
   }
 
@@ -186,39 +187,177 @@ import {
     return find;
   }
 
-  function buildAndSolve() {
+  function meterTerminalConnected(meter,key) {
+    return state.wires.some(w=>w.from===meter.terminals[key]||w.to===meter.terminals[key]);
+  }
+
+  function meterSourcePairs(psu) {
+    if(!psu)return [];
+    if(state.tracking==="series")return [[psu.terminals.ch1p,psu.terminals.ch2n]];
+    return [[psu.terminals.ch1p,psu.terminals.ch1n],[psu.terminals.ch2p,psu.terminals.ch2n]];
+  }
+
+  function meterAcrossSource(meter,jack,nodeFor,psu) {
+    const a=nodeFor(meter.terminals[jack]),b=nodeFor(meter.terminals.com);
+    return meterSourcePairs(psu).some(([p,n])=>{
+      const positive=nodeFor(p),negative=nodeFor(n);
+      return (a===positive&&b===negative)||(a===negative&&b===positive);
+    });
+  }
+
+  function meterTouchesSupply(meter) {
+    const adjacency=new Map();
+    const link=(a,b)=>{
+      if(!adjacency.has(a))adjacency.set(a,new Set());
+      if(!adjacency.has(b))adjacency.set(b,new Set());
+      adjacency.get(a).add(b);adjacency.get(b).add(a);
+    };
+    state.wires.forEach(w=>link(w.from,w.to));
+    state.components.filter(c=>c.type==="resistor").forEach(c=>link(c.terminals.a,c.terminals.b));
+    const psu=state.components.find(c=>c.type==="psu");
+    const supplyTerms=psu?new Set(Object.values(psu.terminals)):new Set();
+    for(const key of ["com","v"]){
+      const start=meter.terminals[key],seen=new Set([start]),stack=[start];
+      while(stack.length){
+        const current=stack.pop();
+        if(supplyTerms.has(current))return true;
+        for(const next of adjacency.get(current)||[])if(!seen.has(next)){seen.add(next);stack.push(next);}
+      }
+    }
+    return false;
+  }
+
+  function measureResistance(circuit,positive,negative,meterId) {
+    if(positive===negative)return 0;
+    const test=clone(circuit);
+    test.elements=test.elements.filter(e=>e.type==="resistor");
+    test.grounds=[];
+    addCurrentSource(test,meterId+"_OHM_TEST",positive,negative,1,{label:"1 A ohmmeter test current"});
+    const solved=solveDC(test);
+    if(!solved.ok)return Infinity;
+    return (solved.nodes[positive]??0)-(solved.nodes[negative]??0);
+  }
+
+  function buildAndSolve(retryAfterFuse=false) {
     const circuit=createCircuit();
     const find=unionFind();
     const nodeFor=terminal=>find(terminal);
     state.components.forEach(c=>Object.values(c.terminals).forEach(t=>addNode(circuit,nodeFor(t))));
-    for (const c of state.components) {
-      if (c.type==="resistor") {
-        addResistor(circuit,c.id,nodeFor(c.terminals.a),nodeFor(c.terminals.b),c.actual);
-      }
+    for(const c of state.components){
+      if(c.type==="resistor")addResistor(circuit,c.id,nodeFor(c.terminals.a),nodeFor(c.terminals.b),c.actual);
     }
     const psu=state.components.find(c=>c.type==="psu");
-    if (psu) {
+    if(psu){
       const gndConnected=state.wires.some(w=>w.from===psu.terminals.gnd||w.to===psu.terminals.gnd);
-      if (gndConnected) addGround(circuit,nodeFor(psu.terminals.gnd),"PSU GND");
-      const enabled=state.power && state.output;
-      const ch1=state.ch1, ch2=state.ch2;
-      if (state.tracking==="parallel") {
-        addVoltageSource(circuit,psu.id+"_PAR",
-          nodeFor(psu.terminals.ch1p),nodeFor(psu.terminals.ch1n),
+      if(gndConnected)addGround(circuit,nodeFor(psu.terminals.gnd),"PSU GND");
+      const enabled=state.power&&state.output,ch1=state.ch1,ch2=state.ch2;
+      if(state.tracking==="parallel"){
+        addVoltageSource(circuit,psu.id+"_PAR",nodeFor(psu.terminals.ch1p),nodeFor(psu.terminals.ch1n),
           ch1.voltage,{currentLimit:ch1.currentLimit+ch2.currentLimit,enabled,label:"CH1+CH2 Parallel"});
-      } else {
-        addVoltageSource(circuit,psu.id+"_CH1",
-          nodeFor(psu.terminals.ch1p),nodeFor(psu.terminals.ch1n),
+      }else{
+        addVoltageSource(circuit,psu.id+"_CH1",nodeFor(psu.terminals.ch1p),nodeFor(psu.terminals.ch1n),
           ch1.voltage,{currentLimit:ch1.currentLimit,enabled,label:"CH1"});
-        addVoltageSource(circuit,psu.id+"_CH2",
-          nodeFor(psu.terminals.ch2p),nodeFor(psu.terminals.ch2n),
+        addVoltageSource(circuit,psu.id+"_CH2",nodeFor(psu.terminals.ch2p),nodeFor(psu.terminals.ch2n),
           ch2.voltage,{currentLimit:ch2.currentLimit,enabled,label:"CH2"});
       }
     }
+
+    state.meterReadings={};
+    const meterPlans=[];
+    for(const meter of state.components.filter(c=>c.type.startsWith("meter"))){
+      meter.status="آماده اندازه‌گیری";
+      if(!meter.powered||meter.mode==="OFF"){
+        state.meterReadings[meter.id]={value:null,error:"off",status:"خاموش"};
+        continue;
+      }
+      const comConnected=meterTerminalConnected(meter,"com");
+      const vConnected=meterTerminalConnected(meter,"v");
+      const maConnected=meterTerminalConnected(meter,"ma");
+      const a10Connected=meterTerminalConnected(meter,"a10");
+      const com=nodeFor(meter.terminals.com);
+      if(meter.mode==="DCV"||meter.mode==="ACV"){
+        if(!comConnected||!vConnected){
+          const wrong=maConnected||a10Connected;
+          meter.status=wrong?"ورودی اشتباه؛ برای ولتاژ از VΩ استفاده کنید.":"پروب‌ها وصل نیستند.";
+          state.meterReadings[meter.id]={value:null,error:wrong?"wrong-jack":"no-probes",status:meter.status};
+          continue;
+        }
+        const positive=nodeFor(meter.terminals.v);
+        addResistor(circuit,meter.id+"_VM",positive,com,10e6,{label:"10 MΩ voltmeter input"});
+        meterPlans.push({meter,kind:"voltage",positive,negative:com});
+      }else if(meter.mode==="DCA"){
+        const jack=dcMeterJackForRange(meter.range);
+        const connected=jack==="a10"?a10Connected:maConnected;
+        const otherConnected=jack==="a10"?maConnected:a10Connected;
+        if(!comConnected||!connected||otherConnected){
+          meter.status="پروب جریان را به COM و ورودی "+(jack==="a10"?"10A":"mA")+" وصل کنید.";
+          state.meterReadings[meter.id]={value:null,error:"wrong-jack",status:meter.status};
+          continue;
+        }
+        const fuseKey=jack==="a10"?"fuse10A":"fuseMA";
+        if(!meter[fuseKey]){
+          meter.status="فیوز "+(jack==="a10"?"10A":"mA")+" سوخته است؛ تعویض فیوز لازم است.";
+          state.meterReadings[meter.id]={value:0,error:"fuse",status:meter.status};
+          continue;
+        }
+        if(meterAcrossSource(meter,jack,nodeFor,psu)&&state.power&&state.output){
+          meter[fuseKey]=false;
+          meter.status="اتصال موازی آمپرمتر به منبع؛ فیوز "+(jack==="a10"?"10A":"mA")+" سوخت.";
+          state.meterReadings[meter.id]={value:0,error:"fuse",status:meter.status};
+          continue;
+        }
+        const input=nodeFor(meter.terminals[jack]);
+        const resistance=jack==="a10"?.01:1;
+        addResistor(circuit,meter.id+"_AM",input,com,resistance,{label:resistance+" Ω ammeter shunt"});
+        meterPlans.push({meter,kind:"current",positive:input,negative:com,jack,fuseKey});
+      }else if(meter.mode==="OHM"){
+        if(!comConnected||!vConnected){
+          meter.status="برای اندازه‌گیری مقاومت، پروب‌ها باید به COM و VΩ وصل باشند.";
+          state.meterReadings[meter.id]={value:null,error:"wrong-jack",status:meter.status};
+          continue;
+        }
+        if(meterTouchesSupply(meter)){
+          meter.status="هشدار: مدار به منبع تغذیه متصل است؛ مقاومت را از منبع جدا کنید.";
+          state.meterReadings[meter.id]={value:null,error:"live-circuit",status:meter.status};
+          continue;
+        }
+        meterPlans.push({meter,kind:"resistance",positive:nodeFor(meter.terminals.v),negative:com});
+      }
+    }
+
     const result=solveDC(circuit);
     state.solverResult=result;
     state.nodeFor=nodeFor;
     state.lastCircuit=circuit;
+    if(!result.ok){
+      meterPlans.forEach(plan=>state.meterReadings[plan.meter.id]={value:null,error:"solver",status:"حل مدار ناموفق است."});
+      return result;
+    }
+
+    let fuseChanged=false;
+    for(const plan of meterPlans){
+      const {meter,kind,positive,negative}=plan;
+      let value=0;
+      if(kind==="voltage"){
+        value=(result.nodes[positive]??0)-(result.nodes[negative]??0);
+        if(meter.mode==="ACV")value=0;
+      }else if(kind==="current"){
+        value=result.elements[meter.id+"_AM"]?.current??0;
+        const threshold=plan.jack==="a10"?10.5:.25;
+        if(Math.abs(value)>threshold){
+          meter[plan.fuseKey]=false;
+          meter.status="جریان بیش از ظرفیت فیوز؛ فیوز "+(plan.jack==="a10"?"10A":"mA")+" سوخت.";
+          state.meterReadings[meter.id]={value:0,error:"fuse",status:meter.status};
+          fuseChanged=true;
+          continue;
+        }
+      }else if(kind==="resistance"){
+        value=measureResistance(circuit,positive,negative,meter.id);
+      }
+      meter.status="اندازه‌گیری انجام شد.";
+      state.meterReadings[meter.id]={value,error:null,status:meter.status};
+    }
+    if(fuseChanged&&!retryAfterFuse)return buildAndSolve(true);
     return result;
   }
 
