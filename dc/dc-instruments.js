@@ -9,7 +9,7 @@ export const DC_METER_MODE_OPTIONS = [
 
 export const DC_METER_RANGES = {
   DCV: [
-    { value: "200mV", fullScale: 0.2, factor: 1, decimals: 3, unit: "mV", multiplier: 1000 },
+    { value: "200mV", fullScale: 200, factor: 1000, decimals: 1, unit: "mV", multiplier: 1000 },
     { value: "2V", fullScale: 2, factor: 1, decimals: 3, unit: "V", multiplier: 1 },
     { value: "20V", fullScale: 20, factor: 1, decimals: 2, unit: "V", multiplier: 1 },
     { value: "200V", fullScale: 200, factor: 1, decimals: 1, unit: "V", multiplier: 1 }
@@ -26,10 +26,10 @@ export const DC_METER_RANGES = {
   ],
   OHM: [
     { value: "200Ω", fullScale: 199.9, factor: 1, decimals: 1, unit: "Ω", multiplier: 1 },
-    { value: "2kΩ", fullScale: 1.999, factor: 0.001, decimals: 3, unit: "kΩ", multiplier: 0.001 },
+    { value: "2kΩ", fullScale: 1.999, factor: 0.001, decimals: 2, unit: "kΩ", multiplier: 0.001 },
     { value: "20kΩ", fullScale: 19.99, factor: 0.001, decimals: 2, unit: "kΩ", multiplier: 0.001 },
     { value: "200kΩ", fullScale: 199.9, factor: 0.001, decimals: 1, unit: "kΩ", multiplier: 0.001 },
-    { value: "2MΩ", fullScale: 1.999, factor: 1e-6, decimals: 3, unit: "MΩ", multiplier: 1e-6 }
+    { value: "2MΩ", fullScale: 1.999, factor: 1e-6, decimals: 2, unit: "MΩ", multiplier: 1e-6 }
   ]
 };
 
