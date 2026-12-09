@@ -18,10 +18,10 @@ export const DC_METER_RANGES = {
     { value: "200V", fullScale: 200, factor: 1, decimals: 1, unit: "V", multiplier: 1 }
   ],
   DCA: [
-    { value: "200uA", fullScale: 0.0002, factor: 1e6, decimals: 1, unit: "µA", multiplier: 1e6 },
-    { value: "2mA", fullScale: 0.002, factor: 1000, decimals: 3, unit: "mA", multiplier: 1000 },
-    { value: "20mA", fullScale: 0.02, factor: 1000, decimals: 2, unit: "mA", multiplier: 1000 },
-    { value: "200mA", fullScale: 0.2, factor: 1000, decimals: 1, unit: "mA", multiplier: 1000 },
+    { value: "200uA", fullScale: 199.9, factor: 1e6, decimals: 1, unit: "µA", multiplier: 1e6 },
+    { value: "2mA", fullScale: 1.999, factor: 1000, decimals: 3, unit: "mA", multiplier: 1000 },
+    { value: "20mA", fullScale: 19.99, factor: 1000, decimals: 2, unit: "mA", multiplier: 1000 },
+    { value: "200mA", fullScale: 199.9, factor: 1000, decimals: 1, unit: "mA", multiplier: 1000 },
     { value: "10A", fullScale: 9.99, factor: 1, decimals: 2, unit: "A", multiplier: 1 }
   ],
   OHM: [
