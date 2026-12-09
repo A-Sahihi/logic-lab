@@ -64,7 +64,7 @@ export function addVoltageSource(circuit, id, positive, negative, voltage, optio
     enabled: options.enabled !== false,
     label: options.label ?? `${value} V source`,
     channel: options.channel ?? null,
-    outputResistance: options.outputResistance ?? 1e-6
+    outputResistance: options.outputResistance ?? 1e9
   });
 }
 
