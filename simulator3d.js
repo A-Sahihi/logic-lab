@@ -121,6 +121,38 @@ const IC_SPECS = {
       { type: 'AND', in: [9, 10, 11], out: 8 }
     ]
   },
+  '7414': {
+    name: '7414 (Schmitt Trigger NOT)',
+    pins: 14,
+    desc: '۶ معکوس‌کننده اشمیت‌تریگر؛ در این شبیه‌ساز عملکرد منطقی آن به‌صورت NOT ایده‌آل نمایش داده می‌شود. پایه ۱۴: +5V، پایه ۷: GND.',
+    gates: [
+      { type: 'NOT', in: [1], out: 2 },
+      { type: 'NOT', in: [3], out: 4 },
+      { type: 'NOT', in: [5], out: 6 },
+      { type: 'NOT', in: [9], out: 8 },
+      { type: 'NOT', in: [11], out: 10 },
+      { type: 'NOT', in: [13], out: 12 }
+    ]
+  },
+  '74132': {
+    name: '74132 (Schmitt NAND)',
+    pins: 14,
+    desc: '۴ گیت NAND دوورودی با ورودی اشمیت‌تریگر؛ رفتار منطقی NAND ایده‌آل شبیه‌سازی می‌شود. پایه ۱۴: +5V، پایه ۷: GND.',
+    gates: [
+      { type: 'NAND', in: [1, 2], out: 3 },
+      { type: 'NAND', in: [4, 5], out: 6 },
+      { type: 'NAND', in: [9, 10], out: 8 },
+      { type: 'NAND', in: [12, 13], out: 11 }
+    ]
+  },
+  '7430': {
+    name: '7430 (NAND ۸ورودی)',
+    pins: 14,
+    desc: 'یک گیت NAND هشت‌ورودی؛ پایه‌های ورودی ۱ تا ۶ و ۱۱ و ۱۲، خروجی پایه ۸، تغذیه پایه ۱۴ و زمین پایه ۷.',
+    gates: [
+      { type: 'NAND', in: [1, 2, 3, 4, 5, 6, 11, 12], out: 8 }
+    ]
+  },
   '7420': {
     name: '7420 (NAND ۴ورودی)',
     pins: 14,
@@ -387,6 +419,25 @@ function initSidebarControls() {
   document.getElementById('camSideBtn')?.addEventListener('click', () => setCameraView(12, 8, 12));
   document.getElementById('camZoomInBtn')?.addEventListener('click', () => zoomCamera(0.8));
   document.getElementById('camZoomOutBtn')?.addEventListener('click', () => zoomCamera(1.25));
+  document.getElementById('camPanUpBtn')?.addEventListener('click', () => panCamera(0, 1));
+  document.getElementById('camPanDownBtn')?.addEventListener('click', () => panCamera(0, -1));
+  document.getElementById('camPanLeftBtn')?.addEventListener('click', () => panCamera(-1, 0));
+  document.getElementById('camPanRightBtn')?.addEventListener('click', () => panCamera(1, 0));
+  document.getElementById('camPanCenterBtn')?.addEventListener('click', () => setCameraView(0, 14, 15));
+}
+
+function panCamera(horizontal, vertical) {
+  const distance = camera.position.distanceTo(controls.target);
+  const forward = new THREE.Vector3();
+  camera.getWorldDirection(forward);
+  const right = new THREE.Vector3().crossVectors(forward, new THREE.Vector3(0, 1, 0)).normalize();
+  if (right.lengthSq() < 0.001) right.set(1, 0, 0);
+  const screenUp = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), right).normalize();
+  const movement = right.multiplyScalar(horizontal * distance * 0.09)
+    .add(screenUp.multiplyScalar(vertical * distance * 0.09));
+  camera.position.add(movement);
+  controls.target.add(movement);
+  controls.update();
 }
 
 function zoomCamera(factor) {
@@ -543,8 +594,11 @@ function init3DScene() {
   controls.dampingFactor = 0.08;
   controls.maxPolarAngle = Math.PI / 2 - 0.06;
   controls.minDistance = 6;
-  controls.maxDistance = 42;
-  // Right-click or middle-click or Alt+drag rotates; let's allow normal drag to rotate and click (<5px move) to interact!
+  controls.maxDistance = 160;
+  controls.screenSpacePanning = true;
+  // Mouse drag rotates the scene; touch gestures are handled by OrbitControls.
+  controls.touches.ONE = THREE.TOUCH.ROTATE;
+  controls.touches.TWO = THREE.TOUCH.DOLLY_PAN;
 
   // Lights
   const hemi = new THREE.HemisphereLight(0xe2e8f0, 0x1e293b, 1.15);
@@ -588,12 +642,15 @@ function init3DScene() {
   });
   canvas.addEventListener('pointerup', (e) => {
     const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
-    if (dist < 6 && e.button === 0) {
+    if (dist < 8 && e.button === 0) {
       onCanvasClick(e);
     }
   });
   canvas.addEventListener('pointermove', onCanvasHover);
   window.addEventListener('resize', onWindowResize);
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(onWindowResize).observe(stage);
+  }
 }
 
 function onWindowResize() {
@@ -601,6 +658,7 @@ function onWindowResize() {
   if (!stage || !renderer || !camera || stage.clientWidth === 0) return;
   camera.aspect = stage.clientWidth / stage.clientHeight;
   camera.updateProjectionMatrix();
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setSize(stage.clientWidth, stage.clientHeight);
 }
 
@@ -615,11 +673,17 @@ function animate() {
 // ============================================================
 function getBoardConfig() {
   switch (state.boardType) {
+    case '100': return { cols: 10, hasRails: false, railGroups: 0, totalHoles: 100 };
     case '170': return { cols: 17, hasRails: false, railGroups: 0, totalHoles: 170 };
+    case '200': return { cols: 20, hasRails: false, railGroups: 0, totalHoles: 200 };
     case '270': return { cols: 27, hasRails: false, railGroups: 0, totalHoles: 270 };
+    case '300': return { cols: 30, hasRails: false, railGroups: 0, totalHoles: 300 };
     case '400': return { cols: 30, hasRails: true, railGroups: 5, totalHoles: 400 };
     case '630': return { cols: 63, hasRails: false, railGroups: 0, totalHoles: 630 };
     case '800': return { cols: 60, hasRails: true, railGroups: 10, totalHoles: 800 };
+    case '840': return { cols: 64, hasRails: true, railGroups: 10, totalHoles: 840 };
+    case '1660': return { cols: 146, hasRails: true, railGroups: 10, totalHoles: 1660 };
+    case '2420': return { cols: 222, hasRails: true, railGroups: 10, totalHoles: 2420 };
     default:    return { cols: 63, hasRails: true, railGroups: 10, totalHoles: 830 };
   }
 }
@@ -739,14 +803,12 @@ function build3DBreadboard() {
   // 3D Lab Power Supply Unit sitting behind the breadboard
   build3DPowerSupply(boardDepth);
 
-  // Adjust camera nicely for board size
-  if (state.boardType === '170') {
-    setCameraView(0, 10, 10);
-  } else if (state.boardType === '400') {
-    setCameraView(0, 13, 13);
-  } else {
-    setCameraView(0, 15, 16);
-  }
+  // Scale the initial camera distance for both compact and extra-wide boards.
+  const verticalHalfFov = THREE.MathUtils.degToRad(camera.fov / 2);
+  const fitDistance = boardWidth / (2 * Math.tan(verticalHalfFov) * Math.max(camera.aspect, 0.45));
+  const cameraDistance = Math.max(14, fitDistance * 1.12);
+  controls.maxDistance = Math.max(42, boardWidth * 3.2);
+  setCameraView(0, cameraDistance * 0.62, cameraDistance * 0.78);
 }
 
 function build3DPowerSupply(boardDepth) {
