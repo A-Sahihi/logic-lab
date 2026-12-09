@@ -145,20 +145,27 @@
 
         <div class="board-stage" id="boardStage">
           <canvas id="canvas3d"></canvas>
-          <div class="tool-palette viewport-tool-rail" id="toolPalette" aria-label="ابزارهای کار با بردبرد">
-            <button class="tool-btn active" data-tool="wire" title="سیم رابط / سوسماری" aria-label="سیم رابط / سوسماری"><span class="tool-symbol wire-symbol">⌁</span></button>
-            <button class="tool-btn" data-tool="switch" title="کلید ورودی منطقی" aria-label="کلید ورودی منطقی"><span class="tool-symbol">0/1</span></button>
-            <button class="tool-btn" data-tool="led" title="ال‌ای‌دی (LED)" aria-label="ال‌ای‌دی (LED)"><span class="tool-symbol led-symbol">●</span></button>
-            <button class="tool-btn" data-tool="resistor" title="مقاومت" aria-label="مقاومت"><span class="tool-symbol">Ω</span></button>
-            <button class="tool-btn" data-tool="ic" title="آی‌سی منطقی (74xx)" aria-label="آی‌سی منطقی (74xx)"><span class="tool-symbol ic-symbol">IC</span></button>
-            <button class="tool-btn" data-tool="delete" title="حذف قطعه / سیم" aria-label="حذف قطعه / سیم"><span class="tool-symbol delete-symbol">×</span></button>
+          <div class="viewport-drawer viewport-drawer-left" id="toolDrawer">
+            <button class="viewport-drawer-toggle" id="toolDrawerToggle" type="button" aria-expanded="true" aria-controls="toolPalette" title="باز و بسته کردن کشوی ابزارها"><span class="drawer-chevron">‹</span><span class="drawer-toggle-label">ابزارها</span></button>
+            <div class="tool-palette viewport-tool-rail" id="toolPalette" aria-label="ابزارهای کار با بردبرد">
+              <button class="tool-btn active" data-tool="wire" title="سیم رابط / سوسماری" aria-label="سیم رابط / سوسماری"><span class="tool-symbol wire-symbol">⌁</span></button>
+              <button class="tool-btn" data-tool="switch" title="کلید ورودی منطقی" aria-label="کلید ورودی منطقی"><span class="tool-symbol">0/1</span></button>
+              <button class="tool-btn" data-tool="led" title="ال‌ای‌دی (LED)" aria-label="ال‌ای‌دی (LED)"><span class="tool-symbol led-symbol">●</span></button>
+              <button class="tool-btn" data-tool="resistor" title="مقاومت" aria-label="مقاومت"><span class="tool-symbol">Ω</span></button>
+              <button class="tool-btn" data-tool="ic" title="آی‌سی منطقی (74xx)" aria-label="آی‌سی منطقی (74xx)"><span class="tool-symbol ic-symbol">IC</span></button>
+              <button class="tool-btn" data-tool="delete" title="حذف قطعه / سیم" aria-label="حذف قطعه / سیم"><span class="tool-symbol delete-symbol">×</span></button>
+            </div>
           </div>
-          <div class="camera-controls" aria-label="حالت‌های دوربین">
-            <button class="btn btn-sm" id="camIsoBtn">نمای سه‌بعدی</button>
-            <button class="btn btn-sm" id="camTopBtn">نمای بالا</button>
-            <button class="btn btn-sm" id="camSideBtn">نمای زاویه‌دار</button>
-            <button class="btn btn-sm" id="camZoomInBtn" title="بزرگ‌نمایی" aria-label="بزرگ‌نمایی">🔍+</button>
-            <button class="btn btn-sm" id="camZoomOutBtn" title="کوچک‌نمایی" aria-label="کوچک‌نمایی">🔍−</button>
+          <div class="viewport-drawer viewport-drawer-right" id="cameraDrawer">
+            <button class="viewport-drawer-toggle" id="cameraDrawerToggle" type="button" aria-expanded="true" aria-controls="cameraControls" title="باز و بسته کردن کشوی نمای دوربین"><span class="drawer-chevron">›</span><span class="drawer-toggle-label">نما</span></button>
+            <div class="camera-controls" id="cameraControls" aria-label="حالت‌های دوربین">
+              <button class="btn btn-sm" id="camIsoBtn" title="نمای سه‌بعدی">3D</button>
+              <button class="btn btn-sm" id="camTopBtn" title="نمای بالا">بالا</button>
+              <button class="btn btn-sm" id="camSideBtn" title="نمای زاویه‌دار">زاویه</button>
+              <div class="drawer-separator"></div>
+              <button class="btn btn-sm" id="camZoomInBtn" title="بزرگ‌نمایی" aria-label="بزرگ‌نمایی">＋</button>
+              <button class="btn btn-sm" id="camZoomOutBtn" title="کوچک‌نمایی" aria-label="کوچک‌نمایی">－</button>
+            </div>
           </div>
           <div class="camera-rails" aria-label="کشوهای جابه‌جایی نمای سه‌بعدی">
             <input id="cameraPanHorizontal" class="camera-rail camera-rail-horizontal" type="range" min="0" max="100" value="50" aria-label="کشیدن دوربین به چپ و راست" title="برای جابه‌جایی چپ و راست بکشید">
