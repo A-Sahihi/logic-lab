@@ -18,6 +18,7 @@
     pre { white-space: pre-wrap; direction: ltr; text-align: left; background: #0b1017; padding: 14px; border-radius: 8px; }
     .muted { color: #93a4b8; }
   </style>
+  <link rel="icon" href="data:,">
 </head>
 <body>
 <main>
@@ -35,8 +36,8 @@
 <script type="module">
 import {
   createCircuit, addResistor, addVoltageSource, addGround
-} from "./dc/dc-model.js";
-import { solveDC, solveLinearSystem } from "./dc/dc-solver.js";
+} from "./dc-model.js";
+import { solveDC, solveLinearSystem } from "./dc-solver.js";
 
 const $ = id => document.getElementById(id);
 const close = (actual, expected, abs = 1e-7, rel = 1e-6) =>
@@ -146,6 +147,22 @@ function run() {
     const x = solveLinearSystem([[0, 2], [1, 1]], [4, 3]);
     record("حذف گاوسی با pivoting", "x=[1,2]", `x=[${fmt(x[0])}, ${fmt(x[1])}]`,
       close(x[0], 1) && close(x[1], 2));
+  }
+
+  // Regression: element results from connected components must survive isolated components.
+  {
+    const c = createCircuit();
+    addGround(c, "0");
+    addVoltageSource(c, "V1", "p", "0", 4, { currentLimit: 1 });
+    addResistor(c, "R1", "p", "0", 100);
+    addResistor(c, "R2", "x", "y", 220);
+    const solved = solveDC(c);
+    const current = solved.elements.R1?.current ?? 0;
+    const sourceCurrent = solved.elements.V1?.current ?? 0;
+    record("حفظ نتایج مدار در حضور مؤلفهٔ شناور جدا", "40 mA و 4 V",
+      fmt(current * 1000) + " mA؛ " + fmt(solved.elements.R1?.voltage) + " V",
+      solved.ok && close(current, 0.04) && close(Math.abs(sourceCurrent), 0.04) &&
+      close(solved.elements.R1?.voltage, 4));
   }
 
   const body = $("results");

@@ -195,9 +195,9 @@ function solveComponent(circuit, nodes, elements, options, limitedSources) {
   return { voltages, sourceCurrents, reference, pivotRatio: solved.pivotRatio };
 }
 
-function calculateElementResults(circuit, voltages, sourceCurrents, limitedSources) {
+function calculateElementResults(elements, voltages, sourceCurrents, limitedSources) {
   const results = {};
-  for (const element of circuit.elements) {
+  for (const element of elements) {
     if (element.enabled === false) {
       results[element.id] = { enabled: false, voltage: 0, current: 0, power: 0 };
       continue;
@@ -288,7 +288,7 @@ export function solveDC(circuit, userOptions = {}) {
     );
     const floating = !isGrounded;
     const elementResults = calculateElementResults(
-      circuit, component.voltages, component.sourceCurrents, limitedSources
+      component.elements, component.voltages, component.sourceCurrents, limitedSources
     );
     Object.assign(allElements, elementResults);
     componentReports.push({

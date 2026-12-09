@@ -1,0 +1,60 @@
+{
+  "results": [
+    {
+      "name": "بارگذاری شش آزمایش آماده",
+      "result": "PASS",
+      "evidence": "{\"ohm\":{\"components\":4,\"wires\":5,\"meters\":2,\"readings\":[\"39.6\",\"3.96\"]},\"series\":{\"components\":6,\"wires\":7,\"meters\":2,\"readings\":[\"3.3\",\"0.33\"]},\"parallel\":{\"components\":5,\"wires\":7,\"meters\":2,\"readings\":[\"57.3\",\"3.94\"]},\"divider\":{\"components\":5,\"wires\":6,\"meters\":2,\"readings\":[\"19.9\",\"1.99\"]},\"mixed\":{\"components\":6,\"wires\":8,\"meters\":2,\"readings\":[\"15.9\",\"1.59\"]},\"three\":{\"components\":7,\"wires\":9,\"meters\":3,\"readings\":[\"3.0\",\"0.30\",\"0.67\"]}}"
+    },
+    {
+      "name": "محاسبه تئوری و خطای اندازه‌گیری",
+      "result": "PASS",
+      "evidence": "جریان تئوری: 39.604 mAاندازه‌گیری: 39.604 · خطا: 0.00٪\nولتاژ تئوری: 3.960 Vاندازه‌گیری: 3.960 · خطا: 0.00٪"
+    },
+    {
+      "name": "ثبت چهار نقطه V-I روی 100Ω و برازش کمترین مربعات",
+      "result": "PASS",
+      "evidence": "rows=4; slope=100Ω; R²=1"
+    },
+    {
+      "name": "خروجی CSV معتبر با BOM و چهار ردیف",
+      "result": "PASS",
+      "evidence": "UTF-8 BOM present; Persian header and 4 CSV lines"
+    },
+    {
+      "name": "حذف ردیف و پاک کردن جدول",
+      "result": "PASS",
+      "evidence": "delete one row and clear all passed"
+    },
+    {
+      "name": "ذخیره جدول در localStorage و JSON",
+      "result": "PASS",
+      "evidence": "localStorage and JSON preserved 2 rows"
+    },
+    {
+      "name": "راهنمای ایمنی و ریسپانسیو پنل آموزشی",
+      "result": "PASS",
+      "evidence": "safety guide present; 390px viewport no horizontal overflow"
+    },
+    {
+      "name": "تطابق تئوری و مولتی‌متر در هر شش آزمایش",
+      "result": "PASS",
+      "evidence": "{\"ohm\":[0,0],\"series\":[0,0],\"parallel\":[0,0],\"divider\":[0,0],\"mixed\":[0,0],\"three\":[0,0]}"
+    },
+    {
+      "name": "جریان خوانا در آزمایش‌های سری و سه‌مولتی‌متری",
+      "result": "PASS",
+      "evidence": "series=3.3mA; three-meter=3.0mA"
+    },
+    {
+      "name": "چیدمان موبایل پنل‌های آموزشی زیر میز و تمام‌عرض",
+      "result": "PASS",
+      "evidence": "{\"tab\":390,\"lab\":376,\"edu\":376,\"labX\":7,\"eduX\":7,\"scroll\":390}"
+    },
+    {
+      "name": "ثبت قرائت هر سه مولتی‌متر در آزمایش سه‌مولتی‌متری",
+      "result": "PASS",
+      "evidence": "recorded 3 live meter readings"
+    }
+  ],
+  "consoleErrors": []
+}

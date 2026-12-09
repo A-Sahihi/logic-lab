@@ -1,0 +1,83 @@
+const api=window.dcLabAPI;
+if(!api)throw new Error("DC lab API unavailable");
+const {state,uid,terminalKeys,solveAndRender,pushHistory,setToast}=api;
+const $=id=>document.getElementById(id);
+const EX={
+ohm:{title:"قانون اهم",goal:"بررسی رابطه V=IR برای یک مقاومت 100Ω.",values:[100],kind:"series",target:0,steps:["منبع را روی 4V تنظیم کنید.","آمپرمتر را سری و ولت‌متر را موازی ببندید.","ولتاژ را تغییر دهید و هر بار داده را ثبت کنید."],theory:"در 4V و 100Ω، جریان ایده‌آل 40mA است؛ شنت 0.01Ω ورودی 10A آن را به حدود 39.996mA کاهش می‌دهد."},
+series:{title:"مدار سری",goal:"بررسی جریان یکسان و تقسیم ولتاژ در سه مقاومت سری.",values:[100,100,1000],kind:"series",target:0,steps:["سه مقاومت را به‌صورت زنجیره‌ای سری کنید.","جریان کل را با آمپرمتر سری بخوانید.","افت ولتاژ هر مقاومت را مقایسه کنید."],theory:"مقاومت معادل 1.2kΩ است؛ جریان با شنت 10A حدود 3.33mA خواهد بود."},
+parallel:{title:"مدار موازی",goal:"مقایسه ولتاژ شاخه‌ها و جریان کل مدار موازی.",values:[100,220],kind:"parallel",target:0,steps:["دو مقاومت را بین دو گره مشترک موازی کنید.","آمپرمتر را پیش از انشعاب قرار دهید.","ولتاژ شاخه‌ها و جریان کل را بررسی کنید."],theory:"مقاومت معادل 100Ω || 220Ω حدود 68.75Ω است."},
+divider:{title:"تقسیم‌کننده ولتاژ",goal:"بررسی تقسیم ولتاژ بین دو مقاومت سری برابر.",values:[100,100],kind:"series",target:1,steps:["دو مقاومت را سری کنید.","ولت‌متر را موازی مقاومت دوم قرار دهید.","ولتاژ خروجی باید نزدیک نصف ورودی باشد."],theory:"با دو مقاومت برابر، ولتاژ خروجی نظری حدود نصف ولتاژ منبع است."},
+mixed:{title:"مدار مختلط سری-موازی",goal:"محاسبه مقاومت معادل یک مقاومت سری با دو مقاومت موازی.",values:[100,220,470],kind:"mixed",target:0,steps:["مقاومت 100Ω را در مسیر اصلی قرار دهید.","مقاومت‌های 220Ω و 470Ω را موازی کنید.","جریان کل و افت ولتاژ را اندازه بگیرید."],theory:"مقاومت معادل برابر 100Ω + (220Ω || 470Ω) ≈ 249.28Ω است."},
+three:{title:"آزمایش سه‌مولتی‌متری",goal:"اندازه‌گیری هم‌زمان جریان کل و افت ولتاژ دو مقاومت با سه مولتی‌متر.",values:[100,220,1000],kind:"series",target:0,three:true,steps:["سه مقاومت را سری قرار دهید.","مولتی‌متر اول را آمپرمتر سری کنید.","دو مولتی‌متر دیگر را موازی مقاومت اول و دوم قرار دهید.","سه نمایشگر را هم‌زمان مقایسه کنید."],theory:"در 4V جریان حدود 3.03mA است؛ افت دو مقاومت اول حدود 0.303V و 0.667V خواهد بود."}
+};
+function make(type,x,y,value){
+ const id=uid(type==="resistor"?"R":type==="psu"?"PSU":"DMM");
+ if(type==="resistor")state.components.push({id,type,x,y,rotation:0,nominal:value,actual:value,toleranceEnabled:false,tolerance:5,terminals:{a:id+":a",b:id+":b"}});
+ else if(type==="psu")state.components.push({id,type,x,y,rotation:0,terminals:Object.fromEntries(terminalKeys(type).map(k=>[k,id+":"+k]))});
+ else{const model={meterG:"MS8200G",meterC:"MS8200C",meterY:"DT-9205A"}[type];state.components.push({id,type,x,y,rotation:0,model,mode:"DCV",range:"20V",powered:true,hold:false,holdSnapshot:null,fuseMA:true,fuse10A:true,status:"آماده اندازه‌گیری",terminals:Object.fromEntries(terminalKeys(type).map(k=>[k,id+":"+k]))});}
+ return state.components[state.components.length-1];
+}
+function wire(a,ka,b,kb,color="red"){state.wires.push({id:uid("W"),from:a.terminals[ka],to:b.terminals[kb],color});}
+function load(key){
+ const cfg=EX[key];if(!cfg)return;
+ pushHistory();state.components=[];state.wires=[];state.selectedId=null;state.tracking="independent";state.power=true;state.output=true;state.ch1={voltage:4,currentLimit:1};state.ch2={voltage:4,currentLimit:1};state.nextId=1;
+ const psu=make("psu",170,170),rs=cfg.values.map((v,i)=>make("resistor",470+i*220,270,v));
+ const am=make("meterG",300,570);am.mode="DCA";am.range="200mA";
+ const vms=cfg.three?[make("meterC",650,570),make("meterY",960,570)]:[make("meterC",900,570)];
+ wire(psu,"ch1p",am,"ma");
+ if(cfg.kind==="parallel"){rs.forEach(r=>{wire(am,"com",r,"a");wire(r,"b",psu,"ch1n","black");});}
+ else if(cfg.kind==="mixed"){wire(am,"com",rs[0],"a");wire(rs[0],"b",rs[1],"a");wire(rs[0],"b",rs[2],"a");wire(rs[1],"b",rs[2],"b","black");wire(rs[2],"b",psu,"ch1n","black");}
+ else{wire(am,"com",rs[0],"a");for(let i=0;i<rs.length-1;i++)wire(rs[i],"b",rs[i+1],"a");wire(rs[rs.length-1],"b",psu,"ch1n","black");}
+ if(cfg.three){wire(vms[0],"v",rs[0],"a");wire(vms[0],"com",rs[0],"b","black");wire(vms[1],"v",rs[1],"a");wire(vms[1],"com",rs[1],"b","black");}
+ else{const target=rs[cfg.target]||rs[0];wire(vms[0],"v",target,"a");wire(vms[0],"com",target,"b","black");}
+ state.experiment=key;state.selectedId=null;solveAndRender();render();
+ setToast("آزمایش «"+cfg.title+"» بارگذاری شد.");
+}
+function meterReadings(){return state.components.filter(c=>c.type.startsWith("meter")).map(m=>({id:m.id,mode:m.mode,value:state.meterReadings[m.id]?.value??null,error:state.meterReadings[m.id]?.error||null}));}
+function render(){
+ const cfg=EX[state.experiment];
+ $("dcExpTitle").textContent=cfg?cfg.title:"آزمایش آماده";$("dcExpGoal").textContent=cfg?cfg.goal:"یکی از شش آزمایش را از منوی بالا بارگذاری کنید.";
+ $("dcExpParts").innerHTML="";$("dcExpSteps").innerHTML="";
+ if(cfg){["منبع تغذیه GPS-2303",...cfg.values.map((v,i)=>"مقاومت "+(i+1)+" · "+v+"Ω"),"آمپرمتر 10A",...(cfg.three?["ولت‌متر اول","ولت‌متر دوم"]:["ولت‌متر"])].forEach(t=>{const e=document.createElement("span");e.textContent=t;$("dcExpParts").appendChild(e);});cfg.steps.forEach(t=>{const e=document.createElement("li");e.textContent=t;$("dcExpSteps").appendChild(e);});}
+ $("dcExpTheory").textContent=cfg?cfg.theory:"";renderCompare();renderRows();chart();
+}
+function renderCompare(){
+ const box=$("dcTheoryCompare");box.innerHTML="";
+ if(!state.experiment){box.textContent="ابتدا یک آزمایش آماده بارگذاری کنید.";return;}
+ const cfg=EX[state.experiment],am=state.components.find(c=>c.type.startsWith("meter")&&c.mode==="DCA"),vms=state.components.filter(c=>c.type.startsWith("meter")&&c.mode==="DCV");
+ if(!am||!vms.length){box.textContent="اجزای آزمایش کامل نیستند.";return;}
+ let req=cfg.values.reduce((a,b)=>a+b,0);
+ if(cfg.kind==="parallel")req=1/cfg.values.reduce((a,b)=>a+1/b,0);
+ if(cfg.kind==="mixed")req=cfg.values[0]+1/(1/cfg.values[1]+1/cfg.values[2]);
+ const shunt=am.range==="10A"?.01:1,i=state.ch1.voltage/(req+shunt),r=cfg.values[cfg.target]||cfg.values[0],v=cfg.kind==="parallel"?state.ch1.voltage*req/(req+shunt):i*r;
+ const mi=(state.meterReadings[am.id]?.value??NaN)*1000,mv=state.meterReadings[vms[0].id]?.value;
+ [["جریان تئوری",i*1000,mi,"mA"],["ولتاژ تئوری",v,mv,"V"]].forEach(([label,theory,measured,unit])=>{const e=document.createElement("div");e.className="dc-theory-item";e.textContent=label+": "+theory.toFixed(3)+" "+unit;const b=document.createElement("b");const error=Number.isFinite(measured)?Math.abs((measured-theory)/theory)*100:null;b.textContent="اندازه‌گیری: "+(Number.isFinite(measured)?measured.toFixed(3):"—")+" · خطا: "+(error===null?"—":error.toFixed(2)+"٪");e.appendChild(b);box.appendChild(e);});
+}
+function renderRows(){
+ const body=$("dcDataRows");body.innerHTML="";
+ state.dataRows.forEach((r,i)=>{const tr=document.createElement("tr");[i+1,r.experiment,r.sourceVoltage,r.currentMA,r.voltage,(r.meterValues||[]).map(m=>m.mode+":"+(m.value===null?"—":m.value)).join(" | "),r.time].forEach(v=>{const td=document.createElement("td");td.textContent=v??"—";tr.appendChild(td);});const td=document.createElement("td"),b=document.createElement("button");b.className="dc-btn";b.textContent="حذف";b.onclick=()=>{state.dataRows.splice(i,1);persist();render();};td.appendChild(b);tr.appendChild(td);body.appendChild(tr);});
+}
+function persist(){localStorage.setItem("logic-lab-dc-data-v1",JSON.stringify(state.dataRows));}
+function record(){
+ const cfg=EX[state.experiment],m=meterReadings(),am=m.find(x=>x.mode==="DCA"),vm=m.find(x=>x.mode==="DCV");
+ if(!cfg||!am||!vm||am.error||vm.error||!Number.isFinite(am.value)||!Number.isFinite(vm.value)){setToast("اندازه‌گیری معتبر در دسترس نیست.");return;}
+ state.dataRows.push({experiment:cfg.title,sourceVoltage:state.ch1.voltage,currentMA:Number((am.value*1000).toFixed(4)),voltage:Number(vm.value.toFixed(4)),meterValues:m.map(meter=>({mode:meter.mode,value:meter.value,error:meter.error})),time:new Date().toLocaleString("fa-IR")});persist();render();setToast("ردیف داده ثبت شد.");
+}
+function csv(){
+ const rows=[["ردیف","آزمایش","ولتاژ منبع (V)","جریان (mA)","ولتاژ اندازه‌گیری (V)","سایر قرائت‌های مولتی‌متر","زمان"],...state.dataRows.map((r,i)=>[i+1,r.experiment,r.sourceVoltage,r.currentMA,r.voltage,(r.meterValues||[]).map(m=>m.mode+":"+m.value).join(" | "),r.time])];
+ const data="\uFEFF"+rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
+ const blob=new Blob([data],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="logic-lab-dc-data.csv";a.click();URL.revokeObjectURL(url);
+}
+function chart(){
+ const svg=$("dcViChart"),stats=$("dcFitStats"),rows=state.dataRows.filter(r=>Number.isFinite(Number(r.currentMA))&&Number.isFinite(Number(r.voltage)));svg.innerHTML="";
+ const W=640,H=300,L=60,R=20,T=20,B=45,pw=W-L-R,ph=H-T-B,maxI=Math.max(1,...rows.map(r=>Number(r.currentMA))),maxV=Math.max(1,...rows.map(r=>Number(r.voltage))),x=v=>L+v/maxI*pw,y=v=>T+ph-v/maxV*ph;
+ const line=(x1,y1,x2,y2,color)=>{const e=document.createElementNS("http://www.w3.org/2000/svg","line");Object.entries({x1,y1,x2,y2,stroke:color,"stroke-width":1.5}).forEach(([k,v])=>e.setAttribute(k,v));svg.appendChild(e);};line(L,T,L,T+ph,"#78664f");line(L,T+ph,L+pw,T+ph,"#78664f");
+ rows.forEach(r=>{const e=document.createElementNS("http://www.w3.org/2000/svg","circle");e.setAttribute("cx",x(Number(r.currentMA)));e.setAttribute("cy",y(Number(r.voltage)));e.setAttribute("r",5);e.setAttribute("fill","#e9a94f");svg.appendChild(e);});
+ if(rows.length>=2){const xs=rows.map(r=>Number(r.currentMA)),ys=rows.map(r=>Number(r.voltage)),mx=xs.reduce((a,b)=>a+b,0)/xs.length,my=ys.reduce((a,b)=>a+b,0)/ys.length,slope=xs.reduce((a,v,i)=>a+(v-mx)*(ys[i]-my),0)/xs.reduce((a,v)=>a+(v-mx)**2,0),intercept=my-slope*mx,pred=xs.map(v=>slope*v+intercept),ssr=ys.reduce((a,v,i)=>a+(v-pred[i])**2,0),sst=ys.reduce((a,v)=>a+(v-my)**2,0),r2=sst?1-ssr/sst:1;line(x(0),y(intercept),x(maxI),y(slope*maxI+intercept),"#4bc4b1");stats.textContent="شیب V/I = "+(slope*1000).toFixed(2)+" Ω · R² = "+r2.toFixed(5)+" · نقاط: "+rows.length;}
+ else stats.textContent="برای برازش خطی دست‌کم دو ردیف داده ثبت کنید.";
+}
+$("dcExperiments").addEventListener("change",()=>{if($("dcExperiments").value)load($("dcExperiments").value);});
+$("dcRecord").addEventListener("click",record);$("dcClearData").addEventListener("click",()=>{state.dataRows=[];persist();render();});$("dcCsv").addEventListener("click",csv);
+const saved=localStorage.getItem("logic-lab-dc-data-v1");if(saved){try{state.dataRows=JSON.parse(saved);}catch{state.dataRows=[];}}
+const observer=new MutationObserver(()=>{if(state.experiment)renderCompare();});observer.observe($("dcScene"),{childList:true,subtree:true,characterData:true});
+render();
