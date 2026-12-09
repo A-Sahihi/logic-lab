@@ -271,6 +271,37 @@ import { solveDC } from "./dc-solver.js";
       svgEl("circle",{class:"dc-terminal",cx:x,cy:0,r:8,fill:"#c7d3d7","data-terminal":c.terminals[key],"data-owner":c.id,"data-key":key},g);
     });
   }
+  function drawSevenSegment(parent, centerX, topY, value) {
+    const map={
+      "0":["a","b","c","d","e","f"],"1":["b","c"],"2":["a","b","g","e","d"],
+      "3":["a","b","g","c","d"],"4":["f","g","b","c"],"5":["a","f","g","c","d"],
+      "6":["a","f","g","e","c","d"],"7":["a","b","c"],"8":["a","b","c","d","e","f","g"],
+      "9":["a","b","c","d","f","g"]
+    };
+    const segments={
+      a:"2,0 9,0 8,2 3,2", b:"9,1 11,3 11,9 9,10 8,8 8,3",
+      c:"9,11 11,12 11,18 9,20 8,18 8,13", d:"2,20 9,20 8,18 3,18",
+      e:"0,12 2,11 3,13 3,18 2,20 0,18", f:"0,3 2,1 3,3 3,8 2,10 0,9",
+      g:"2,9 3,8 8,8 9,10 8,11 3,11"
+    };
+    const chars=String(value).replace("-"," ").split("");
+    const width=chars.length*13;
+    let cursor=centerX-width/2;
+    chars.forEach(char=>{
+      if(char==="."){
+        svgEl("circle",{cx:cursor+2,cy:topY+19,r:1.5,fill:"#ff637d"},parent);
+        cursor+=5;
+        return;
+      }
+      if(char===" "){cursor+=8;return;}
+      const active=map[char]||[];
+      for(const key of active){
+        svgEl("polygon",{points:segments[key],fill:"#ff637d",opacity:".96",transform:`translate(${cursor} ${topY})`},parent);
+      }
+      cursor+=13;
+    });
+  }
+
   function renderPsu(c,parent) {
     const g=svgEl("g",{class:"dc-component"+(state.selectedId===c.id?" dc-selected":""),transform:`translate(${c.x} ${c.y}) rotate(${c.rotation})`,"data-component":c.id},parent);
     svgEl("rect",{class:"dc-hit",x:-205,y:-105,width:410,height:210,rx:16,fill:"#b9c0c5",stroke:"#e0e4e7","stroke-width":2},g);
@@ -283,7 +314,7 @@ import { solveDC } from "./dc-solver.js";
     ];
     displays.forEach((d,i)=>{
       svgEl("rect",{x:d.x-42,y:-78,width:84,height:43,rx:4,fill:"#101317",stroke:"#68737b"},g);
-      textEl(g,d.x,-50,d.kind==="A"?fmt(d.value,2):fmt(d.value,2),{class:"dc-display","font-size":20,"text-anchor":"middle"});
+      drawSevenSegment(g,d.x,-69,fmt(d.value,2));
       textEl(g,d.x,-83,i<2?(i===0?"A  CH2":"V  CH2"):(i===2?"A  CH1":"V  CH1"),{class:"dc-label",fill:"#333b43","font-size":9,"text-anchor":"middle"});
     });
     textEl(g,0,-18,"LABORATORY DC POWER SUPPLY",{class:"dc-label",fill:"#303941","font-size":11,"text-anchor":"middle"});
