@@ -218,7 +218,7 @@
           <aside class="dc-panel dc-palette-panel">
             <h2>قطعات و تجهیزات</h2>
             <div class="dc-palette">
-              <button class="dc-part-card" data-add-component="resistor" type="button">
+              <div class="dc-field"><label for="dcPlacementResistance">مقدار مقاومت هنگام افزودن</label><select id="dcPlacementResistance"><option value="10">10 Ω</option><option value="47">47 Ω</option><option value="100" selected>100 Ω</option><option value="220">220 Ω</option><option value="470">470 Ω</option><option value="1000">1 kΩ</option><option value="2200">2.2 kΩ</option><option value="4700">4.7 kΩ</option><option value="10000">10 kΩ</option></select></div>\n              <label class="dc-field"><span><input id="dcTolerancePlacement" type="checkbox"> تلورانس ±۵٪ برای مقاومت بعدی</span></label>\n              <button class="dc-part-card" data-add-component="resistor" type="button">
                 <span class="dc-part-icon">Ω</span><span>ماژول مقاومت<small>اکریلیک شفاف · ۱۰Ω تا ۱۰kΩ</small></span>
               </button>
               <button class="dc-part-card" data-add-component="psu" type="button">
@@ -253,7 +253,7 @@
               <button class="dc-btn" id="dcZoomIn">+</button>
               <span>جابه‌جایی قطعه با کشیدن · زوم با چرخ ماوس یا pinch</span>
             </div>
-            <div class="dc-probe-readout" id="dcProbeReadout">پروب آزمایشی: برای مشاهده ولتاژ، Alt+کلیک روی ترمینال.</div>
+            <div class="dc-workspace-head"><button class="dc-btn" id="dcProbeMode">پروب آزمایشی</button><span>در حالت پروب، روی ترمینال کلیک کنید؛ در حالت عادی کلیک‌ها برای سیم‌کشی هستند.</span></div>\n            <div class="dc-probe-readout" id="dcProbeReadout">پروب آزمایشی: برای مشاهده ولتاژ، حالت پروب را فعال کنید.</div>
           </section>
           <aside class="dc-panel dc-inspector" id="dcInspector">
             <h2>مشخصات و کنترل‌ها</h2>
