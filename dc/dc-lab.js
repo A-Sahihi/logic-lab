@@ -321,6 +321,11 @@ import { solveDC } from "./dc-solver.js";
     });
     textEl(g,0,-18,"LABORATORY DC POWER SUPPLY",{class:"dc-label",fill:"#303941","font-size":11,"text-anchor":"middle"});
     textEl(g,0,-4,"GW INSTEK GPS-2303",{class:"dc-label",fill:"#303941","font-size":12,"text-anchor":"middle"});
+    const ledStates=[{x:-184,label:"CV",active:state.power&&state.output&&!sourceState("ch2").cc},{x:-164,label:"CC",active:state.power&&state.output&&sourceState("ch2").cc},{x:164,label:"CV",active:state.power&&state.output&&!sourceState("ch1").cc},{x:184,label:"CC",active:state.power&&state.output&&sourceState("ch1").cc}];
+    ledStates.forEach(led=>{
+      svgEl("circle",{cx:led.x,cy:11,r:4,fill:led.active?(led.label==="CV"?"#27b45e":"#e0444d"):"#687078",class:"dc-led"},g);
+      textEl(g,led.x,23,led.label,{class:"dc-label",fill:"#303941","font-size":6,"text-anchor":"middle"});
+    });
     // Four functional rotary controls: click steps value; exact adjustment is available in inspector.
     const knobs=[
       {x:-145,label:"CURRENT",control:"ch2-current",v:state.ch2.currentLimit},
