@@ -1079,3 +1079,52 @@ body {
     grid-template-rows: repeat(3, 34px);
   }
 }
+
+
+/* Mobile usability refinements */
+@media (max-width: 640px) {
+  html, body { min-height: 100%; }
+  body { overflow-x: hidden; }
+  .board-stage {
+    min-height: 360px;
+    height: min(62svh, 560px);
+    height: min(62dvh, 560px);
+  }
+  .camera-pad {
+    right: max(8px, env(safe-area-inset-right));
+    bottom: max(8px, env(safe-area-inset-bottom));
+    grid-template-columns: repeat(3, 44px);
+    grid-template-rows: repeat(3, 44px);
+    gap: 4px;
+    padding: 6px;
+  }
+  .camera-pad-btn {
+    min-width: 44px;
+    min-height: 44px;
+    font-size: 18px;
+  }
+  .camera-controls {
+    max-width: calc(100% - 14px);
+  }
+  .camera-controls .btn {
+    min-height: 36px;
+  }
+  .tool-btn, .filter-chip, .tab-btn, .btn, .terminal-btn {
+    touch-action: manipulation;
+  }
+  .select-control, input, button {
+    max-width: 100%;
+  }
+}
+@media (max-width: 640px) and (orientation: landscape) {
+  .board-stage {
+    height: 72dvh;
+    min-height: 260px;
+    max-height: none;
+  }
+  .camera-pad {
+    grid-template-columns: repeat(3, 38px);
+    grid-template-rows: repeat(3, 38px);
+  }
+  .camera-pad-btn { min-width: 38px; min-height: 38px; }
+}
