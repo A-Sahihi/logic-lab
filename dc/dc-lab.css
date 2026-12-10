@@ -440,3 +440,38 @@ body[data-site-theme=dark] #tab-dc .dc-live-guide li::marker{color:#63c1e8}
 }
 #tab-dc .dc-camera-rail-vertical::-webkit-slider-thumb { width: 7px; height: 22px; }
 #tab-dc .dc-camera-rail-vertical::-moz-range-thumb { width: 7px; height: 22px; }
+
+
+/* Ribbon group collapse toggles: small, theme-aware, placed in the group corner without covering commands */
+#tab-dc .dc-ribbon-group { position: relative; padding-top: 22px; }
+#tab-dc .dc-ribbon-group-collapse {
+  position: absolute;
+  top: 4px;
+  inset-inline-end: 4px;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid var(--site-border, #dce2ea);
+  border-radius: 6px;
+  background: var(--site-surface-2, #f0f3f7);
+  color: var(--site-muted, #667085);
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  z-index: 2;
+}
+#tab-dc .dc-ribbon-group-collapse:hover,
+#tab-dc .dc-ribbon-group-collapse:focus-visible {
+  color: var(--site-accent, #b68a3b);
+  border-color: var(--site-accent, #b68a3b);
+  outline: none;
+}
+#tab-dc .dc-ribbon-group.is-collapsed > .dc-ribbon-group-body,
+#tab-dc .dc-ribbon-group.is-collapsed > .dc-ribbon-note { display: none; }
+#tab-dc .dc-probe-readout {
+  max-width: 380px;
+  white-space: normal;
+  line-height: 1.8;
+  direction: rtl;
+  text-align: start;
+}
