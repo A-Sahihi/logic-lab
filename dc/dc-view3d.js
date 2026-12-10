@@ -151,30 +151,78 @@ export function createDCView3D(stage, api) {
     addContactShadow(g,34,36);objectGroup.add(g);return g;
   }
   function makeMeter(c){
-    const g=new THREE.Group();g.position.set((c.x-600)/25,0,(c.y-380)/25);g.rotation.y=(c.rotation||0)*Math.PI/180;g.rotation.x=-.13;g.userData={kind:"component",id:c.id};componentMap.set(c.id,g);
-    const yellow=c.type==="meterY",compact=c.type==="meterC",outer=yellow?0xe7c92e:0xc84b3d;
-    const width=compact?9.0:9.5,height=compact?18.2:19,depth=compact?4.2:4.5;
-    rounded(g,"rubber-sleeve",[width,height,depth],[0,height/2,0],physical(outer,.68,.02,{clearcoat:.08}),.95);
-    rounded(g,"inner-case",[width-.85,height-.9,.62],[0,height/2,2.05],physical(yellow?0x1a2c40:0xe5e8e4,.42,.08),.58);
-    rounded(g,"lcd-bezel",[7.3,3.35,.24],[0,14.65,2.47],mat(0x303a40,.35,.25),.22);
+    const g=new THREE.Group();
+    g.position.set((c.x-600)/25,0,(c.y-380)/25);
+    g.rotation.y=(c.rotation||0)*Math.PI/180;g.rotation.x=-.10;
+    g.userData={kind:"component",id:c.id};componentMap.set(c.id,g);
+    const yellow=c.type==="meterY",compact=c.type==="meterC",model=c.model||"MS8200G";
+    const width=compact?8.5:yellow?9.8:9.5,height=compact?17.6:yellow?19.6:19,depth=compact?3.9:yellow?4.7:4.5;
+    const shellColor=yellow?0xe6c62d:compact?0x263b50:0xb94b3e;
+    const faceColor=yellow?0x172b40:compact?0x1c2c3c:0xe7e9e5;
+    const ink=yellow||compact?0xe7edf2:0x35444b;
+    const rubber=physical(shellColor,.72,.015,{clearcoat:.12,clearcoatRoughness:.55});
+    const caseMat=physical(faceColor,.42,.12,{clearcoat:.32,clearcoatRoughness:.25});
+    // Sculpted elastomer jacket, rigid inner shell and inset front fascia.
+    rounded(g,"rubber-sleeve",[width,height,depth],[0,height/2,0],rubber,1.15);
+    rounded(g,"upper-shoulder",[width-.35,2.1,depth+.18],[0,height-1.0,.05],rubber,.72);
+    rounded(g,"lower-bumper",[width-.25,2.0,depth+.18],[0,1.0,.04],rubber,.7);
+    rounded(g,"inner-case",[width-.85,height-1.05,.68],[0,height/2,depth/2-.05],caseMat,.68);
+    rounded(g,"front-fascia",[width-1.1,height-1.35,.16],[0,height/2,depth/2+.34],mat(faceColor,.5,.12),.55);
+    // Raised LCD frame with a recessed dark glass window and legends.
+    rounded(g,"lcd-surround",[width-1.9,3.95,.28],[0,height*.765,depth/2+.48],mat(yellow?0x101f30:0x34414b,.38,.32),.3);
+    rounded(g,"lcd-bezel",[width-2.25,3.52,.13],[0,height*.765,depth/2+.64],mat(yellow?0x293c4d:0x59656b,.24,.38),.2);
     const lcd=api.meterDisplay(c),connected=api.state.wires.some(w=>Object.values(c.terminals).includes(w.from)||Object.values(c.terminals).includes(w.to));
-    const tex=sevenSegmentTexture(connected?lcd.display:"0.00","#a9bca7","#17251a");
-    const screen=new THREE.Mesh(new THREE.PlaneGeometry(6.75,2.78),new THREE.MeshBasicMaterial({map:tex,toneMapped:false}));screen.position.set(0,14.65,2.62);screen.userData.kind="label";g.add(screen);
-    faceLabel(g,"DIGITAL MULTIMETER",[0,17.35,2.48],[5.8,.42],yellow?"#1b3042":"#d9dfda",yellow?"#dce7ee":"#36464a");
-    faceLabel(g,lcd.unit||"V",[2.65,13.7,2.64],[.7,.36],"#9eaf9d","#18231c");
-    faceLabel(g,c.model||"MS8200",[0,2.65,2.5],[4.2,.36],yellow?"#1b3042":"#d9dfda",yellow?"#e5edf3":"#46565a");
-    const dialRing=new THREE.Mesh(new THREE.TorusGeometry(2.05,.14,14,64),mat(0x77828a,.42,.55));dialRing.position.set(0,9.0,2.66);g.add(dialRing);for(let i=0;i<32;i++){const a=i*Math.PI*2/32,tooth=rounded(g,"dial-grip",[.24,.34,.24],[Math.cos(a)*2.02,9+Math.sin(a)*2.02,2.82],mat(0x35414a,.42,.48),.07);tooth.rotation.z=a;tooth.userData.kind="detail";}
+    const tex=sevenSegmentTexture(connected?lcd.display:"0.00",yellow?"#a9bba8":"#aebcae",yellow?"#17271e":"#18271e");
+    const screen=new THREE.Mesh(new THREE.PlaneGeometry(width-2.75,2.82),new THREE.MeshBasicMaterial({map:tex,toneMapped:false}));
+    screen.position.set(0,height*.765,depth/2+.72);screen.userData.kind="label";g.add(screen);
+    faceLabel(g,model,[0,height*.91,depth/2+.55],[5.6,.42],yellow?"#1a3044":compact?"#1b3044":"#dce2df",yellow?"#f1f4f7":compact?"#e6edf3":"#3e5056");
+    faceLabel(g,"DIGITAL MULTIMETER",[0,height*.64,depth/2+.56],[5.6,.34],yellow?"#1a3044":compact?"#1b3044":"#dce2df",yellow?"#dce8ef":compact?"#cbd8e2":"#53636a");
+    faceLabel(g,lcd.unit||"V",[width*.31,height*.765-.88,depth/2+.75],[.72,.34],"#a6b7a6","#17231b");
+    if(yellow)faceLabel(g,"600V CAT II",[0,height*.57,depth/2+.56],[3.3,.3],"#1b3044","#e4e9ed");
+    if(compact)faceLabel(g,"AUTO POWER OFF",[0,height*.57,depth/2+.56],[3.7,.3],"#1b3044","#b9cbd8");
+    // Selector well, metallic index ring, tactile grip and a clear pointer.
+    const dialY=height*.475,dialZ=depth/2+.76,dialR=compact?1.72:1.92;
+    const well=new THREE.Mesh(new THREE.TorusGeometry(dialR+.23,.19,16,64),mat(0x87939a,.3,.72));well.position.set(0,dialY,dialZ);g.add(well);
+    const inset=new THREE.Mesh(new THREE.CircleGeometry(dialR+.08,64),mat(yellow?0x25384a:compact?0x101c28:0xc5ccca,.48,.16));inset.position.set(0,dialY,dialZ-.02);g.add(inset);
+    const dialRing=new THREE.Mesh(new THREE.TorusGeometry(dialR,.13,14,64),mat(0xd0d7d9,.22,.88));dialRing.position.set(0,dialY,dialZ+.08);g.add(dialRing);
+    for(let i=0;i<36;i++){
+      const a=i*Math.PI*2/36;
+      const tooth=rounded(g,"dial-knurl",[.2,.34,.22],[Math.cos(a)*(dialR-.03),dialY+Math.sin(a)*(dialR-.03),dialZ+.16],mat(0x3c4851,.42,.46),.055);
+      tooth.rotation.z=a;tooth.userData.kind="detail";
+    }
     const modes=["V⎓","V~","Ω","A⎓","A~","mA","hFE","Diode","CAP","OFF"];
-    modes.forEach((label,i)=>{const a=-Math.PI/2+i*(Math.PI*2/modes.length),x=Math.cos(a)*2.55,y=9+Math.sin(a)*2.55;faceLabel(g,label,[x,y,2.56],[1.2,.52],yellow?"#1b3042":"#dce3df",i%3===0?"#e7a34b":"#4b6268");});
-    const dial=cyl(g,1.55,.82,[0,9.0,2.9],0x3d4851,{kind:"meter-control",control:"mode",owner:c.id});dial.userData={kind:"meter-control",control:"mode",owner:c.id};
-    const dialCap=cyl(g,.78,.16,[0,9.0,3.38],0x56636c,{},[Math.PI/2,0,0]);
-    const modeAngles={DCV:-.85,ACV:-.35,OHM:.25,DCA:.9,OFF:Math.PI,ACA:1.35};const angle=modeAngles[c.mode]??-.85;
-    const pointer=rounded(g,"dial-pointer",[.14,2.2,.14],[0,9.85,3.48],mat(0xf4f5f6,.26,.3),.06);pointer.rotation.z=angle;pointer.userData.kind="detail";
-    [["power",-2.45,0x69747d],["hold",0,0xe9c53e],["range",2.45,0xe9c53e]].forEach(([control,x,color])=>{const b=cyl(g,.55,.38,[x,4.65,2.72],color,{kind:"meter-control",control,owner:c.id});b.userData={kind:"meter-control",control,owner:c.id};faceLabel(g,control.toUpperCase(),[x,3.8,2.48],[1.45,.32],yellow?"#1b3042":"#d9dfda",yellow?"#e9eff2":"#3f5358");});
+    modes.forEach((label,i)=>{
+      const a=-Math.PI/2+i*(Math.PI*2/modes.length),x=Math.cos(a)*(dialR+.68),y=dialY+Math.sin(a)*(dialR+.68);
+      faceLabel(g,label,[x,y,dialZ-.02],[1.05,.38],yellow?"#172b40":compact?"#1c2c3c":"#e7e9e5",i%3===0?"#d7a54a":yellow?"#e2eaf0":"#53646a");
+    });
+    const dial=cyl(g,dialR*.72,.78,[0,dialY,dialZ+.28],yellow?0x354656:compact?0x3b4c59:0x7c878b,{kind:"meter-control",control:"mode",owner:c.id});
+    dial.userData={kind:"meter-control",control:"mode",owner:c.id};
+    cyl(g,dialR*.39,.18,[0,dialY,dialZ+.72],yellow?0x64727b:0x9ba5a8,{},[Math.PI/2,0,0]);
+    const modeAngles={DCV:-.85,ACV:-.35,OHM:.25,DCA:.9,OFF:Math.PI,ACA:1.35};
+    const pointer=rounded(g,"dial-pointer",[.13,dialR*1.05,.14],[0,dialY+dialR*.45,dialZ+.84],mat(0xf5f7f7,.22,.42),.05);
+    pointer.rotation.z=modeAngles[c.mode]??-.85;pointer.userData.kind="detail";
+    // Dedicated tactile controls and recessed input sockets.
+    const buttonY=height*.255,buttonXs=[-2.45,0,2.45];
+    [["power",0x64717a],["hold",0xe6c33c],["range",0xe6c33c]].forEach(([control,color],i)=>{
+      const x=buttonXs[i],button=cyl(g,.54,.34,[x,buttonY,dialZ],color,{kind:"meter-control",control,owner:c.id});
+      button.userData={kind:"meter-control",control,owner:c.id};
+      const ring=new THREE.Mesh(new THREE.TorusGeometry(.55,.07,10,32),mat(0x9ba5a8,.3,.62));ring.position.set(x,buttonY,dialZ+.18);g.add(ring);
+      faceLabel(g,control.toUpperCase(),[x,buttonY-.83,dialZ-.02],[1.5,.3],yellow?"#172b40":compact?"#1c2c3c":"#e7e9e5",yellow?"#e9eff2":compact?"#dce5eb":"#53636a");
+    });
+    const jackY=.92,jackZ=depth/2+.42;
     const jacks=[["com",-3.35,0x22272c,"COM"],["v",-1.12,0xdc343c,"VΩ"],["ma",1.12,0xdc343c,"mA"],["a10",3.35,0xdc343c,"10A"]];
-    jacks.forEach(([key,x,col,label])=>{addTerminal(g,c.terminals[key],c.id,key,[x,1.55,2.2],col,"front");faceLabel(g,label,[x,.55,2.45],[1.35,.38],yellow?"#1b3042":"#d9dfda",yellow?"#f1f4f6":"#38494d");});
-    rounded(g,"tilt-stand",[7,.7,2],[0,.55,-2.2],mat(0x20272d,.8,.04),.25);foot(g,[0,.22,-1.7]);
-    addContactShadow(g,12,7);objectGroup.add(g);return g;
+    jacks.forEach(([key,x,col,label])=>{
+      const bezel=new THREE.Mesh(new THREE.TorusGeometry(.58,.13,12,36),mat(0xc2cbd0,.26,.84));bezel.position.set(x,jackY,jackZ);g.add(bezel);
+      addTerminal(g,c.terminals[key],c.id,key,[x,jackY,jackZ],col,"front");
+      faceLabel(g,label,[x,.28,jackZ-.05],[1.22,.34],yellow?"#172b40":compact?"#1c2c3c":"#e7e9e5",yellow?"#eef2f4":compact?"#dce5eb":"#45575d");
+    });
+    // Grip ribs, corner fasteners and fold-out rear stand.
+    for(const side of [-1,1])for(let i=0;i<5;i++){
+      const rib=rounded(g,"side-grip",[.16,1.25,.42],[side*(width/2-.3),height*.52-2.5+i*1.15,depth/2+.1],mat(yellow?0xc3a91f:compact?0x192b3b:0x963c33,.82,.02),.12);rib.userData.kind="detail";
+    }
+    [[-width/2+.8,height-.8],[width/2-.8,height-.8],[-width/2+.8,.8],[width/2-.8,.8]].forEach(([x,y])=>screw(g,[x,y,depth/2+.12]));
+    rounded(g,"tilt-stand",[width*.72,.72,2.1],[0,.48,-depth/2-.7],mat(0x252d33,.82,.03),.22);
+    addContactShadow(g,width+2,depth+4);objectGroup.add(g);return g;
   }
   function makePlug(position,direction,color,wireId,stack=0){
     const g=new THREE.Group();g.position.copy(position.clone().add(direction.clone().multiplyScalar(stack*.14)));g.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),direction);g.userData={kind:"plug",wire:wireId};
