@@ -11,11 +11,11 @@ export function createDCView3D(stage, api) {
   const camera=new THREE.PerspectiveCamera(48,1,.1,400);camera.position.set(0,34,44);
   const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:"high-performance"});
   renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;
-  renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
   const pmrem=new THREE.PMREMGenerator(renderer);const room=new RoomEnvironment();scene.environment=pmrem.fromScene(room,.04).texture;room.dispose();pmrem.dispose();
   const controls=new OrbitControls(camera,canvas);controls.enableDamping=true;controls.dampingFactor=.09;controls.maxPolarAngle=Math.PI/2-.035;controls.minDistance=12;controls.maxDistance=110;controls.target.set(0,0,0);controls.screenSpacePanning=true;controls.touches.ONE=THREE.TOUCH.ROTATE;controls.touches.TWO=THREE.TOUCH.DOLLY_PAN;
   scene.add(new THREE.HemisphereLight(0xf4f8ff,0x78818a,1.25));
-  const key=new THREE.DirectionalLight(0xfff3df,2.35);key.position.set(18,34,22);key.castShadow=true;key.shadow.mapSize.set(1536,1536);key.shadow.camera.left=-45;key.shadow.camera.right=45;key.shadow.camera.top=45;key.shadow.camera.bottom=-45;key.shadow.bias=-.00012;scene.add(key);
+  const key=new THREE.DirectionalLight(0xfff3df,2.35);key.position.set(18,34,22);key.castShadow=true;key.shadow.mapSize.set(1536,1536);key.shadow.camera.left=-45;key.shadow.camera.right=45;key.shadow.camera.top=45;key.shadow.camera.bottom=-45;key.shadow.bias=-.00012;key.shadow.normalBias=.04;scene.add(key);
   const fill=new THREE.DirectionalLight(0xd1e6fa,.72);fill.position.set(-28,20,-24);scene.add(fill);
   function woodTexture(){const c=document.createElement("canvas");c.width=512;c.height=512;const x=c.getContext("2d");x.fillStyle="#b18a62";x.fillRect(0,0,512,512);for(let i=0;i<950;i++){const y=Math.random()*512;x.strokeStyle=i%7===0?"rgba(255,230,196,.24)":"rgba(72,48,28,.055)";x.lineWidth=Math.random()*1.4+.25;x.beginPath();x.moveTo(0,y);x.bezierCurveTo(140,y+Math.random()*5-2,340,y+Math.random()*5-2,512,y+Math.random()*5-2);x.stroke();}const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,1);return t;}
   const wood=woodTexture();const desk=new THREE.Mesh(new RoundedBoxGeometry(84,.9,68,6,.32),new THREE.MeshStandardMaterial({color:0xb58a61,map:wood,roughness:.48,metalness:.015}));desk.position.y=-.45;desk.receiveShadow=true;scene.add(desk);
@@ -61,7 +61,7 @@ export function createDCView3D(stage, api) {
     const g=new THREE.Group();g.scale.setScalar(THREE.MathUtils.clamp(Number(c.visualScale)||1,.72,1.55));
     g.position.set((c.x-600)/25,0,(c.y-380)/25);g.rotation.y=(c.rotation||0)*Math.PI/180;
     g.userData={kind:"component",id:c.id};componentMap.set(c.id,g);
-    const acrylic=physical(0xc9e8e6,.1,.035,{transparent:true,opacity:.28,transmission:.78,thickness:1.6,ior:1.49,depthWrite:false,clearcoat:1,clearcoatRoughness:.08});
+    const acrylic=physical(0xc9e8e6,.1,.035,{transparent:true,opacity:.34,depthWrite:false,clearcoat:1,clearcoatRoughness:.08});
     rounded(g,"acrylic-base",[10.8,.48,6.8],[0,.78,0],acrylic,.28);
     rounded(g,"acrylic-top",[10.8,.32,6.8],[0,2.55,0],acrylic,.22);
     const edgeMat=mat(0xdaf8f3,.18,.42,{transparent:true,opacity:.7});

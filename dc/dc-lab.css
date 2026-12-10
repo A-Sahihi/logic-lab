@@ -380,3 +380,63 @@
 body[data-site-theme=dark] #tab-dc .dc-live-guide{background:linear-gradient(145deg,#1d2c3a,#172330);border-color:#40576b;color:#e5edf4}
 body[data-site-theme=dark] #tab-dc .dc-live-guide h3{color:#8fd4f2}body[data-site-theme=dark] #tab-dc .dc-live-guide p{color:#c3d2df}
 body[data-site-theme=dark] #tab-dc .dc-live-guide li::marker{color:#63c1e8}
+
+
+/* Camera pan rails for the DC bench: same behaviour as the logic lab rails, scoped to #tab-dc */
+#tab-dc .dc-stage-wrap { position: relative; }
+#tab-dc .dc-camera-rails { position: absolute; inset: 0; z-index: 11; pointer-events: none; }
+#tab-dc .dc-camera-rail {
+  position: absolute;
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  appearance: none;
+  -webkit-appearance: none;
+  background: rgba(148, 163, 184, 0.3);
+  outline: none;
+  opacity: 0.7;
+  pointer-events: auto;
+  touch-action: none;
+  transition: opacity .18s ease, background .18s ease;
+}
+#tab-dc .dc-camera-rail:hover,
+#tab-dc .dc-camera-rail:focus-visible,
+#tab-dc .dc-camera-rail:active { opacity: 1; background: rgba(148, 163, 184, 0.45); }
+#tab-dc .dc-camera-rail-horizontal {
+  width: min(34%, 220px);
+  height: 5px;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+}
+#tab-dc .dc-camera-rail-vertical {
+  width: 5px;
+  height: min(34%, 180px);
+  right: 10px;
+  top: 50%;
+  writing-mode: vertical-lr;
+  direction: rtl;
+  transform: translateY(-50%);
+}
+#tab-dc .dc-camera-rail::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 22px;
+  height: 7px;
+  border: 1px solid rgba(226, 232, 240, .9);
+  border-radius: 999px;
+  background: rgba(241, 245, 249, .9);
+  cursor: pointer;
+}
+#tab-dc .dc-camera-rail::-moz-range-thumb {
+  width: 22px;
+  height: 7px;
+  border: 1px solid rgba(226, 232, 240, .9);
+  border-radius: 999px;
+  background: rgba(241, 245, 249, .9);
+  cursor: pointer;
+}
+#tab-dc .dc-camera-rail-vertical::-webkit-slider-thumb { width: 7px; height: 22px; }
+#tab-dc .dc-camera-rail-vertical::-moz-range-thumb { width: 7px; height: 22px; }
