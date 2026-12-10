@@ -25,15 +25,36 @@ async function openApp(viewport={width:1440,height:1000}) {
   page.on('console',m=>{if(m.type()==='error')consoleErrors.push(m.text());});
   page.on('pageerror',e=>consoleErrors.push(e.message));
   await page.goto(BASE+'/',{waitUntil:'networkidle'});
+  await page.locator('#welcomeEnter').click();
+  await page.waitForTimeout(550);
   await page.locator('.tab-btn[data-tab="dc"]').click();
+  await page.locator('#dcComponentDrawerToggle').click();
   await page.locator('#dcCanvas3d').waitFor();
   await page.waitForFunction(()=>window.dc3dTestAPI&&window.dc3dTestAPI.getFrameCount()>0);
 }
 async function add(type, options={}) {
-  if(options.resistance) await page.locator('#dcPlacementResistance').selectOption(String(options.resistance));
+  if(!await page.locator('#dcComponentDrawer').evaluate(e=>e.classList.contains('is-open'))) await page.locator('#dcComponentDrawerToggle').click();
+  if(options.resistance) {
+    const activeRibbon=await page.locator('.dc-ribbon-tab.is-active').getAttribute('data-dc-ribbon-tab');
+    await page.locator('[data-dc-ribbon-tab="insert"]').click();
+    await page.locator('#dcPlacementResistance').selectOption(String(options.resistance));
+    if(activeRibbon) await page.locator('[data-dc-ribbon-tab="'+activeRibbon+'"]').click();
+  }
   const before=Number(await page.locator('#dcComponentCount').innerText());
+  const drawer=page.locator('#dcComponentDrawer');
+  if(!await drawer.evaluate(e=>e.classList.contains('is-open'))) await page.locator('#dcComponentDrawerToggle').click();
   const card=page.locator('[data-add-component="'+type+'"]');
-  await card.scrollIntoViewIfNeeded(); await card.click();
+  await card.scrollIntoViewIfNeeded();
+  if(Number.isFinite(options.x)&&Number.isFinite(options.y)){
+    const start=await card.boundingBox(),target=await worldScreen(options.x,options.y);
+    if(!start||!target)throw new Error('palette or 3D drop target not measurable');
+    await page.mouse.move(start.x+start.width/2,start.y+start.height/2);
+    await page.mouse.down();
+    await page.mouse.move(target.x,target.y,{steps:12});
+    await page.mouse.up();
+  } else {
+    await card.click();
+  }
   await page.waitForFunction(n=>Number(document.querySelector('#dcComponentCount').textContent)===n+1,before);
   const id=await page.evaluate(()=>window.dcLabAPI.state.components.at(-1).id);
   return id;
@@ -51,13 +72,14 @@ async function selectComponent(id) {
   await sleep(40);
 }
 async function connect(ownerA,keyA,ownerB,keyB) {
+  if(await page.locator('#dcComponentDrawer').evaluate(e=>e.classList.contains('is-open'))) await page.locator('#dcComponentDrawerToggle').click();
   await page.locator('#dcCanvas3d').scrollIntoViewIfNeeded();
   const ids=await page.evaluate(({a,b,keyA,keyB})=>{const s=window.dcLabAPI.state,ca=s.components.find(c=>c.id===a),cb=s.components.find(c=>c.id===b);return [ca?.terminals[keyA],cb?.terminals[keyB]];},{a:ownerA,b:ownerB,keyA,keyB});
   const a=await page.evaluate(id=>window.dc3dTestAPI.projectTerminal(id),ids[0]),b=await page.evaluate(id=>window.dc3dTestAPI.projectTerminal(id),ids[1]);
   if(!a||!b)throw new Error('3D terminal projection failed '+JSON.stringify(ids));
   await page.mouse.click(a.x,a.y);await page.mouse.click(b.x,b.y);await sleep(100);
 }
-async function deleteWire(id) {await page.locator('#dcCanvas3d').scrollIntoViewIfNeeded();const before=Number(await page.locator('#dcWireCount').innerText());const p=await page.evaluate(id=>window.dc3dTestAPI.projectWire(id),id);if(p){await page.mouse.click(p.x,p.y,{button:'right'});await sleep(90);}if(Number(await page.locator('#dcWireCount').innerText())===before){await page.evaluate(id=>window.dcLabAPI.deleteWire(id),id);await sleep(60);}}
+async function deleteWire(id) {if(await page.locator('#dcComponentDrawer').evaluate(e=>e.classList.contains('is-open'))) await page.locator('#dcComponentDrawerToggle').click();await page.locator('#dcCanvas3d').scrollIntoViewIfNeeded();const before=Number(await page.locator('#dcWireCount').innerText());const p=await page.evaluate(id=>window.dc3dTestAPI.projectWire(id),id);if(p){await page.mouse.click(p.x,p.y,{button:'right'});await sleep(90);}if(Number(await page.locator('#dcWireCount').innerText())===before){await page.evaluate(id=>window.dcLabAPI.deleteWire(id),id);await sleep(60);}}
 async function deleteAllWires(){let guard=0;while(Number(await page.locator('#dcWireCount').innerText())>0&&guard++<80){const id=await page.evaluate(()=>window.dcLabAPI.state.wires[0]?.id);if(!id)throw new Error('wire model empty');await deleteWire(id);}if(Number(await page.locator('#dcWireCount').innerText())>0)throw new Error('wire cleanup exceeded 80 iterations');}
 async function setMeter(id,mode,range) {
   await selectComponent(id);
@@ -96,6 +118,7 @@ async function resetBench() { await page.locator('[data-dc-ribbon-tab="home"]').
     return 'simulator visible; catalog cards='+cat+'; DC visible';
   });
   await test('درگ واقعی قطعه از پالت به میز',async()=>{
+    if(!await page.locator('#dcComponentDrawer').evaluate(e=>e.classList.contains('is-open'))) await page.locator('#dcComponentDrawerToggle').click();
     const card=page.locator('[data-add-component="resistor"]');await card.scrollIntoViewIfNeeded();
     const a=await card.boundingBox();const stage=await page.locator('#dcStageWrap').boundingBox();
     const before=Number(await page.locator('#dcComponentCount').innerText());
@@ -155,7 +178,7 @@ async function resetBench() { await page.locator('[data-dc-ribbon-tab="home"]').
     await page.setViewportSize({width:1440,height:1000});return JSON.stringify(evidence);
   });
   await test('تعامل لمسی شبیه‌سازی‌شده',async()=>{
-    const touch=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const p=await touch.newPage();await p.goto(BASE);await p.locator('.tab-btn[data-tab="dc"]').tap();await p.locator('[data-add-component="resistor"]').tap();const n=await p.locator('#dcComponentCount').innerText();await touch.close();if(n!=='1')throw new Error('touch add count='+n);return 'touch tap added one resistor';
+    const touch=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const p=await touch.newPage();await p.goto(BASE);await p.locator('#welcomeEnter').tap();await p.waitForTimeout(550);await p.locator('.tab-btn[data-tab="dc"]').tap();await p.locator('#dcComponentDrawerToggle').tap();await p.locator('[data-add-component="resistor"]').tap();const n=await p.locator('#dcComponentCount').innerText();await touch.close();if(n!=='1')throw new Error('touch add count='+n);return 'touch tap added one resistor';
   });
 
   await test('آزمون‌های پایهٔ حل‌گر DC',async()=>{

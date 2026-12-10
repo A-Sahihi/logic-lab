@@ -34,7 +34,44 @@ if(resistance){const w=document.createElement("label");w.className="dc-placement
 if(tolerance){const w=document.createElement("label");w.className="dc-placement-field";w.append(tolerance,document.createTextNode(" تلورانس ±۵٪"));placement.append(w);}
 insertBody?.append(placement);
 const filesSlot=$("[data-dc-slot=files]");const advanced=document.createElement("details");advanced.className="dc-advanced-tools";advanced.open=true;advanced.innerHTML="<summary>ابزارهای پیشرفتهٔ JSON</summary><div class=dc-advanced-tools-body></div>";const advancedBody=$(".dc-advanced-tools-body",advanced);["dcExport","dcImportButton","dcImportFile"].forEach(id=>{const n=$("#"+id);if(n)advancedBody.append(n);});filesSlot?.append(advanced);
-library?.remove();
+  const libraryToggle=$("#dcComponentDrawerToggle"),libraryClose=$("#dcComponentDrawerClose"),librarySearch=$(".dc-library-search",library);
+  const libraryCategories=$$("[data-dc-category]",library),libraryCards=$$(".dc-part-card",library);
+  let activeLibraryCategory="all";
+  const filterLibrary=()=>{
+    const query=(librarySearch?.value||"").trim().toLocaleLowerCase();
+    libraryCards.forEach(card=>{
+      const category=card.dataset.componentCategory||"";
+      const search=(card.dataset.search||card.textContent||"").toLocaleLowerCase();
+      card.hidden=!((activeLibraryCategory==="all"||category===activeLibraryCategory)&&(!query||search.includes(query)));
+    });
+  };
+  const setLibraryOpen=open=>{
+    if(!library||!libraryToggle)return;
+    library.classList.toggle("is-open",open);
+    library.setAttribute("aria-hidden",String(!open));
+    library.inert=!open;
+    libraryToggle.setAttribute("aria-expanded",String(open));
+    libraryToggle.title=open?"بستن کتابخانه قطعات":"بازکردن کتابخانه قطعات";
+    if(open)librarySearch?.focus();
+  };
+  libraryCards.forEach(card=>card.addEventListener("pointerdown",()=>{
+    const closeAfterPlacement=()=>{
+      window.removeEventListener("pointercancel",closeAfterPlacement);
+      queueMicrotask(()=>setLibraryOpen(false));
+    };
+    window.addEventListener("pointerup",closeAfterPlacement,{once:true});
+    window.addEventListener("pointercancel",closeAfterPlacement,{once:true});
+  }));
+  libraryToggle?.addEventListener("click",()=>setLibraryOpen(!library?.classList.contains("is-open")));
+  libraryClose?.addEventListener("click",()=>{setLibraryOpen(false);libraryToggle?.focus();});
+  librarySearch?.addEventListener("input",filterLibrary);
+  libraryCategories.forEach(button=>button.addEventListener("click",()=>{
+    activeLibraryCategory=button.dataset.dcCategory||"all";
+    libraryCategories.forEach(item=>{const active=item===button;item.classList.toggle("is-active",active);item.setAttribute("aria-pressed",String(active));});
+    filterLibrary();
+  }));
+  filterLibrary();
+  library?.addEventListener("keydown",event=>{if(event.key==="Escape"){event.preventDefault();setLibraryOpen(false);libraryToggle?.focus();}});
   let layout={};try{layout=JSON.parse(localStorage.getItem("logic-lab-dc-workbench-layout-v1")||"{}");}catch{}
   const saveLayout=()=>localStorage.setItem("logic-lab-dc-workbench-layout-v1",JSON.stringify(layout));
   $$(".dc-ribbon-group").forEach((group,index)=>{const key="groupCollapsed"+index,button=document.createElement("button");button.type="button";button.className="dc-ribbon-group-collapse";button.textContent=layout[key]?"›":"⌄";button.title="جمع یا بازکردن گروه «"+(group.querySelector(":scope > span")?.textContent||"فرمان‌ها")+"»";button.setAttribute("aria-expanded",String(!layout[key]));group.classList.toggle("is-collapsed",!!layout[key]);button.addEventListener("click",()=>{layout[key]=!layout[key];group.classList.toggle("is-collapsed",layout[key]);button.setAttribute("aria-expanded",String(!layout[key]));button.textContent=layout[key]?"›":"⌄";saveLayout();});group.prepend(button);});
@@ -63,7 +100,7 @@ showBottom("inspector",false);
   const contextTab=$(".dc-context-tab");
   if(inspector&&contextTab){const observer=new MutationObserver(()=>{const selected=!$(".dc-inspector-empty",inspector);contextTab.hidden=!selected;const target=$('[data-dc-slot="context"]');if(selected&&target){const summary=inspector.textContent.replace(/جمع‌کردن/g,"").trim();contextTab.textContent=summary.includes("مولتی‌متر")?"ابزار مولتی‌متر":summary.includes("منبع")?"ابزار منبع تغذیه":"ابزار مقاومت";target.textContent=summary;if(activeBottomKey==="inspector"||dock.classList.contains("is-collapsed"))showBottom("inspector",true);}else{target?.replaceChildren();if($('[data-dc-ribbon-tab="context"]').classList.contains("is-active"))activateRibbon("home");}});observer.observe(inspector,{childList:true,subtree:true,characterData:true});}
   const active=()=>!document.getElementById("tab-dc")?.hidden&&document.getElementById("tab-dc")?.classList.contains("active")&&root.contains(document.activeElement);
-  root.addEventListener("keydown",e=>{if(!active())return;if(["INPUT","SELECT","TEXTAREA"].includes(document.activeElement.tagName)||document.activeElement.isContentEditable)return;const k=e.key.toLowerCase();if((e.ctrlKey||e.metaKey)&&k==="s"){e.preventDefault();document.getElementById("dcSave")?.click();}else if(k==="f"){document.getElementById("dcViewFocus")?.click();}else if(k==="escape"){if(!dock.classList.contains("is-collapsed"))setDockOpen(false);}});
+  root.addEventListener("keydown",e=>{if(!active())return;if(["INPUT","SELECT","TEXTAREA"].includes(document.activeElement.tagName)||document.activeElement.isContentEditable)return;const k=e.key.toLowerCase();if((e.ctrlKey||e.metaKey)&&k==="s"){e.preventDefault();document.getElementById("dcSave")?.click();}else if(k==="f"){document.getElementById("dcViewFocus")?.click();}else if(k==="escape"){if(library?.classList.contains("is-open")){setLibraryOpen(false);libraryToggle?.focus();}else if(!dock.classList.contains("is-collapsed"))setDockOpen(false);}});
   root.addEventListener("focusin",e=>{if(e.target.matches("button,input,select,[tabindex]"))e.target.classList.add("dc-focus-visible");});root.addEventListener("focusout",e=>e.target.classList.remove("dc-focus-visible"));
   const setButtonTooltips=()=>$$("button:not([title])",root).forEach(b=>{const label=b.getAttribute("aria-label")||b.textContent.trim()||(b.dataset.wireColor?"انتخاب سیم "+b.dataset.wireColor:"فرمان آزمایشگاه");b.title=label;});setButtonTooltips();const tooltipObserver=new MutationObserver(setButtonTooltips);tooltipObserver.observe(root,{childList:true,subtree:true});
   $$("input,select",root).forEach(c=>{if(!c.title)c.title=c.getAttribute("aria-label")||c.previousElementSibling?.textContent?.trim()||"تنظیم آزمایشگاه";});

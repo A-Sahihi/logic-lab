@@ -278,6 +278,35 @@
                 <defs></defs><g id="dcScene"></g>
               </svg>
               <div class="dc-toast" id="dcToast"></div><div class="dc-camera-rails" aria-label="کنترل جابه‌جایی دوربین"><input id="dcCameraPanHorizontal" class="dc-camera-rail dc-camera-rail-horizontal" type="range" min="0" max="100" value="50" aria-label="حرکت دوربین به چپ و راست" title="برای جابه‌جایی افقی بکشید"><input id="dcCameraPanVertical" class="dc-camera-rail dc-camera-rail-vertical" type="range" min="0" max="100" value="50" aria-label="حرکت دوربین به بالا و پایین" title="برای جابه‌جایی عمودی بکشید"></div>
+              <button type="button" class="dc-drawer-toggle dc-drawer-library" id="dcComponentDrawerToggle" aria-expanded="false" aria-controls="dcComponentDrawer" title="بازکردن کتابخانه قطعات">قطعات</button>
+              <aside class="dc-palette-panel dc-component-drawer" id="dcComponentDrawer" aria-label="کتابخانه قطعات" aria-hidden="true" inert>
+                <header class="dc-component-drawer-head"><strong>کتابخانه قطعات</strong><button type="button" id="dcComponentDrawerClose" aria-label="بستن کتابخانه قطعات" title="بستن">×</button></header>
+                <input class="dc-library-search" type="search" placeholder="جست‌وجوی قطعه..." aria-label="جست‌وجوی قطعه">
+                <div class="dc-library-categories" role="group" aria-label="دسته‌بندی قطعات">
+                  <button type="button" class="is-active" data-dc-category="all" aria-pressed="true">همه</button>
+                  <button type="button" data-dc-category="passive" aria-pressed="false">پسیو</button>
+                  <button type="button" data-dc-category="source" aria-pressed="false">منابع</button>
+                  <button type="button" data-dc-category="meter" aria-pressed="false">اندازه‌گیری</button>
+                </div>
+                <div class="dc-component-cards">
+                  <button type="button" class="dc-part-card" data-add-component="resistor" data-component-category="passive" data-search="مقاومت resistor اهم مقاومت">
+                    <span class="dc-part-card-symbol">Ω</span><strong>مقاومت</strong><small>۱۰Ω تا ۱۰kΩ</small>
+                  </button>
+                  <button type="button" class="dc-part-card" data-add-component="psu" data-component-category="source" data-search="منبع تغذیه آزمایشگاهی GPS-2303">
+                    <span class="dc-part-card-symbol">⎓</span><strong>منبع تغذیه</strong><small>GPS-2303 · دو کانال</small>
+                  </button>
+                  <button type="button" class="dc-part-card" data-add-component="meterG" data-component-category="meter" data-search="مولتی متر دیجیتال G ولت آمپر">
+                    <span class="dc-part-card-symbol">V</span><strong>مولتی‌متر G</strong><small>اندازه‌گیری چندحالته</small>
+                  </button>
+                  <button type="button" class="dc-part-card" data-add-component="meterC" data-component-category="meter" data-search="مولتی متر دیجیتال C ولت آمپر">
+                    <span class="dc-part-card-symbol">V</span><strong>مولتی‌متر C</strong><small>ولت‌متر دیجیتال</small>
+                  </button>
+                  <button type="button" class="dc-part-card" data-add-component="meterY" data-component-category="meter" data-search="مولتی متر زرد آمپرمتر">
+                    <span class="dc-part-card-symbol">A</span><strong>مولتی‌متر زرد</strong><small>آمپرمتر و اندازه‌گیری</small>
+                  </button>
+                </div>
+                <p class="dc-component-drawer-hint">برای افزودن، قطعه را به میز بکشید یا روی آن بزنید.</p>
+              </aside>
             </div>
           </section>
           <section class="dc-selection-table-wrap"><div class="dc-selection-table-head"><strong>قطعه انتخاب‌شده</strong><span>اطلاعات و کنترل</span></div><div class="dc-selection-table-columns"><span>نام قطعه</span><span>اطلاعات فنی</span><span>کنترل‌ها</span></div><div class="dc-panel dc-inspector" id="dcInspector">

@@ -1,0 +1,3 @@
+const {chromium}=require('playwright');
+(async()=>{let b;try{b=await chromium.launch()}catch(e){try{b=await chromium.launch({channel:'msedge'})}catch(e2){b=await chromium.launch({channel:'chrome'})}}
+for(const theme of ['light','dark'])for(const width of [390,1440]){const p=await b.newPage({viewport:{width,height:900}});await p.addInitScript(t=>localStorage.setItem('logicLabTheme',t),theme);await p.goto('http://127.0.0.1:3456/');await p.click('#welcomeEnter');await p.waitForTimeout(600);await p.click('[data-tab="dc"]');await p.waitForTimeout(600);await p.screenshot({path:require('path').join(__dirname,'screenshots','dc-final-'+theme+'-'+width+'.png')});await p.close();}await b.close();console.log('captured 4 DC views');})().catch(e=>{console.error(e);process.exit(1)});

@@ -2477,3 +2477,147 @@ body {
     transform-origin: left center;
   }
 }
+
+/* Catalog: theme tokens instead of fixed blue badges and card colours */
+.catalog-card {
+  background: var(--site-surface) !important;
+  border-color: var(--site-border) !important;
+  color: var(--site-text) !important;
+}
+.catalog-card h3 {
+  color: var(--site-text) !important;
+}
+.catalog-card p,
+.catalog-card .spec-line {
+  color: var(--site-muted) !important;
+}
+.cat-badge {
+  background: color-mix(in srgb, var(--site-accent) 16%, transparent) !important;
+  color: color-mix(in srgb, var(--site-text) 72%, var(--site-accent)) !important;
+  border: 1px solid color-mix(in srgb, var(--site-accent) 35%, transparent) !important;
+}
+
+/* Help dialog: theme tokens so text is readable in both themes */
+.help-dialog {
+  background: var(--site-surface) !important;
+  color: var(--site-text) !important;
+  border: 1px solid var(--site-border) !important;
+}
+.help-header {
+  background: var(--site-surface-2) !important;
+  color: var(--site-text) !important;
+  border-bottom: 1px solid var(--site-border) !important;
+}
+.help-header h2 {
+  color: var(--site-text) !important;
+}
+.help-close {
+  color: var(--site-text) !important;
+  background: var(--site-surface) !important;
+  border: 1px solid var(--site-border) !important;
+}
+.help-dialog input {
+  background: var(--site-surface-2) !important;
+  color: var(--site-text) !important;
+  border-color: var(--site-border) !important;
+}
+.help-dialog input::placeholder {
+  color: var(--site-muted) !important;
+}
+.help-dialog button {
+  color: var(--site-text) !important;
+  background: var(--site-surface-2) !important;
+  border-color: var(--site-border) !important;
+}
+.help-dialog h3,
+.help-dialog h4,
+.help-dialog p,
+.help-dialog li,
+.help-dialog ol,
+.help-dialog span {
+  color: var(--site-text) !important;
+}
+.help-dialog .help-hint,
+.help-dialog small {
+  color: var(--site-muted) !important;
+}
+
+/* Final readability pass for the simulator ribbon in both site themes. */
+#tab-simulator .ribbon-group {
+  border-inline-end-color: var(--site-border);
+}
+#tab-simulator .ribbon-group-title {
+  color: var(--site-muted) !important;
+  font-weight: 700;
+}
+#tab-simulator .ribbon-group .select-control {
+  background: var(--site-surface-2) !important;
+  color: var(--site-text) !important;
+  border-color: var(--site-border) !important;
+}
+#tab-simulator .ribbon-group .btn-danger-outline {
+  color: var(--site-text) !important;
+  background: color-mix(in srgb, #ef4444 9%, var(--site-surface)) !important;
+  border-color: color-mix(in srgb, #ef4444 38%, var(--site-border)) !important;
+}
+#tab-simulator .ribbon-group .btn-danger-outline:hover {
+  background: color-mix(in srgb, #ef4444 16%, var(--site-surface)) !important;
+}
+
+/* Theme-aware navigation contrast: avoid the fixed beige nav in dark mode. */
+.topbar .main-tabs {
+  background: var(--site-surface-2) !important;
+  border-color: var(--site-border) !important;
+}
+.topbar .tab-btn {
+  color: var(--site-text) !important;
+}
+.topbar .tab-btn.active {
+  color: #1a1405 !important;
+  background: var(--site-accent) !important;
+  box-shadow: 0 2px 8px rgba(0,0,0,.12);
+}
+
+/* DC workbench ribbon: use the same readable theme palette without changing layout. */
+#tab-dc .dc-quick-access {
+  background: var(--site-surface-2) !important;
+  border-color: var(--site-border) !important;
+}
+#tab-dc .dc-quick-brand,
+#tab-dc .dc-ribbon-group > span,
+#tab-dc .dc-ribbon-note,
+#tab-dc .dc-view-toggle {
+  color: var(--site-muted) !important;
+}
+#tab-dc .dc-ribbon-tabs,
+#tab-dc .dc-ribbon-pages {
+  background: var(--site-surface-2) !important;
+  border-color: var(--site-border) !important;
+}
+#tab-dc .dc-ribbon-tab {
+  color: var(--site-text) !important;
+}
+#tab-dc .dc-ribbon-tab:hover {
+  color: var(--site-text) !important;
+  background: color-mix(in srgb, var(--site-accent) 9%, var(--site-surface)) !important;
+}
+#tab-dc .dc-ribbon-tab.is-active {
+  color: #1a1405 !important;
+  border-bottom-color: var(--site-accent) !important;
+  background: var(--site-accent) !important;
+}
+#tab-dc .dc-ribbon-group {
+  border-inline-start-color: var(--site-border) !important;
+}
+#tab-dc .dc-ribbon-command {
+  color: var(--site-text) !important;
+}
+#tab-dc .dc-ribbon-command b {
+  color: var(--site-text) !important;
+  background: color-mix(in srgb, var(--site-accent) 17%, var(--site-surface)) !important;
+}
+#tab-dc .dc-ribbon-group-body select {
+  color: var(--site-text) !important;
+  background: var(--site-surface) !important;
+  border-color: var(--site-border) !important;
+}
