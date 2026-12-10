@@ -419,8 +419,8 @@ import { createDCView3D } from "./dc-view3d.js";
     return el;
   }
   function renderDesk(scene) {
-    svgEl("rect",{x:0,y:0,width:1200,height:760,fill:"url(#dcDesk)","data-dc-bg":"1"},scene);
-    svgEl("path",{d:"M0 30 H1200 M0 730 H1200",stroke:"#5b4430","stroke-opacity":".18","stroke-width":2},scene);
+    svgEl("rect",{x:0,y:0,width:1200,height:1120,fill:"url(#dcDesk)","data-dc-bg":"1"},scene);
+    svgEl("path",{d:"M0 30 H1200 M0 1090 H1200",stroke:"#5b4430","stroke-opacity":".18","stroke-width":2},scene);
   }
   function renderResistor(c,parent) {
     const g=svgEl("g",{class:"dc-component"+(state.selectedId===c.id?" dc-selected":""),transform:`translate(${c.x} ${c.y}) rotate(${c.rotation})`,"data-component":c.id},parent);
