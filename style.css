@@ -2372,3 +2372,108 @@ body.gate-open {
   flex: 0 0 156px !important;
   min-width: 156px !important;
 }
+
+/* Site-wide background: soft light from top-right and bottom-left, per theme */
+body {
+  position: relative;
+}
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+body::before {
+  background: radial-gradient(70vmax 70vmax at 100% 0%, color-mix(in srgb, var(--site-accent) 40%, transparent), transparent 70%);
+}
+body::after {
+  background: radial-gradient(60vmax 60vmax at 0% 100%, color-mix(in srgb, var(--site-muted) 30%, transparent), transparent 70%);
+}
+body[data-site-theme="dark"]::before {
+  background: radial-gradient(70vmax 70vmax at 100% 0%, color-mix(in srgb, var(--site-accent) 34%, transparent), transparent 70%);
+}
+body[data-site-theme="dark"]::after {
+  background: radial-gradient(60vmax 60vmax at 0% 100%, color-mix(in srgb, #64748b 24%, transparent), transparent 70%);
+}
+
+/* One colour source: map legacy variables used across the lab onto the theme tokens */
+body {
+  --text: var(--site-text);
+  --text-muted: var(--site-muted);
+  --bg: var(--site-bg);
+  --surface: var(--site-surface);
+  --surface-2: var(--site-surface-2);
+  --border: var(--site-border);
+  --primary: var(--site-accent);
+  color: var(--site-text);
+}
+.topbar .brand-wordmark h1,
+.topbar .brand h1 {
+  color: var(--site-text);
+}
+.topbar .tab-btn {
+  color: var(--site-muted);
+}
+.topbar .tab-btn.active {
+  color: #1a1405;
+  background: var(--site-accent);
+}
+.topbar .header-help-btn,
+.topbar .theme-picker-trigger {
+  color: var(--site-text);
+}
+
+/* Pseudo full-screen (phones, or browsers without element fullscreen) */
+.is-pseudo-fullscreen {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2500 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  overflow: auto !important;
+  margin: 0 !important;
+  padding: 8px !important;
+  background: var(--site-bg) !important;
+  display: flex !important;
+}
+.is-pseudo-fullscreen > * {
+  min-width: 0;
+}
+
+/* Full-screen toggle, small and bottom-left inside each 3D stage */
+.fs-toggle-btn {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  z-index: 40;
+  width: 30px;
+  height: 30px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--site-border);
+  border-radius: 8px;
+  background: var(--glass-bg-strong);
+  color: var(--site-text);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+}
+.fs-toggle-btn:hover,
+.fs-toggle-btn:focus-visible {
+  border-color: var(--site-accent);
+  color: var(--site-accent);
+  outline: none;
+}
+
+@media (max-width: 600px) {
+  #tab-simulator .viewport-drawer {
+    transform: translateY(-50%) scale(0.78);
+    transform-origin: left center;
+  }
+}
