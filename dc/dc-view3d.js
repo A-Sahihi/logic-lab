@@ -58,23 +58,53 @@ export function createDCView3D(stage, api) {
   function addTerminal(parent,id,owner,key,pos,color,orientation="front"){const g=new THREE.Group();g.position.set(...pos);g.userData={kind:"terminal",terminal:id,owner,key};parent.add(g);const front=orientation==="front";const axis=front?new THREE.Vector3(0,0,1):new THREE.Vector3(0,1,0);const stem=new THREE.Mesh(new THREE.CylinderGeometry(.48,.54,.72,32),mat(color,.3,.52));stem.rotation.x=front?Math.PI/2:0;stem.position.copy(axis.clone().multiplyScalar(.3));stem.castShadow=true;g.add(stem);const ring=new THREE.Mesh(new THREE.TorusGeometry(.49,.085,12,32),mat(0xd8e0e4,.2,.9));if(front)ring.position.z=.68;else{ring.position.y=.68;ring.rotation.x=Math.PI/2;}g.add(ring);const hole=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.08,24),mat(0x11171d,.3,.25));hole.rotation.x=front?Math.PI/2:0;if(front)hole.position.z=.71;else hole.position.y=.71;g.add(hole);const hit=new THREE.Mesh(new THREE.SphereGeometry(.7,14,12),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));hit.position.copy(axis.clone().multiplyScalar(.35));hit.userData={kind:"terminal",terminal:id,owner,key};g.add(hit);parent.updateWorldMatrix(true,false);const world=new THREE.Vector3(...pos);parent.localToWorld(world);const worldAxis=axis.clone().transformDirection(parent.matrixWorld);terminalMap.set(id,world.clone().add(worldAxis.clone().multiplyScalar(.68)));terminalDirectionMap.set(id,worldAxis);return g;}
   function resistorBands(value){const palette=["#171717","#8b4513","#c0392b","#e67e22","#f1c40f","#2e9b57","#3478c8","#8e44ad","#7f8c8d","#f5f5f5"];const d=String(Math.max(1,Math.round(value)));const exp=Math.max(0,Math.min(9,d.length-2));return [palette[Number(d[0])],palette[Number(d[1])],palette[exp],"#d6b65e"];}
   function makeResistor(c){
-    const g=new THREE.Group();g.position.set((c.x-600)/25,0,(c.y-380)/25);g.rotation.y=(c.rotation||0)*Math.PI/180;g.userData={kind:"component",id:c.id};componentMap.set(c.id,g);
-    const acrylic=physical(0xc9e8e6,.12,.04,{transparent:true,opacity:.34,transmission:.72,thickness:1.2,ior:1.49,depthWrite:false});
-    rounded(g,"acrylic-case",[10,2.5,6],[0,1.25,0],acrylic,.55);
-    const edge=new THREE.LineSegments(new THREE.EdgesGeometry(new RoundedBoxGeometry(10,2.5,6,5,.55)),new THREE.LineBasicMaterial({color:0xdaf8f3,transparent:true,opacity:.62}));edge.position.y=1.25;g.add(edge);
-    [[-4.25,-2.25],[4.25,-2.25],[-4.25,2.25],[4.25,2.25]].forEach(([x,z])=>{screw(g,[x,2.55,z]);foot(g,[x,.15,z]);});
-    const ceramic=Number(c.powerRating||0)>2;
-    const bodyColor=ceramic?0xf0eee4:0xe4d0ad;
-    const body=new THREE.Mesh(new THREE.CylinderGeometry(ceramic?.72:.52,ceramic?.72:.52,ceramic?4.4:3.8,40),physical(bodyColor,.42,.04,{clearcoat:.22}));
-    body.rotation.z=Math.PI/2;body.position.set(0,1.58,0);body.castShadow=true;g.add(body);
-    resistorBands(c.nominal).forEach((col,i)=>{const band=new THREE.Mesh(new THREE.CylinderGeometry(ceramic?.74:.54,ceramic?.74:.54,.16,32),mat(col,.48,.03));band.rotation.z=Math.PI/2;band.position.set(-1.35+i*.88,1.58,0);g.add(band);});
-    lineTube(g,[[-1.9,1.58,0],[-2.6,1.65,0],[-3.35,2.05,0],[-4.15,2.55,0]],.09,mat(0xbfc8cc,.22,.86));
-    lineTube(g,[[1.9,1.58,0],[2.6,1.65,0],[3.35,2.05,0],[4.15,2.55,0]],.09,mat(0xbfc8cc,.22,.86));
-    addTerminal(g,c.terminals.a,c.id,"a",[-4.15,2.55,0],0xc58a34,"top");
-    addTerminal(g,c.terminals.b,c.id,"b",[4.15,2.55,0],0xc58a34,"top");
-    const label=new THREE.Mesh(new THREE.PlaneGeometry(2.5,.75),new THREE.MeshBasicMaterial({map:textTexture([c.nominal+" Ω"],512,160,"#fffdf4","#164f87"),transparent:true,toneMapped:false}));label.rotation.x=-Math.PI/2;label.position.set(0,2.52,1.55);label.userData.kind="label";g.add(label);
-    const etched=new THREE.Mesh(new THREE.PlaneGeometry(2.2,.34),new THREE.MeshBasicMaterial({map:textTexture(["µF  |  Ω"],512,96,"#d7e9e6","#58716d"),transparent:true,toneMapped:false}));etched.rotation.x=-Math.PI/2;etched.position.set(0,2.52,-1.65);etched.userData.kind="label";g.add(etched);
-    addContactShadow(g,12,8);objectGroup.add(g);return g;
+    const g=new THREE.Group();
+    g.position.set((c.x-600)/25,0,(c.y-380)/25);g.rotation.y=(c.rotation||0)*Math.PI/180;
+    g.userData={kind:"component",id:c.id};componentMap.set(c.id,g);
+    const acrylic=physical(0xc9e8e6,.1,.035,{transparent:true,opacity:.28,transmission:.78,thickness:1.6,ior:1.49,depthWrite:false,clearcoat:1,clearcoatRoughness:.08});
+    rounded(g,"acrylic-base",[10.8,.48,6.8],[0,.78,0],acrylic,.28);
+    rounded(g,"acrylic-top",[10.8,.32,6.8],[0,2.55,0],acrylic,.22);
+    const edgeMat=mat(0xdaf8f3,.18,.42,{transparent:true,opacity:.7});
+    for(const y of [.55,2.72]){
+      const edge=new THREE.LineSegments(new THREE.EdgesGeometry(new RoundedBoxGeometry(10.8,.42,6.8,5,.22)),new THREE.LineBasicMaterial({color:0xc9f3ee,transparent:true,opacity:.68}));
+      edge.position.y=y;g.add(edge);
+    }
+    const spacer=mat(0x9fb8b5,.24,.48);
+    [[-4.5,-2.55],[4.5,-2.55],[-4.5,2.55],[4.5,2.55]].forEach(([x,z])=>{
+      const b=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.9,32),spacer);b.position.set(x,1.66,z);b.castShadow=true;g.add(b);
+      const washer=new THREE.Mesh(new THREE.TorusGeometry(.38,.07,10,32),mat(0xc3d0d1,.22,.78));washer.position.set(x,2.22,z);g.add(washer);
+      screw(g,[x,2.76,z]);foot(g,[x,.12,z]);
+    });
+    const ceramic=Number(c.powerRating||0)>2,bodyRadius=ceramic?.72:.54,bodyLength=ceramic?4.7:4.05;
+    const bodyMat=physical(ceramic?0xf0eee4:0xe7d4b3,.38,.035,{clearcoat:.42,clearcoatRoughness:.22});
+    const body=new THREE.Mesh(new THREE.CylinderGeometry(bodyRadius,bodyRadius,bodyLength,48,1,false),bodyMat);
+    body.rotation.z=Math.PI/2;body.position.set(0,1.72,0);body.castShadow=true;body.receiveShadow=true;g.add(body);
+    for(const side of [-1,1]){
+      const cap=new THREE.Mesh(new THREE.CylinderGeometry(bodyRadius*.92,bodyRadius*.92,.24,40),physical(0xb7bfc2,.25,.62));
+      cap.rotation.z=Math.PI/2;cap.position.set(side*(bodyLength/2-.05),1.72,0);g.add(cap);
+      const shoulder=new THREE.Mesh(new THREE.TorusGeometry(bodyRadius*.9,.055,10,40),mat(0x9ea7aa,.22,.76));
+      shoulder.rotation.y=Math.PI/2;shoulder.position.set(side*(bodyLength/2-.17),1.72,0);g.add(shoulder);
+    }
+    resistorBands(c.nominal).forEach((col,i)=>{
+      const x=-1.42+i*.92;
+      const band=new THREE.Mesh(new THREE.CylinderGeometry(bodyRadius*1.012,bodyRadius*1.012,.19,40),physical(col,.42,.02,{clearcoat:.25}));
+      band.rotation.z=Math.PI/2;band.position.set(x,1.72,0);g.add(band);
+    });
+    const leadMat=mat(0xb8c2c7,.2,.9);
+    lineTube(g,[[-bodyLength/2,1.72,0],[-2.85,1.72,.02],[-3.5,1.82,.12],[-4.12,2.0,.16]],.075,leadMat);
+    lineTube(g,[[bodyLength/2,1.72,0],[2.85,1.72,.02],[3.5,1.82,.12],[4.12,2.0,.16]],.075,leadMat);
+    // Insulated terminal blocks with knurled binding nuts.
+    for(const [key,x] of [["a",-4.2],["b",4.2]]){
+      const block=rounded(g,"terminal-block",[1.1,.72,1.05],[x,1.5,0],mat(0x39454d,.42,.34),.18);
+      const post=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.42,32),physical(0xb4c0c5,.22,.86));post.position.set(x,2.12,0);g.add(post);
+      const nut=new THREE.Mesh(new THREE.TorusGeometry(.31,.075,10,32),mat(0xe0c17a,.24,.82));nut.position.set(x,2.36,0);g.add(nut);
+      addTerminal(g,c.terminals[key],c.id,key,[x,2.4,0],0xc58a34,"top");
+    }
+    const label=new THREE.Mesh(new THREE.PlaneGeometry(2.7,.82),new THREE.MeshBasicMaterial({map:textTexture([c.nominal+" Ω"],512,160,"#fffdf4","#164f87"),transparent:true,toneMapped:false}));
+    label.rotation.x=-Math.PI/2;label.position.set(0,2.73,1.55);label.userData.kind="label";g.add(label);
+    const etched=new THREE.Mesh(new THREE.PlaneGeometry(2.5,.34),new THREE.MeshBasicMaterial({map:textTexture(["LAB RESISTOR"],512,96,"#d7e9e6","#58716d"),transparent:true,toneMapped:false}));
+    etched.rotation.x=-Math.PI/2;etched.position.set(0,2.73,-1.7);etched.userData.kind="label";g.add(etched);
+    addContactShadow(g,13,9);objectGroup.add(g);return g;
   }
   function makePSU(c){
     const g=new THREE.Group();
