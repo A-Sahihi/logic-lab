@@ -1893,3 +1893,88 @@ body {
   .viewport-drawer.is-collapsed .viewport-drawer-toggle { width: 20px; min-height: 46px; }
 }
 \n.sidebar .panel-card.is-collapsed { min-height: 0; }\n
+
+/* Sahihi identity header: isolated from simulator, catalog and DC workbench. */
+.topbar {
+  background: linear-gradient(180deg, #fffdf8 0%, #f5f0e6 100%);
+  border-bottom: 1px solid rgba(166, 120, 35, .42);
+  box-shadow: 0 4px 16px rgba(31, 26, 18, .12);
+}
+.brand-sahihi {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 250px;
+}
+.brand-sahihi .brand-logo {
+  display: block;
+  flex: 0 0 154px;
+  width: 154px;
+  height: 76px;
+  padding: 3px;
+  object-fit: cover;
+  object-position: center;
+  border: 1px solid rgba(176, 128, 39, .55);
+  border-radius: 9px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(54, 42, 22, .12);
+}
+.brand-wordmark { min-width: 0; }
+.brand-sahihi .brand-wordmark h1 {
+  margin: 0;
+  color: #211b17;
+  font-family: 'UnifrakturMaguntia', 'Old English Text MT', 'Cloister Black', Georgia, serif;
+  font-size: clamp(1.8rem, 2.4vw, 2.55rem);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: .01em;
+  text-shadow: 0 1px 0 rgba(255,255,255,.9);
+}
+.brand-sahihi .subtitle {
+  display: block;
+  margin: 6px 0 0;
+  padding: 4px 8px 4px 11px;
+  width: fit-content;
+  color: #3a2b19;
+  border: 1px solid rgba(166, 120, 35, .58);
+  border-radius: 5px;
+  background: rgba(255,255,255,.72);
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: .83rem;
+  font-weight: 700;
+  letter-spacing: .24em;
+  line-height: 1.2;
+}
+.topbar .main-tabs {
+  background: rgba(226, 217, 199, .62);
+  border: 1px solid rgba(137, 105, 55, .22);
+}
+.topbar .tab-btn { color: #514535; }
+.topbar .tab-btn.active {
+  color: #fffaf0;
+  background: linear-gradient(135deg, #8e6423, #bd913e);
+  box-shadow: 0 2px 8px rgba(107, 75, 27, .22);
+}
+@media (max-width: 760px) {
+  .topbar { flex-wrap: wrap; }
+  .brand-sahihi { flex: 1 1 100%; gap: 10px; }
+  .brand-sahihi .brand-logo { flex-basis: 112px; width: 112px; height: 58px; }
+  .brand-sahihi .brand-wordmark h1 { font-size: 1.75rem; }
+  .brand-sahihi .subtitle { display: block; margin-top: 3px; font-size: .68rem; letter-spacing: .19em; }
+  .topbar .main-tabs { width: 100%; justify-content: stretch; }
+  .topbar .tab-btn { flex: 1 1 0; }
+}
+@media (max-width: 420px) {
+  .brand-sahihi .brand-logo { flex-basis: 94px; width: 94px; height: 50px; }
+  .brand-sahihi .brand-wordmark h1 { font-size: 1.48rem; }
+  .brand-sahihi .subtitle { font-size: .59rem; letter-spacing: .14em; }
+}
+
+/* Keep the tightly cropped horizontal Sahihi mark crisp in the brand row. */
+.brand-sahihi .brand-logo { flex-basis: 184px; width: 184px; height: 68px; object-fit: contain; }
+@media (max-width: 760px) {
+  .brand-sahihi .brand-logo { flex-basis: 132px; width: 132px; height: 54px; }
+}
+@media (max-width: 420px) {
+  .brand-sahihi .brand-logo { flex-basis: 108px; width: 108px; height: 48px; }
+}
