@@ -99,3 +99,14 @@
 - تست smoke Playwright: PASS؛ یک سیم WTEST بین دو قطعه ساخته شد، مسیر wire در projection و raycast با kind=wire شناسایی شد، رندر WebGL غیرخالی و خطای صفحه صفر بود.
 - تصویر: tests/screenshots/dc-stage5-wire-plug-close.png.
 - مرحله ۵ commit/push مستقل شد. گام بعدی: نورپردازی، میز، دوربین و چیدمان خودکار.
+
+## مرحله ۶ — میز، نورپردازی و دوربین
+- فایل‌های تغییرکرده: dc/dc-view3d.js و dc/dc-lab.js.
+- پس‌زمینه صحنه روشن‌تر شد؛ نور محیطی/نیم‌کره‌ای و fill تقویت شدند؛ نور کلیدی گرم با سایه نرم حفظ شد.
+- میز از BoxGeometry به RoundedBoxGeometry با لبه‌های bevel تغییر کرد و بافت چوب به طیف روشن‌تر بلوطی رفت.
+- تابع fitAll به API دوربین اضافه شد؛ با محاسبه BoundingBox/Sphere کل قطعات، فاصله و target دوربین را طوری تنظیم می‌کند که مجموعه در قاب قرار بگیرد.
+- فرمان بازنشانی دوربین به fitAll متصل شد؛ مختصات قطعات و مسیر سیم‌ها تغییر نمی‌کنند.
+- تست smoke Playwright: PASS؛ پنج قطعه متفاوت ساخته شدند، fitAll اجرا شد، projection هر پنج قطعه داخل مرز canvas قرار گرفت، نمای بالا نیز رندر شد، بدون خطای صفحه.
+- تصاویر: tests/screenshots/dc-stage6-bench-fitall.png و dc-stage6-bench-top.png.
+- یک تلاش اولیه تست از طریق دکمه reset در حالی انجام شد که تب View ریبون مخفی بود و کلیک timeout شد؛ تست اصلاح‌شده مستقیماً API fitAll را فراخوانی کرد و PASS شد. این خطا مربوط به precondition تست بود، نه شکست تابع fitAll.
+- مرحله ۶ commit/push مستقل شد. گام بعدی: تست‌های نهایی، سه تب، سه viewport، تصاویر و آماده‌سازی Pull Request.

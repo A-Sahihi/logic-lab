@@ -7,18 +7,18 @@ export function createDCView3D(stage, api) {
   const canvas=document.createElement("canvas");
   canvas.id="dcCanvas3d";canvas.className="dc-canvas3d";canvas.tabIndex=0;canvas.setAttribute("aria-label","میز سه‌بعدی آزمایشگاه DC");
   stage.prepend(canvas);
-  const scene=new THREE.Scene();scene.background=new THREE.Color("#1b222a");
+  const scene=new THREE.Scene();scene.background=new THREE.Color("#dce5ec");
   const camera=new THREE.PerspectiveCamera(48,1,.1,400);camera.position.set(0,34,44);
   const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:"high-performance"});
-  renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.95;
+  renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;
   renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   const pmrem=new THREE.PMREMGenerator(renderer);const room=new RoomEnvironment();scene.environment=pmrem.fromScene(room,.04).texture;room.dispose();pmrem.dispose();
   const controls=new OrbitControls(camera,canvas);controls.enableDamping=true;controls.dampingFactor=.09;controls.maxPolarAngle=Math.PI/2-.035;controls.minDistance=12;controls.maxDistance=110;controls.target.set(0,0,0);controls.screenSpacePanning=true;controls.touches.ONE=THREE.TOUCH.ROTATE;controls.touches.TWO=THREE.TOUCH.DOLLY_PAN;
-  scene.add(new THREE.HemisphereLight(0xe5efff,0x49382d,.95));
-  const key=new THREE.DirectionalLight(0xffefd7,2.65);key.position.set(18,34,22);key.castShadow=true;key.shadow.mapSize.set(1536,1536);key.shadow.camera.left=-45;key.shadow.camera.right=45;key.shadow.camera.top=45;key.shadow.camera.bottom=-45;key.shadow.bias=-.00012;scene.add(key);
-  const fill=new THREE.DirectionalLight(0xa8c7e6,.48);fill.position.set(-28,20,-24);scene.add(fill);
-  function woodTexture(){const c=document.createElement("canvas");c.width=512;c.height=512;const x=c.getContext("2d");x.fillStyle="#65472f";x.fillRect(0,0,512,512);for(let i=0;i<950;i++){const y=Math.random()*512;x.strokeStyle=i%7===0?"rgba(224,169,112,.16)":"rgba(25,15,10,.07)";x.lineWidth=Math.random()*1.4+.25;x.beginPath();x.moveTo(0,y);x.bezierCurveTo(140,y+Math.random()*5-2,340,y+Math.random()*5-2,512,y+Math.random()*5-2);x.stroke();}const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,1);return t;}
-  const wood=woodTexture();const desk=new THREE.Mesh(new THREE.BoxGeometry(60,.8,54),new THREE.MeshStandardMaterial({color:0x8a6248,map:wood,roughness:.34,metalness:.035}));desk.position.y=-.4;desk.receiveShadow=true;scene.add(desk);
+  scene.add(new THREE.HemisphereLight(0xf4f8ff,0x78818a,1.25));
+  const key=new THREE.DirectionalLight(0xfff3df,2.35);key.position.set(18,34,22);key.castShadow=true;key.shadow.mapSize.set(1536,1536);key.shadow.camera.left=-45;key.shadow.camera.right=45;key.shadow.camera.top=45;key.shadow.camera.bottom=-45;key.shadow.bias=-.00012;scene.add(key);
+  const fill=new THREE.DirectionalLight(0xd1e6fa,.72);fill.position.set(-28,20,-24);scene.add(fill);
+  function woodTexture(){const c=document.createElement("canvas");c.width=512;c.height=512;const x=c.getContext("2d");x.fillStyle="#b18a62";x.fillRect(0,0,512,512);for(let i=0;i<950;i++){const y=Math.random()*512;x.strokeStyle=i%7===0?"rgba(255,230,196,.24)":"rgba(72,48,28,.055)";x.lineWidth=Math.random()*1.4+.25;x.beginPath();x.moveTo(0,y);x.bezierCurveTo(140,y+Math.random()*5-2,340,y+Math.random()*5-2,512,y+Math.random()*5-2);x.stroke();}const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,1);return t;}
+  const wood=woodTexture();const desk=new THREE.Mesh(new RoundedBoxGeometry(60,.9,54,6,.32),new THREE.MeshStandardMaterial({color:0xb58a61,map:wood,roughness:.48,metalness:.015}));desk.position.y=-.45;desk.receiveShadow=true;scene.add(desk);
   const grid=new THREE.GridHelper(60,60,0x74604f,0x59483d);grid.position.y=.012;grid.visible=false;scene.add(grid);
   function shadowTexture(){const c=document.createElement("canvas");c.width=c.height=128;const x=c.getContext("2d"),g=x.createRadialGradient(64,64,8,64,64,62);g.addColorStop(0,"rgba(0,0,0,.46)");g.addColorStop(.55,"rgba(0,0,0,.2)");g.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=g;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(c);}
   const contactShadowTexture=shadowTexture();
@@ -335,6 +335,17 @@ export function createDCView3D(stage, api) {
   function dropPoint(clientX,clientY){const p=ground({clientX,clientY});return p?toModel(p):{x:600,y:380};}
   function topView(){camera.position.set(0,68,.01);controls.target.set(0,0,0);controls.update();draw();}
   function perspective(){camera.position.set(0,34,44);controls.target.set(0,0,0);controls.update();draw();}
+  function fitAll(){
+    if(!objectGroup.children.length){perspective();return;}
+    const bounds=new THREE.Box3().setFromObject(objectGroup),center=bounds.getCenter(new THREE.Vector3()),sphere=bounds.getBoundingSphere(new THREE.Sphere());
+    const radius=Math.max(8,sphere.radius),fov=THREE.MathUtils.degToRad(camera.fov),aspect=Math.max(.5,camera.aspect);
+    const vertical=radius/Math.sin(fov/2),horizontal=radius/Math.sin(Math.atan(Math.tan(fov/2)*aspect));
+    const distance=THREE.MathUtils.clamp(Math.max(vertical,horizontal)*1.22,18,108);
+    const direction=new THREE.Vector3(.48,.62,.78).normalize();
+    controls.target.copy(center);camera.position.copy(center.clone().add(direction.multiplyScalar(distance)));
+    controls.minDistance=Math.max(8,radius*.72);controls.maxDistance=Math.max(110,distance*2.2);
+    controls.update();draw();
+  }
   function focus(id){const g=componentMap.get(id);if(!g)return;const p=new THREE.Vector3();g.getWorldPosition(p);const type=currentState?.components.find(c=>c.id===id)?.type;p.y+=type?.startsWith("meter")?9:type==="psu"?8:1.5;controls.target.copy(p);const offset=type==="psu"?new THREE.Vector3(0,30,48):type==="resistor"?new THREE.Vector3(0,8,12):new THREE.Vector3(0,15,20);camera.position.copy(p.clone().add(offset));controls.update();draw();}
   function rotateView(){camera.position.applyAxisAngle(new THREE.Vector3(0,1,0),.16);controls.update();draw();}
   function zoomBy(factor){const offset=camera.position.clone().sub(controls.target).multiplyScalar(1/factor);camera.position.copy(controls.target.clone().add(offset));controls.update();draw();}
@@ -348,7 +359,7 @@ export function createDCView3D(stage, api) {
   canvas.addEventListener("webglcontextlost",e=>{e.preventDefault();canvas.style.display="none";const fallback=stage.querySelector("#dcSvg");if(fallback)fallback.style.display="block";api.setToast("ارتباط WebGL قطع شد؛ نمای دوبعدی جایگزین فعال شد.");});
   canvas.addEventListener("webglcontextrestored",()=>{canvas.style.display="block";const fallback=stage.querySelector("#dcSvg");if(fallback)fallback.style.display="none";render(currentState);api.setToast("صحنه سه‌بعدی بازیابی شد.");});
   resize.observe(stage);active=!document.getElementById("tab-dc")?.hidden;
-  window.dc3dViewAPI={setGridVisible,setLabelsVisible,setQuality,setZoom,getZoom,zoomBy,rotateView,topView,perspective,focus,getGridVisible:()=>grid.visible,getLabelsVisible:()=>labelsVisible,getQuality:()=>quality,getPixelRatio:()=>renderer.getPixelRatio()};window.dispatchEvent(new Event("dc:view-ready"));
+  window.dc3dViewAPI={setGridVisible,setLabelsVisible,setQuality,setZoom,getZoom,zoomBy,rotateView,topView,perspective,fitAll,focus,getGridVisible:()=>grid.visible,getLabelsVisible:()=>labelsVisible,getQuality:()=>quality,getPixelRatio:()=>renderer.getPixelRatio()};window.dispatchEvent(new Event("dc:view-ready"));
   controls.addEventListener("change",()=>window.dispatchEvent(new CustomEvent("dc:camera-change",{detail:{zoom:getZoom()}})));
-  return {render,dropPoint,topView,perspective,focus,rotateView,zoomBy,setZoom,setGridVisible,setLabelsVisible,setQuality,getZoom,getFrameCount:()=>frameCount,dispose(){disposed=true;resize.disconnect();controls.dispose();clearWirePreview();clearSelectionOutline();previewMat.dispose();clear(objectGroup);clear(wireGroup);wood.dispose();contactShadowTexture.dispose();scene.environment?.dispose();renderer.dispose();}};
+  return {render,dropPoint,topView,perspective,fitAll,focus,rotateView,zoomBy,setZoom,setGridVisible,setLabelsVisible,setQuality,getZoom,getFrameCount:()=>frameCount,dispose(){disposed=true;resize.disconnect();controls.dispose();clearWirePreview();clearSelectionOutline();previewMat.dispose();clear(objectGroup);clear(wireGroup);wood.dispose();contactShadowTexture.dispose();scene.environment?.dispose();renderer.dispose();}};
 }

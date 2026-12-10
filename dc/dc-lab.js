@@ -1084,7 +1084,7 @@ import { createDCView3D } from "./dc-view3d.js";
   catch(error){console.error("DC WebGL unavailable; SVG fallback active.",error);$("dcToast").textContent="WebGL در این مرورگر فعال نیست؛ نمای دوبعدی جایگزین فعال شد.";$("dcToast").classList.add("dc-show");}
   $("dcViewTop").addEventListener("click",()=>dcView?.topView());
   $("dcViewPerspective").addEventListener("click",()=>dcView?.perspective());
-  $("dcViewReset").addEventListener("click",()=>dcView?.perspective());
+  $("dcViewReset").addEventListener("click",()=>dcView?.fitAll());
   $("dcViewFocus").addEventListener("click",()=>dcView?.focus(state.selectedId));
   // A clean initial bench: PSU and resistor are available from the palette, not pre-wired.
   solveAndRender();
