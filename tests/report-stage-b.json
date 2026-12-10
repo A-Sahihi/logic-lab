@@ -48,12 +48,12 @@
     {
       "name": "چیدمان موبایل پنل‌های آموزشی زیر میز و تمام‌عرض",
       "result": "PASS",
-      "evidence": "{\"tab\":390,\"lab\":376,\"edu\":376,\"labX\":7,\"eduX\":7,\"scroll\":390}"
+      "evidence": "{\"tab\":390,\"lab\":366,\"edu\":366,\"labX\":12,\"eduX\":12,\"scroll\":390}"
     },
     {
       "name": "ثبت قرائت هر سه مولتی‌متر در آزمایش سه‌مولتی‌متری",
       "result": "PASS",
-      "evidence": "recorded 3 live meter readings"
+      "evidence": "recorded 3 live meter readings; 3D perspective/top screenshots captured"
     }
   ],
   "consoleErrors": []

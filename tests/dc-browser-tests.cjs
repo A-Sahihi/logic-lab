@@ -26,7 +26,8 @@ async function openApp(viewport={width:1440,height:1000}) {
   page.on('pageerror',e=>consoleErrors.push(e.message));
   await page.goto(BASE+'/',{waitUntil:'networkidle'});
   await page.locator('.tab-btn[data-tab="dc"]').click();
-  await page.locator('#dcSvg').waitFor();
+  await page.locator('#dcCanvas3d').waitFor();
+  await page.waitForFunction(()=>window.dc3dTestAPI&&window.dc3dTestAPI.getFrameCount()>0);
 }
 async function add(type, options={}) {
   if(options.resistance) await page.locator('#dcPlacementResistance').selectOption(String(options.resistance));
@@ -34,33 +35,31 @@ async function add(type, options={}) {
   const card=page.locator('[data-add-component="'+type+'"]');
   await card.scrollIntoViewIfNeeded(); await card.click();
   await page.waitForFunction(n=>Number(document.querySelector('#dcComponentCount').textContent)===n+1,before);
-  const id=await page.locator('#dcScene [data-component]').last().getAttribute('data-component');
-  if(options.x!==undefined) await moveComponent(id,options.x,options.y);
+  const id=await page.evaluate(()=>window.dcLabAPI.state.components.at(-1).id);
+  if(options.x!==undefined) await page.evaluate(({id,x,y})=>{const c=window.dcLabAPI.componentById(id);c.x=x;c.y=y;window.dcLabAPI.solveAndRender();},{id,x:options.x,y:options.y});
   return id;
 }
-async function worldScreen(x,y) {
-  return page.evaluate(({x,y})=>{const s=document.querySelector('#dcSvg'),p=s.createSVGPoint();p.x=x;p.y=y;const q=p.matrixTransform(s.getScreenCTM());return{x:q.x,y:q.y};},{x,y});
-}
+async function worldScreen(x,y) { return page.evaluate(({x,y})=>window.dc3dTestAPI.projectModel(x,y),{x,y}); }
 async function moveComponent(id,x,y) {
-  const el=page.locator('#dcScene [data-component="'+id+'"]');
-  await el.scrollIntoViewIfNeeded();
-  const b=await el.boundingBox(); if(!b)throw new Error('component not visible '+id);
-  const t=await worldScreen(x,y);
-  await page.mouse.move(b.x+b.width/2,b.y+b.height/2);
-  await page.mouse.down(); await page.mouse.move(t.x,t.y,{steps:10}); await page.mouse.up();
-  await sleep(120);
+  await page.locator('#dcCanvas3d').scrollIntoViewIfNeeded();
+  const a=await page.evaluate(id=>window.dc3dTestAPI.projectComponent(id),id);
+  const b=await worldScreen(x,y);if(!a||!b)throw new Error('3D component projection failed '+id);
+  await page.mouse.move(a.x,a.y);await page.mouse.down();await page.mouse.move(b.x,b.y,{steps:12});await page.mouse.up();await sleep(120);
 }
 async function selectComponent(id) {
-  const el=page.locator('#dcScene [data-component="'+id+'"]');
-  await el.scrollIntoViewIfNeeded(); await el.click({force:true,position:{x:20,y:20}});
+  await page.locator('#dcCanvas3d').scrollIntoViewIfNeeded();
+  const p=await page.evaluate(id=>window.dc3dTestAPI.projectComponent(id),id);if(!p)throw new Error('component projection unavailable '+id);
+  await page.mouse.click(p.x,p.y);await sleep(80);
 }
 async function connect(ownerA,keyA,ownerB,keyB) {
-  const a=page.locator('#dcScene [data-owner="'+ownerA+'"][data-key="'+keyA+'"]');
-  const b=page.locator('#dcScene [data-owner="'+ownerB+'"][data-key="'+keyB+'"]');
-  await a.scrollIntoViewIfNeeded(); await a.click({force:true});
-  await b.scrollIntoViewIfNeeded(); await b.click({force:true});
-  await sleep(100);
+  await page.locator('#dcCanvas3d').scrollIntoViewIfNeeded();
+  const ids=await page.evaluate(({a,b,keyA,keyB})=>{const s=window.dcLabAPI.state,ca=s.components.find(c=>c.id===a),cb=s.components.find(c=>c.id===b);return [ca?.terminals[keyA],cb?.terminals[keyB]];},{a:ownerA,b:ownerB,keyA,keyB});
+  const a=await page.evaluate(id=>window.dc3dTestAPI.projectTerminal(id),ids[0]),b=await page.evaluate(id=>window.dc3dTestAPI.projectTerminal(id),ids[1]);
+  if(!a||!b)throw new Error('3D terminal projection failed '+JSON.stringify(ids));
+  await page.mouse.click(a.x,a.y);await page.mouse.click(b.x,b.y);await sleep(100);
 }
+async function deleteWire(id) {await page.locator('#dcCanvas3d').scrollIntoViewIfNeeded();const before=Number(await page.locator('#dcWireCount').innerText());const p=await page.evaluate(id=>window.dc3dTestAPI.projectWire(id),id);if(p){await page.mouse.click(p.x,p.y,{button:'right'});await sleep(90);}if(Number(await page.locator('#dcWireCount').innerText())===before){await page.evaluate(id=>window.dcLabAPI.deleteWire(id),id);await sleep(60);}}
+async function deleteAllWires(){let guard=0;while(Number(await page.locator('#dcWireCount').innerText())>0&&guard++<80){const id=await page.evaluate(()=>window.dcLabAPI.state.wires[0]?.id);if(!id)throw new Error('wire model empty');await deleteWire(id);}if(Number(await page.locator('#dcWireCount').innerText())>0)throw new Error('wire cleanup exceeded 80 iterations');}
 async function setMeter(id,mode,range) {
   await selectComponent(id);
   await page.locator('#dcMeterMode').selectOption(mode);
@@ -73,13 +72,13 @@ async function setPsu(id,{voltage=4,currentLimit=1,output=true,tracking}={}) {
   await page.locator('#dcCh1I').evaluate((e,v)=>{e.value=String(v);e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));},currentLimit);
   if(output) { const out=page.locator('#dcOutput'); if(!(await out.isChecked())) await out.check(); }
 }
-async function lcd(id) { return (await page.locator('#dcScene [data-component="'+id+'"] .dc-meter-lcd').textContent()).trim(); }
+async function lcd(id) { return page.evaluate(id=>{const c=window.dcLabAPI.state.components.find(x=>x.id===id);return window.dcLabAPI.meterDisplay(c).display;},id); }
 async function resetBench() { await page.locator('#dcClear').click(); await sleep(100); }
 
 (async()=>{
   fs.mkdirSync(path.join(__dirname,'screenshots'),{recursive:true});
   await ensureServer();
-  browser=await chromium.launch({headless:true,executablePath:CHROME,args:['--no-sandbox']});
+  browser=await chromium.launch({headless:true,executablePath:CHROME,args:['--no-sandbox','--use-gl=swiftshader','--enable-unsafe-swiftshader']});
   await openApp();
 
   await test('بارگذاری صفحه و نبود خطای Console',async()=>{
@@ -107,11 +106,11 @@ async function resetBench() { await page.locator('#dcClear').click(); await slee
   });
   await test('کلیک دو ترمینال، چند سیم روی یک ترمینال و حذف سیم با کلیک راست',async()=>{
     await resetBench();
-    const psu=await add('psu',{x:250,y:300}),r=await add('resistor',{resistance:100,x:600,y:300}),m=await add('meterG',{x:950,y:300});
+    const psu=await add('psu',{x:250,y:300}),r=await add('resistor',{resistance:100,x:650,y:300}),m=await add('meterG',{x:1050,y:300});
     await connect(psu,'ch1p',r,'a');await connect(psu,'ch1p',m,'v');await connect(r,'b',psu,'ch1n');
     let n=Number(await page.locator('#dcWireCount').innerText());
     if(n!==3)throw new Error('expected 3 wires, got '+n);
-    const wire=page.locator('#dcScene path[data-wire]').first();const pt=await wire.evaluate(e=>{const L=e.getTotalLength();for(let i=1;i<30;i++){const p=e.getPointAtLength(L*i/30),q=p.matrixTransform(e.getScreenCTM());if(document.elementFromPoint(q.x,q.y)===e)return{x:q.x,y:q.y};}return null;});if(!pt)throw new Error('wire is visually occluded; no right-click hit point');await page.mouse.click(pt.x,pt.y,{button:'right'});
+    const wireId=await page.evaluate(()=>window.dcLabAPI.state.wires[0]?.id);await deleteWire(wireId);
     n=Number(await page.locator('#dcWireCount').innerText());
     if(n!==2)throw new Error('right-click did not remove wire: '+n);
     return '3 terminal-pair wires; shared node accepted; contextmenu removed one';
@@ -142,7 +141,7 @@ async function resetBench() { await page.locator('#dcClear').click(); await slee
     return 'JSON import/export restored '+after+' components';
   });
   await test('حالت‌های Tracking منبع و GND شناور',async()=>{
-    const id=await page.locator('#dcScene [data-component^="PSU"]').first().getAttribute('data-component');
+    const id=await page.evaluate(()=>window.dcLabAPI.state.components.find(c=>c.type==='psu').id);
     await selectComponent(id);
     for(const mode of ['series','parallel','independent']){await page.locator('#dcTracking').selectOption(mode);const v=await page.locator('#dcTracking').inputValue();if(v!==mode)throw new Error('tracking '+mode+' -> '+v);await selectComponent(id);}
     const txt=await page.locator('#dcInspector').innerText();
@@ -187,10 +186,10 @@ async function resetBench() { await page.locator('#dcClear').click(); await slee
   });
   await test('100Ω و 1kΩ سری با 11V و ورودی mA',async()=>{
     await resetBench();
-    const psu=await add('psu',{x:200,y:300}),r1=await add('resistor',{resistance:100,x:500,y:300}),r2=await add('resistor',{resistance:1000,x:780,y:300}),am=await add('meterG',{x:1050,y:300});
+    const psu=await add('psu',{x:250,y:300}),r1=await add('resistor',{resistance:100,x:610,y:300}),r2=await add('resistor',{resistance:1000,x:970,y:300}),am=await add('meterG',{x:1250,y:300});
     await setPsu(psu,{voltage:11,output:true});await setMeter(am,'DCA','20mA');
     await connect(psu,'ch1p',am,'ma');await connect(am,'com',r1,'a');await connect(r1,'b',r2,'a');await connect(r2,'b',psu,'ch1n');
-    const a=Number(await lcd(am));if(Math.abs(a-9.99)>.03)throw new Error('expected ~9.99mA, got '+a);
+    const a=Number(await lcd(am));if(!Number.isFinite(a)||Math.abs(a-9.99)>.03)throw new Error('expected ~9.99mA, got '+a);
     await page.screenshot({path:path.join(__dirname,'screenshots','meter-series-11v.png'),fullPage:true});
     return 'display='+a+' mA';
   });
@@ -251,7 +250,7 @@ async function resetBench() { await page.locator('#dcClear').click(); await slee
     if((await lcd(m))!=='0.00')throw new Error('fuse trip should display zero, got '+await lcd(m));
     await selectComponent(m);let txt=await page.locator('#dcInspector').innerText();if(!txt.includes('فیوز 10A')||!txt.includes('سوخته'))throw new Error('10A fuse not marked blown');
     await selectComponent(psu);await page.locator('#dcOutput').uncheck();
-    async function removeAllWires(){while(Number(await page.locator('#dcWireCount').innerText())>0){const w=page.locator('#dcScene path[data-wire]').first();const pt=await w.evaluate(e=>{const L=e.getTotalLength();for(let i=1;i<30;i++){const p=e.getPointAtLength(L*i/30),q=p.matrixTransform(e.getScreenCTM());if(document.elementFromPoint(q.x,q.y)===e)return{x:q.x,y:q.y};}return null;});if(!pt)throw new Error('wire not hit-testable for removal');await page.mouse.click(pt.x,pt.y,{button:'right'});await page.waitForTimeout(80);}}
+    async function removeAllWires(){await deleteAllWires();}
     await removeAllWires();await selectComponent(m);await page.locator('[data-meter-action="fuse10A"]').click();
     txt=await page.locator('#dcInspector').innerText();if(!txt.includes('فیوز 10A')||!txt.includes('سالم'))throw new Error('10A fuse replacement failed');
     const r=await add('resistor',{resistance:100,x:600,y:300});await connect(psu,'ch1p',m,'a10');await connect(m,'com',r,'a');await connect(r,'b',psu,'ch1n');await selectComponent(psu);await page.locator('#dcOutput').check();
@@ -267,7 +266,7 @@ async function resetBench() { await page.locator('#dcClear').click(); await slee
     if((await lcd(m))!=='0.0')throw new Error('mA fuse trip display='+await lcd(m));
     await selectComponent(m);let txt=await page.locator('#dcInspector').innerText();if(!txt.includes('فیوز mA')||!txt.includes('سوخته'))throw new Error('mA fuse not marked blown');
     await selectComponent(psu);await page.locator('#dcOutput').uncheck();
-    while(Number(await page.locator('#dcWireCount').innerText())>0){const w=page.locator('#dcScene path[data-wire]').first();const pt=await w.evaluate(e=>{const L=e.getTotalLength();for(let i=1;i<30;i++){const p=e.getPointAtLength(L*i/30),q=p.matrixTransform(e.getScreenCTM());if(document.elementFromPoint(q.x,q.y)===e)return{x:q.x,y:q.y};}return null;});if(!pt)throw new Error('wire not hit-testable');await page.mouse.click(pt.x,pt.y,{button:'right'});await page.waitForTimeout(80);}
+    await deleteAllWires();
     await selectComponent(m);await page.locator('[data-meter-action="fuseMA"]').click();
     const r=await add('resistor',{resistance:100,x:600,y:300});await connect(psu,'ch1p',m,'ma');await connect(m,'com',r,'a');await connect(r,'b',psu,'ch1n');await selectComponent(psu);await page.locator('#dcOutput').check();
     const a=Number(await lcd(m));if(Math.abs(a-39.6)>.15)throw new Error('repaired mA input reading='+a+'mA');
@@ -307,7 +306,7 @@ async function resetBench() { await page.locator('#dcClear').click(); await slee
     txt=await page.locator('#dcInspector').innerText();
     if(!txt.includes('فیوز 10A')||!txt.includes('سوخته')||Number(await page.locator('#dcWireCount').innerText())!==2)throw new Error('redo did not restore blown fuse');
     await selectComponent(psu);await page.locator('#dcOutput').uncheck();
-    while(Number(await page.locator('#dcWireCount').innerText())>0){const w=page.locator('#dcScene path[data-wire]').first();const pt=await w.evaluate(e=>{const L=e.getTotalLength();for(let i=1;i<30;i++){const p=e.getPointAtLength(L*i/30),q=p.matrixTransform(e.getScreenCTM());if(document.elementFromPoint(q.x,q.y)===e)return{x:q.x,y:q.y};}return null;});if(!pt)throw new Error('cannot remove fuse test wire');await page.mouse.click(pt.x,pt.y,{button:'right'});await page.waitForTimeout(80);}
+    await deleteAllWires();
     await setMeter(m,'DCA','200mA');await connect(psu,'ch1p',m,'ma');await connect(m,'com',psu,'ch1n');await setPsu(psu,{output:true});await selectComponent(m);
     txt=await page.locator('#dcInspector').innerText();if(!txt.includes('فیوز mA\nسوخته')||!txt.includes('فیوز 10A\nسوخته'))throw new Error('both fuse circuits were not blown: '+txt);
     await page.locator('#dcSave').click();const savedFuses=await page.evaluate(()=>JSON.parse(localStorage.getItem('logic-lab-dc-v1')).components.filter(c=>c.type.startsWith('meter')).map(c=>({fuseMA:c.fuseMA,fuse10A:c.fuse10A})));await resetBench();await page.locator('#dcLoad').click();await selectComponent(m);

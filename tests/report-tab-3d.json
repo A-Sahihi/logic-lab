@@ -1,0 +1,61 @@
+{
+  "generatedAt": "2026-12-10T01:52:16.759Z",
+  "results": [
+    {
+      "name": "ایزوله‌سازی کامل سه تب در ۹ حالت اندازه/تب",
+      "result": "PASS",
+      "evidence": "390:simulator, 390:catalog, 390:dc, 768:simulator, 768:catalog, 768:dc, 1440:simulator, 1440:catalog, 1440:dc"
+    },
+    {
+      "name": "WebGL سه‌بعدی، Canvas غیرخالی و زاویه دوربین",
+      "result": "PASS",
+      "evidence": "{\"before\":{\"width\":894,\"height\":578,\"nonzero\":64},\"framesAfterOrbit\":68,\"imageChanged\":true}"
+    },
+    {
+      "name": "تعامل سه‌بعدی: افزودن، چرخش قطعه، ولوم و سلکتور",
+      "result": "PASS",
+      "evidence": "PSU knob drag changed voltage; R rotated PSU; meter selector drag advanced to DCA; focus/reset presets responded"
+    },
+    {
+      "name": "سیم‌کشی و حذف سیم از روی مدل سه‌بعدی",
+      "result": "PASS",
+      "evidence": "one raycast connection created and removed by context menu or select+Delete"
+    },
+    {
+      "name": "توقف کامل فریم DC هنگام مخفی بودن تب",
+      "result": "PASS",
+      "evidence": "hidden=248→248; resumed=250"
+    },
+    {
+      "name": "مودال راهنما: بستن با ×، Escape، پس‌زمینه و بازگشت فوکوس",
+      "result": "PASS",
+      "evidence": "×, Escape, backdrop, focus restore; no catalog help"
+    },
+    {
+      "name": "راهنمای موبایل تمام‌صفحه و بدون اسکرول افقی",
+      "result": "PASS",
+      "evidence": "{\"w\":390,\"h\":844,\"iw\":390,\"ih\":844,\"scroll\":390}"
+    },
+    {
+      "name": "لمس موبایل: چرخش دوربین و افزودن قطعه",
+      "result": "PASS",
+      "evidence": "one-finger orbit frames 2→6; two-finger pinch changed camera distance; touch tap placed one resistor"
+    },
+    {
+      "name": "سازگاری فایل دوبعدی قدیمی و ماندگاری مختصات/چرخش سه‌بعدی",
+      "result": "PASS",
+      "evidence": "legacy x/y migrated; saved x/y and 90° rotation restored"
+    },
+    {
+      "name": "کارایی صحنه با ۳۰ قطعه و ۶۰ سیم",
+      "result": "PASS",
+      "evidence": "{\"ms\":69.80000000447035,\"components\":30,\"wires\":60}"
+    },
+    {
+      "name": "تعویض تب و بازگشت عملکرد شبیه‌ساز",
+      "result": "PASS",
+      "evidence": "simulator canvas=1; one visible panel after each switch"
+    }
+  ],
+  "consoleErrors": []
+}
