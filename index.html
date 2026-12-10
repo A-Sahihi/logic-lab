@@ -202,8 +202,9 @@
           <div class="dc-ribbon-pages">
             <section class="dc-ribbon-page is-active" role="tabpanel" data-dc-ribbon-page="home">
               <div class="dc-ribbon-group"><div class="dc-ribbon-group-body" data-dc-slot="edit"></div><span>ویرایش</span></div>
-              <div class="dc-ribbon-group"><div class="dc-ribbon-group-body" data-dc-slot="wiring">><div class="dc-color-picks" aria-label="انتخاب رنگ سیم"><button class="dc-color-pick" style="background:#e33b42" data-wire-color="red" aria-label="قرمز" aria-pressed="true"></button><button class="dc-color-pick" style="background:#20242a" data-wire-color="black" aria-label="مشکی" aria-pressed="false"></button><button class="dc-color-pick" style="background:#3478c8" data-wire-color="blue" aria-label="آبی" aria-pressed="false"></button><button class="dc-color-pick" style="background:#edc83d" data-wire-color="yellow" aria-label="زرد" aria-pressed="false"></button><button class="dc-color-pick" style="background:#20a7a1" data-wire-color="teal" aria-label="سبزآبی" aria-pressed="false"></button><button class="dc-color-pick" style="background:#a66a42" data-wire-color="brown" aria-label="قهوه‌ای" aria-pressed="false"></button></div></div><span>سیم‌کشی</span></div>
+              <div class="dc-ribbon-group"><div class="dc-ribbon-group-body" data-dc-slot="wiring"><div class="dc-color-picks" aria-label="انتخاب رنگ سیم"><button class="dc-color-pick" style="background:#e33b42" data-wire-color="red" aria-label="قرمز" aria-pressed="true"></button><button class="dc-color-pick" style="background:#20242a" data-wire-color="black" aria-label="مشکی" aria-pressed="false"></button><button class="dc-color-pick" style="background:#3478c8" data-wire-color="blue" aria-label="آبی" aria-pressed="false"></button><button class="dc-color-pick" style="background:#edc83d" data-wire-color="yellow" aria-label="زرد" aria-pressed="false"></button><button class="dc-color-pick" style="background:#20a7a1" data-wire-color="teal" aria-label="سبزآبی" aria-pressed="false"></button><button class="dc-color-pick" style="background:#a66a42" data-wire-color="brown" aria-label="قهوه‌ای" aria-pressed="false"></button></div></div><span>سیم‌کشی</span></div>
               <div class="dc-ribbon-group"><div class="dc-ribbon-group-body" data-dc-slot="files"></div><span>فایل و میز</span></div>
+              <div class="dc-ribbon-group"><div class="dc-ribbon-group-body"><div class="dc-probe-readout" id="dcMeterStatus">مولتی‌متر را اضافه کنید، حالت اندازه‌گیری و رنج را انتخاب کنید و سیم‌ها را به ورودی‌های درست وصل کنید.</div></div><span>مولتی‌متر</span></div>
             </section>
             <section class="dc-ribbon-page" role="tabpanel" data-dc-ribbon-page="insert" hidden>
               <div class="dc-ribbon-group"><div class="dc-ribbon-group-body dc-insert-shortcuts"><div class="dc-placement-options"><label class="dc-placement-field">مقاومت بعدی <select id="dcPlacementResistance"><option value="10">10 Ω</option><option value="47">47 Ω</option><option value="100" selected>100 Ω</option><option value="220">220 Ω</option><option value="470">470 Ω</option><option value="1000">1 kΩ</option><option value="2200">2.2 kΩ</option><option value="4700">4.7 kΩ</option><option value="10000">10 kΩ</option></select></label><label class="dc-placement-field"><input id="dcTolerancePlacement" type="checkbox"> تلورانس ±۵٪</label></div>
@@ -221,6 +222,7 @@
             </section>
             <section class="dc-ribbon-page" role="tabpanel" data-dc-ribbon-page="view" hidden>
               <div class="dc-ribbon-group"><div class="dc-ribbon-group-body" data-dc-slot="camera"></div><span>دوربین</span></div>
+              <div class="dc-ribbon-group"><div class="dc-ribbon-group-body dc-zoom-controls"><button class="dc-btn" id="dcZoomOut">−</button><button class="dc-btn" id="dcZoomReset">نمای اصلی</button><button class="dc-btn" id="dcZoomIn">+</button></div><span>بزرگ‌نمایی</span></div>
               <div class="dc-ribbon-group"><div class="dc-ribbon-group-body">
                 <label class="dc-view-toggle"><input type="checkbox" id="dcGridToggle" checked> نمایش شبکه</label>
                 <label class="dc-view-toggle"><input type="checkbox" id="dcLabelsToggle" checked> برچسب‌ها</label>
@@ -277,13 +279,6 @@
               </svg>
               <div class="dc-toast" id="dcToast"></div><div class="dc-camera-rails" aria-label="کنترل جابه‌جایی دوربین"><input id="dcCameraPanHorizontal" class="dc-camera-rail dc-camera-rail-horizontal" type="range" min="0" max="100" value="50" aria-label="حرکت دوربین به چپ و راست" title="برای جابه‌جایی افقی بکشید"><input id="dcCameraPanVertical" class="dc-camera-rail dc-camera-rail-vertical" type="range" min="0" max="100" value="50" aria-label="حرکت دوربین به بالا و پایین" title="برای جابه‌جایی عمودی بکشید"></div>
             </div>
-            <div class="dc-workspace-head">
-              <button class="dc-btn" id="dcZoomOut">−</button>
-              <button class="dc-btn" id="dcZoomReset">نمای اصلی</button>
-              <button class="dc-btn" id="dcZoomIn">+</button>
-              <span>جابه‌جایی قطعه با کشیدن · تغییر اندازه با دستگیرهٔ آبی · زوم با چرخ ماوس یا pinch</span>
-            </div>
-            <div class="dc-probe-readout" id="dcMeterStatus">مولتی‌متر را اضافه کنید، حالت اندازه‌گیری و رنج را انتخاب کنید و سیم‌ها را به ورودی‌های درست وصل کنید.</div>
           </section>
           <section class="dc-selection-table-wrap"><div class="dc-selection-table-head"><strong>قطعه انتخاب‌شده</strong><span>اطلاعات و کنترل</span></div><div class="dc-selection-table-columns"><span>نام قطعه</span><span>اطلاعات فنی</span><span>کنترل‌ها</span></div><div class="dc-panel dc-inspector" id="dcInspector">
             <h2>مشخصات و کنترل‌ها</h2>
