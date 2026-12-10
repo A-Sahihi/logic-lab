@@ -24,7 +24,7 @@ export function createDCView3D(stage, api) {
   const contactShadowTexture=shadowTexture();
   const objectGroup=new THREE.Group(),wireGroup=new THREE.Group();scene.add(wireGroup,objectGroup);
   const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),-.03);
-  const terminalMap=new Map(),terminalDirectionMap=new Map(),componentMap=new Map(),wireMap=new Map();let currentState=null,selectedWire=null,selectedComponentId=null,selectionOutline=null,wireStart=null,drag=null,hovered=null,raf=0,active=false,disposed=false,frameCount=0,quality="auto",labelsVisible=true;
+  const terminalMap=new Map(),terminalDirectionMap=new Map(),componentMap=new Map(),wireMap=new Map();let currentState=null,selectedWire=null,selectedComponentId=null,selectionOutline=null,wireStart=null,drag=null,hovered=null,raf=0,active=false,disposed=false,frameCount=0,quality="auto",labelsVisible=true,hasAutoFramed=false;
   const mat=(color,roughness=.55,metalness=.08,extra={})=>new THREE.MeshStandardMaterial({color,roughness,metalness,...extra});
   const physical=(color,roughness=.25,metalness=.12,extra={})=>new THREE.MeshPhysicalMaterial({color,roughness,metalness,clearcoat:.55,clearcoatRoughness:.18,...extra});
   function rounded(parent,name,size,pos,material,radius=.35,userData={}){const o=new THREE.Mesh(new RoundedBoxGeometry(size[0],size[1],size[2],5,radius),material);o.name=name;o.position.set(...pos);o.castShadow=true;o.receiveShadow=true;o.userData={...userData,kind:userData.kind||"component",id:userData.id||parent.userData?.id};parent.add(o);return o;}
@@ -302,7 +302,7 @@ export function createDCView3D(stage, api) {
       [[p1,w.from,d1],[p2,w.to,d2]].forEach(([point,terminal,direction])=>{const n=stackMap.get(terminal)||0;stackMap.set(terminal,n+1);makePlug(point,direction,colors[w.color]||colors.red,w.id,n);});
     });
     objectGroup.traverse(o=>{if(o.userData?.kind==="label")o.visible=labelsVisible;});
-    if(!componentMap.has(selectedComponentId))selectedComponentId=null;updateSelectionOutline();draw();
+    if(!componentMap.has(selectedComponentId))selectedComponentId=null;updateSelectionOutline();if(!hasAutoFramed&&state.components.length){hasAutoFramed=true;fitAll();}draw();
   }
   function ray(e){const r=canvas.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);raycaster.setFromCamera(pointer,camera);return raycaster.intersectObjects([...objectGroup.children,...wireGroup.children],true);}
   function tagged(obj){while(obj&&obj!==scene){if(obj.userData?.kind)return obj;obj=obj.parent;}return null;}
@@ -333,11 +333,17 @@ export function createDCView3D(stage, api) {
   document.addEventListener("dc:activate",()=>{active=true;resize.disconnect();resize.observe(stage);draw();});
   document.addEventListener("dc:deactivate",()=>{active=false;if(raf)cancelAnimationFrame(raf);raf=0;clearWirePreview();api.cancelWire();});
   function dropPoint(clientX,clientY){const p=ground({clientX,clientY});return p?toModel(p):{x:600,y:380};}
-  function topView(){camera.position.set(0,68,.01);controls.target.set(0,0,0);controls.update();draw();}
-  function perspective(){camera.position.set(0,34,44);controls.target.set(0,0,0);controls.update();draw();}
+  function topView(){
+    const bounds=new THREE.Box3().setFromObject(objectGroup),center=objectGroup.children.length?bounds.getCenter(new THREE.Vector3()):new THREE.Vector3();
+    const sphere=objectGroup.children.length?bounds.getBoundingSphere(new THREE.Sphere()):new THREE.Sphere(center,18);
+    const radius=Math.max(8,sphere.radius),fov=THREE.MathUtils.degToRad(camera.fov),aspect=Math.max(.5,camera.aspect);
+    const distance=THREE.MathUtils.clamp(Math.max(radius/Math.sin(fov/2),radius/Math.sin(Math.atan(Math.tan(fov/2)*aspect)))*1.2,18,108);
+    camera.up.set(0,0,-1);controls.target.copy(center);camera.position.set(center.x,center.y+distance,center.z+.001);controls.update();draw();
+  }
+  function perspective(){if(objectGroup.children.length){fitAll();return;}camera.up.set(0,1,0);camera.position.set(0,34,44);controls.target.set(0,0,0);controls.update();draw();}
   function fitAll(){
     if(!objectGroup.children.length){perspective();return;}
-    const bounds=new THREE.Box3().setFromObject(objectGroup),center=bounds.getCenter(new THREE.Vector3()),sphere=bounds.getBoundingSphere(new THREE.Sphere());
+    const bounds=new THREE.Box3().setFromObject(objectGroup),center=bounds.getCenter(new THREE.Vector3()),sphere=bounds.getBoundingSphere(new THREE.Sphere());camera.up.set(0,1,0);
     const radius=Math.max(8,sphere.radius),fov=THREE.MathUtils.degToRad(camera.fov),aspect=Math.max(.5,camera.aspect);
     const vertical=radius/Math.sin(fov/2),horizontal=radius/Math.sin(Math.atan(Math.tan(fov/2)*aspect));
     const distance=THREE.MathUtils.clamp(Math.max(vertical,horizontal)*1.22,18,108);
