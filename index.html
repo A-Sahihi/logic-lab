@@ -19,22 +19,26 @@
       <img class="brand-icon brand-logo" src="assets/logo-sahihi.jpg" alt="Sahihi logo" />
       <div class="brand-wordmark">
         <h1>Logic Lab</h1>
-        <p class="subtitle">S A H I H I</p>
-      </div>
+        </div>
     </div>
 
     <nav class="main-tabs" role="tablist" aria-label="بخش‌های آزمایشگاه">
       <button class="tab-btn active" data-tab="simulator" role="tab" aria-selected="true">
-        شبیه‌ساز آزمایشگاه
+        آزمایشگاه مدار منطقی
       </button>
       <button class="tab-btn" data-tab="catalog" role="tab" aria-selected="false">
         کاتالوگ و معرفی قطعات
       </button>
-      <button class="tab-btn" data-tab="dc" role="tab" aria-selected="false">آزمایشگاه مدار الکتریکی (DC)</button>
+      <button class="tab-btn" data-tab="dc" role="tab" aria-selected="false">آزمایشگاه مدار الکتریکی</button>
+      <button class="header-help-btn" type="button" data-help-open="start">راهنما</button>
+      <div class="theme-picker" id="themePicker"><button class="theme-picker-trigger" id="themePickerTrigger" type="button" aria-expanded="false" aria-controls="themePickerMenu">◐ تم</button><div class="theme-picker-menu" id="themePickerMenu" hidden role="group" aria-label="انتخاب پوسته سایت"><button type="button" data-theme-choice="dark">دارک</button><button type="button" data-theme-choice="gray">خاکستری</button><button type="button" data-theme-choice="light">سفید</button></div></div>
     </nav>
 
   </header>
-  <div class="ribbon-bar" role="toolbar" aria-label="فرمان‌های اصلی آزمایشگاه">
+  <main class="app-shell">
+    <!-- TAB 1: INTERACTIVE SIMULATOR -->
+    <section id="tab-simulator" class="tab-panel active dock-top" role="tabpanel" aria-labelledby="tab-trigger-simulator">
+<div class="ribbon-bar" role="toolbar" aria-label="فرمان‌های اصلی آزمایشگاه">
     <div class="ribbon-group">
       <span class="ribbon-group-title">مدارهای آماده</span>
       <div class="topbar-actions">
@@ -54,9 +58,7 @@
     </div>
   </div>
 
-  <main class="app-shell">
-    <!-- TAB 1: INTERACTIVE SIMULATOR -->
-    <section id="tab-simulator" class="tab-panel active dock-top" role="tabpanel" aria-labelledby="tab-trigger-simulator">
+
       <aside class="sidebar">
         <div class="panel-card">
           <div class="panel-header">
@@ -333,10 +335,10 @@
             </div>
             <div class="dc-probe-readout" id="dcMeterStatus">مولتی‌متر را اضافه کنید، حالت اندازه‌گیری و رنج را انتخاب کنید و سیم‌ها را به ورودی‌های درست وصل کنید.</div>
           </section>
-          <aside class="dc-panel dc-inspector" id="dcInspector">
+          <section class="dc-selection-table-wrap"><div class="dc-selection-table-head"><strong>قطعه انتخاب‌شده</strong><span>اطلاعات و کنترل</span></div><div class="dc-selection-table-columns"><span>نام قطعه</span><span>اطلاعات فنی</span><span>کنترل‌ها</span></div><div class="dc-panel dc-inspector" id="dcInspector">
             <h2>مشخصات و کنترل‌ها</h2>
             <p class="dc-inspector-empty">یک قطعه را انتخاب کنید.</p>
-          </aside>
+          </div></section>
         </div>
       </div>
       <section class="dc-education"><article class="dc-panel dc-edu-card"><h3 id="dcExpTitle">آزمایش آماده</h3><p id="dcExpGoal">یکی از شش آزمایش را از منوی بالا بارگذاری کنید.</p><div id="dcExpParts" class="dc-exp-parts"></div><ol id="dcExpSteps"></ol><p id="dcExpTheory"></p></article><article class="dc-panel dc-edu-card"><h3>محاسبه تئوری و مقایسه</h3><div id="dcTheoryCompare"></div><p>مقاومت داخلی آمپرمتر در ورودی 10A برابر 0.01Ω و در ورودی mA برابر 1Ω است و به‌صورت سری بر جریان اثر می‌گذارد.</p></article><article class="dc-panel dc-edu-card"><div class="dc-edu-head"><h3>جدول ثبت داده</h3><div><button class="dc-btn" id="dcRecord">ثبت</button><button class="dc-btn" id="dcClearData">پاک کردن</button><button class="dc-btn" id="dcCsv">خروجی CSV</button></div></div><div class="dc-table-scroll"><table class="dc-data-table"><thead><tr><th>#</th><th>آزمایش</th><th>منبع V</th><th>جریان mA</th><th>ولتاژ V</th><th>زمان</th><th></th></tr></thead><tbody id="dcDataRows"></tbody></table></div></article><article class="dc-panel dc-edu-card"><h3>نمودار V-I</h3><svg id="dcViChart" viewBox="0 0 640 300" class="dc-vi-chart"></svg><div id="dcFitStats"></div></article><article class="dc-panel dc-edu-card"><h3>راهنما و ایمنی</h3><ol><li>ابتدا خروجی منبع را خاموش و سپس سیم‌کشی کنید.</li><li>آمپرمتر فقط سری و ولت‌متر فقط موازی متصل شود.</li><li>اتصال موازی آمپرمتر به منبع فیوز را می‌سوزاند.</li><li>برای تعویض فیوز خروجی منبع را خاموش کنید.</li><li>اهم‌متر فقط روی مدار خاموش و جدا از منبع استفاده شود.</li><li>ورودی مناسب COM، VΩ، mA یا 10A را بررسی کنید.</li></ol></article></section>
@@ -349,14 +351,14 @@
           <h2>کاتالوگ جامع قطعات آزمایشگاه مدار منطقی</h2>
           <p>معرفی سریع و کاربردی تجهیزات اصلی آزمایشگاه؛ برای مشاهده و استفاده در مدار، به تب شبیه‌ساز بروید.</p>
         </div>
-        <div class="catalog-filters" id="catalogFilters">
+        <div class="catalog-lab-switch" id="catalogLabSwitch" role="group"><button class="filter-chip active" type="button" data-catalog-lab="logic">قطعات مدار منطقی</button><button class="filter-chip" type="button" data-catalog-lab="dc">قطعات مدار الکتریکی</button></div><label class="catalog-search-wrap"><span>جست‌وجو</span><input id="catalogSearch" type="search" placeholder="نام، مدل یا کاربرد قطعه" autocomplete="off"></label><div class="catalog-filters" id="catalogFilters">
           <button class="filter-chip active" data-cat="all">همه قطعات</button>
           <button class="filter-chip" data-cat="breadboard">بردبردها</button>
           <button class="filter-chip" data-cat="ic">آی‌سی‌ها</button>
           <button class="filter-chip" data-cat="wire">سیم سوسماری و رابط</button>
           <button class="filter-chip" data-cat="psu">منبع تغذیه</button>
           <button class="filter-chip" data-cat="led">ال‌ای‌دی‌ها</button>
-          <button class="filter-chip" data-cat="resistor">مقاومت‌ها</button>
+          <button class="filter-chip" data-cat="resistor">مقاومت‌ها</button><button class="filter-chip" data-cat="meter">ابزار اندازه‌گیری</button>
         </div>
       </div>
 
@@ -382,6 +384,7 @@
   </script>
   <script src="dc/dc-workbench-ui.js"></script>
   <script src="catalog.js"></script>
+  <script src="workspace-enhancements.js"></script>
   <script type="module" src="dc/dc-instruments.js"></script>
   <script type="module" src="dc/dc-lab.js"></script>
   <script type="module" src="dc/dc-education.js"></script>

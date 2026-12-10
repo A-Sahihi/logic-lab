@@ -356,16 +356,26 @@ const CATALOG_ITEMS = [
     title: 'مقاومت ۱ تا ۱۰ کیلواهم (Pull-up / Pull-down)',
     desc: 'برای تثبیت وضعیت ورودی کلیدها و جلوگیری از شناور ماندن (Floating) پایه‌های ورودی آی‌سی استفاده می‌شود.',
     spec: 'کد رنگی ۱۰kΩ: قهوه‌ای-مشکی-نارنجی'
-  }
+  },
+  // DC workbench components
+  { lab:'dc', category:'psu', badge:'DC PSU', title:'GPS-2303 bench power supply', desc:'Dual-channel bench supply with adjustable voltage and current limit.', spec:'DC output | independent, series and parallel modes' },
+  { lab:'dc', category:'meter', badge:'Digital multimeter', title:'MS8200G multimeter', desc:'Measures voltage, current and resistance in DC experiments.', spec:'COM, V/Ω and mA/10A input sockets' },
+  { lab:'dc', category:'meter', badge:'Digital multimeter', title:'MS8200C multimeter', desc:'Digital multimeter for electrical measurements.', spec:'Select measurement mode and matching input socket' },
+  { lab:'dc', category:'meter', badge:'Digital multimeter', title:'DT-9205A multimeter', desc:'Voltage, current and resistance measurement.', spec:'Black probe in COM; red probe in the matching input' },
+  { lab:'dc', category:'resistor', badge:'Electrical resistor', title:'Axial and ceramic resistor', desc:'Limits current, creates voltage drop and supports Ohm law experiments.', spec:'Resistance unit: ohm (Ω)' },
+  { lab:'dc', category:'wire', badge:'Leads and connectors', title:'Banana plugs and test leads', desc:'Connects supply, meters and circuit elements while preserving polarity.', spec:'Wire color identifies the lead; verify terminal polarity' },
+  { lab:'dc', category:'meter', badge:'Meter accessories', title:'Multimeter probes and terminals', desc:'Connects measurement inputs to circuit points.', spec:'For current measurement, connect the meter in series' }
+
 ];
 
 function renderCatalog(filterCat = 'all') {
   const grid = document.getElementById('catalogGrid');
   if (!grid) return;
 
-  const items = filterCat === 'all'
-    ? CATALOG_ITEMS
-    : CATALOG_ITEMS.filter(item => item.category === filterCat);
+  const lab = window.catalogActiveLab || 'logic';
+  const query = (document.getElementById('catalogSearch')?.value || '').trim().toLocaleLowerCase();
+  const scoped = CATALOG_ITEMS.filter(item => (item.lab || 'logic') === lab);
+  const items = scoped.filter(item => (filterCat === 'all' || item.category === filterCat) && (!query || [item.title,item.desc,item.spec,item.badge].join(' ').toLocaleLowerCase().includes(query)));
 
   grid.innerHTML = items.map(item => `
     <article class="catalog-card">

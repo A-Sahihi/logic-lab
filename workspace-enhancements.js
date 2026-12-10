@@ -1,0 +1,76 @@
+(() => {
+  const $ = (s, r=document) => r.querySelector(s);
+  const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+  document.addEventListener('DOMContentLoaded', () => {
+    // Three site-wide themes.
+    const themeButton=$('#themePickerTrigger'), themeMenu=$('#themePickerMenu');
+    const savedTheme=localStorage.getItem('logicLabTheme');
+    document.body.dataset.siteTheme=['dark','gray','light'].includes(savedTheme)?savedTheme:'light';
+    themeButton?.addEventListener('click',()=>{const open=themeMenu.hidden;themeMenu.hidden=!open;themeButton.setAttribute('aria-expanded',String(open));});
+    $$('[data-theme-choice]').forEach(b=>b.addEventListener('click',()=>{document.body.dataset.siteTheme=b.dataset.themeChoice;localStorage.setItem('logicLabTheme',b.dataset.themeChoice);themeMenu.hidden=true;themeButton?.setAttribute('aria-expanded','false');}));
+    document.addEventListener('click',e=>{if(!e.target.closest('#themePicker')){if(themeMenu)themeMenu.hidden=true;themeButton?.setAttribute('aria-expanded','false');}});
+
+    // Catalog: switch between logic and DC component collections and search within the active collection.
+    window.catalogActiveLab='logic';
+    const catalogSearch=$('#catalogSearch'), filterBar=$('#catalogFilters');
+    function resetCatalogFilters(){filterBar?.querySelectorAll('.filter-chip').forEach((b,i)=>b.classList.toggle('active',i===0));}
+    $$('[data-catalog-lab]').forEach(b=>b.addEventListener('click',()=>{
+      window.catalogActiveLab=b.dataset.catalogLab;
+      $$('[data-catalog-lab]').forEach(x=>x.classList.toggle('active',x===b));
+      resetCatalogFilters(); if(catalogSearch)catalogSearch.value=''; window.renderCatalog?.('all');
+    }));
+    catalogSearch?.addEventListener('input',()=>window.renderCatalog?.(filterBar?.querySelector('.filter-chip.active')?.dataset.cat||'all'));
+
+    // The logic lab no longer reserves a permanent side panel. Original controls are moved, not cloned.
+    const stage=$('#boardStage'), sidebar=$('#tab-simulator .sidebar'), palette=$('#toolPalette');
+    if(stage&&sidebar&&palette){
+      const cards=$$('.panel-card',sidebar), sourceCard=cards[0], settingsCard=cards[1], statusCard=$('#inspectorCard');
+      const bbGroup=$('#breadboardType')?.closest('.control-group');
+      const psuGroup=$('#psuType')?.closest('.control-group');
+      const psuBox=$('#psuBox'); const subOptions=$('#subOptions');
+      const makePanel=(id,title)=>{let p=document.createElement('section');p.className='logic-float-panel';p.id=id;p.hidden=true;let h=document.createElement('h3');h.textContent=title;p.append(h);stage.append(p);return p;};
+      const bbPanel=makePanel('logicBreadboardPanel','انتخاب بردبورد');
+      const psuPanel=makePanel('logicPowerPanel','منبع تغذیه');
+      const wirePanel=makePanel('logicWirePanel','تنظیم رنگ سیم');
+      const statusPanel=makePanel('logicStatusPanel','وضعیت و راهنمای لحظه‌ای');
+      if(bbGroup)bbPanel.append(bbGroup);
+      if(psuGroup)psuPanel.append(psuGroup);
+      if(psuBox)psuPanel.append(psuBox);
+      if(subOptions)wirePanel.append(subOptions);
+      if(statusCard){statusPanel.append(statusCard.querySelector('#statusMessage'));statusPanel.append(statusCard.querySelector('#selectedDetails'));}
+      sidebar.hidden=true; sidebar.setAttribute('aria-hidden','true');
+      const addRailButton=(id,label,symbol,panel)=>{const b=document.createElement('button');b.type='button';b.className='tool-btn logic-rail-action';b.id=id;b.title=label;b.setAttribute('aria-label',label);b.innerHTML='<span class="tool-symbol">'+symbol+'</span>';palette.prepend(b);b.addEventListener('click',()=>{const willOpen=panel.hidden;[bbPanel,psuPanel,wirePanel,statusPanel].forEach(p=>p.hidden=true);panel.hidden=!willOpen;$$('.logic-rail-action',palette).forEach(x=>x.classList.remove('active'));if(willOpen)b.classList.add('active');});};
+      addRailButton('logicBreadboardBtn','انتخاب بردبورد','▦',bbPanel);
+      addRailButton('logicPowerBtn','انتخاب منبع تغذیه','⏚',psuPanel);
+      addRailButton('logicWireColorBtn','انتخاب رنگ سیم','◉',wirePanel);
+      const clear=$('#clearBoardBtn');
+      if(clear){const hint=document.createElement('button');hint.type='button';hint.id='instantGuideBtn';hint.className='instant-guide-btn';hint.textContent='✦ راهنمای لحظه‌ای';hint.title='راهنمای سریع وضعیت فعلی';clear.parentElement.append(hint);hint.style.setProperty('--guide-glow-hue',String(Math.floor(Math.random()*360))+'deg');hint.addEventListener('click',()=>{const willOpen=statusPanel.hidden;[bbPanel,psuPanel,wirePanel,statusPanel].forEach(p=>p.hidden=true);statusPanel.hidden=!willOpen;});}
+      stage.addEventListener('click',e=>{if(e.target.closest('.logic-float-panel')||e.target.closest('.logic-rail-action'))return; if(!e.target.closest('.tool-palette'))[bbPanel,psuPanel,wirePanel,statusPanel].forEach(p=>p.hidden=true);});
+      document.addEventListener('keydown',e=>{if(e.key==='Escape')[bbPanel,psuPanel,wirePanel,statusPanel].forEach(p=>p.hidden=true);});
+    }
+  });
+})();
+
+// Align header controls in RTL reading order: theme to the right of the tabs, catalog and help to their left.
+document.addEventListener('DOMContentLoaded',()=>{
+ const nav=document.querySelector('.main-tabs');
+ if(nav){const theme=document.querySelector('#themePicker'),logic=nav.querySelector('[data-tab="simulator"]'),dc=nav.querySelector('[data-tab="dc"]'),catalog=nav.querySelector('[data-tab="catalog"]'),help=nav.querySelector('.header-help-btn');if(theme&&logic)nav.insertBefore(theme,logic);if(dc&&catalog)nav.insertBefore(catalog,dc.nextSibling);if(help)nav.append(help);}
+ // Reflow the existing DC inspector API into three readable columns after every selection change.
+ const box=document.getElementById('dcInspector');
+ if(box){const organize=()=>{
+   if(box.querySelector('.dc-inspector-columns'))return;
+   const nodes=[...box.children];if(!nodes.length)return;
+   const title=nodes.find(n=>n.tagName==='H2');
+   const nameCol=document.createElement('section'),infoCol=document.createElement('section'),controlCol=document.createElement('section');
+   nameCol.className='dc-inspector-column dc-inspector-name';infoCol.className='dc-inspector-column dc-inspector-info';controlCol.className='dc-inspector-column dc-inspector-controls';
+   const head=(t)=>{const h=document.createElement('h4');h.textContent=t;return h;};
+   nameCol.append(head('قطعه'));if(title){title.className='dc-component-name';nameCol.append(title);}
+   const infoButton=document.createElement('button');infoButton.type='button';infoButton.className='dc-btn dc-info-toggle';infoButton.textContent='اطلاعات';infoButton.setAttribute('aria-expanded','true');nameCol.append(infoButton);
+   infoCol.append(head('اطلاعات فنی'));controlCol.append(head('کنترل‌ها'));
+   nodes.forEach(n=>{if(n===title)return;const isInfo=n.classList.contains('dc-status')||n.classList.contains('dc-spec-grid')||n.classList.contains('dc-inspector-empty')||n.tagName==='P';(isInfo?infoCol:controlCol).append(n);});
+   infoCol.hidden=false;infoButton.addEventListener('click',()=>{infoCol.hidden=!infoCol.hidden;infoButton.setAttribute('aria-expanded',String(!infoCol.hidden));});
+   const grid=document.createElement('div');grid.className='dc-inspector-columns';grid.append(nameCol,infoCol,controlCol);box.append(grid);
+ };
+ const observer=new MutationObserver(()=>{if(!box.querySelector('.dc-inspector-columns'))organize();});observer.observe(box,{childList:true});organize();
+ }
+});
