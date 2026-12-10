@@ -6,6 +6,7 @@ import {
   DC_METER_MODE_OPTIONS, DC_METER_RANGES, dcMeterRange,
   dcMeterJackForRange, dcMeterFormat
 } from "./dc-instruments.js";
+import { createDCView3D } from "./dc-view3d.js";
 
 (() => {
   "use strict";
@@ -27,6 +28,8 @@ import {
     solverResult:null
   };
   const history = { undo:[], redo:[], applying:false };
+  let dcView = null;
+  let selectedWireId = null;
   let wireStart = null, pointerWorld = {x:600,y:380}, previewWire = null;
   const pointers = new Map();
   let pinchStart = null, activeDrag = null, toastTimer = null;
@@ -54,6 +57,7 @@ import {
   });
   function restore(data) {
     Object.assign(state, clone(data));
+    state.components=(state.components||[]).map(component=>({...component,rotation:Number.isFinite(Number(component.rotation))?Number(component.rotation):0}));
     state.dataRows=Array.isArray(data.dataRows)?data.dataRows:[];
     state.experiment=data.experiment||null;
     state.meterReadings = {};
@@ -639,6 +643,7 @@ import {
     $("dcComponentCount").textContent=String(state.components.length);
     $("dcWireCount").textContent=String(state.wires.length);
     renderMeterStatus();
+    if (dcView) dcView.render(state);
   }
 
   function terminalWorld(id) {
@@ -797,7 +802,7 @@ import {
     }
     box.querySelectorAll("[data-inspector-action]").forEach(button=>button.addEventListener("click",()=>{
       if (button.dataset.inspectorAction==="delete") deleteComponent(c.id);
-      if (button.dataset.inspectorAction==="rotate") {pushHistory();c.rotation=(c.rotation+90)%360;solveAndRender();}
+      if (button.dataset.inspectorAction==="rotate") {pushHistory();c.rotation=((Number(c.rotation)||0)+90)%360;solveAndRender();}
     }));
   }
   function renderInspectorLiveLabels() {
@@ -985,7 +990,7 @@ import {
         const drag=activeDrag;activeDrag=null;
         const rect=$("dcStageWrap").getBoundingClientRect();
         if(e.clientX>=rect.left&&e.clientX<=rect.right&&e.clientY>=rect.top&&e.clientY<=rect.bottom){
-          const p=worldPoint(e);addComponent(drag.type,p.x,p.y);
+          const p=dcView?dcView.dropPoint(e.clientX,e.clientY):worldPoint(e);addComponent(drag.type,p.x,p.y);
         } else if(!drag.moved){addComponent(drag.type,560+Math.random()*100,340+Math.random()*100);}
       };
       window.addEventListener("pointermove",move);
@@ -1007,12 +1012,12 @@ import {
   });
   $("dcRotate").addEventListener("click",()=>{
     const c=componentById(state.selectedId);if(!c)return;
-    pushHistory();c.rotation=(c.rotation+90)%360;solveAndRender();
+    pushHistory();c.rotation=((Number(c.rotation)||0)+90)%360;solveAndRender();
   });
   $("dcDelete").addEventListener("click",()=>{if(state.selectedId)deleteComponent(state.selectedId);});
-  $("dcZoomIn").addEventListener("click",()=>{state.zoom=Math.min(2.2,state.zoom*1.15);render();});
-  $("dcZoomOut").addEventListener("click",()=>{state.zoom=Math.max(.45,state.zoom/1.15);render();});
-  $("dcZoomReset").addEventListener("click",()=>{state.zoom=1;state.panX=0;state.panY=0;render();});
+  $("dcZoomIn").addEventListener("click",()=>dcView?.zoomBy(1.15));
+  $("dcZoomOut").addEventListener("click",()=>dcView?.zoomBy(.87));
+  $("dcZoomReset").addEventListener("click",()=>dcView?.perspective());
 
   $("dcSave").addEventListener("click",()=>{
     localStorage.setItem("logic-lab-dc-v1",JSON.stringify(snapshot()));
@@ -1043,14 +1048,34 @@ import {
   $("dcPlacementResistance").addEventListener("change",()=>{setToast("مقدار برای ماژول مقاومت بعدی انتخاب شد.");});
   $("dcTolerancePlacement").addEventListener("change",event=>{state.toleranceOnPlacement=event.target.checked;setToast("تلورانس برای مقاومت‌های بعدی "+(state.toleranceOnPlacement?"فعال شد.":"غیرفعال شد."));});
   // Experiment menu is handled by dc-education.js
-  document.addEventListener("keydown",event=>{
-    if(event.key==="Delete"&&state.selectedId&&!["INPUT","SELECT","TEXTAREA"].includes(document.activeElement.tagName))deleteComponent(state.selectedId);
+  root.addEventListener("keydown",event=>{
+    if(event.key==="Delete"&&!["INPUT","SELECT","TEXTAREA"].includes(document.activeElement.tagName)){if(selectedWireId){deleteWire(selectedWireId);selectedWireId=null;}else if(state.selectedId)deleteComponent(state.selectedId);}
+    if(event.key.toLowerCase()==="r"&&state.selectedId){const c=componentById(state.selectedId);if(c){pushHistory();c.rotation=((Number(c.rotation)||0)+90)%360;solveAndRender();}}
     if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="z"){event.preventDefault();event.shiftKey?redo():undo();}
     if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="y"){event.preventDefault();redo();}
-    if(event.key==="Escape"){wireStart=null;render();}
+    if(event.key==="Escape"){wireStart=null;selectedWireId=null;render();}
   });
 
-  window.dcLabAPI={state,uid,terminalKeys,solveAndRender,pushHistory,setToast,componentById};
+  window.dcLabAPI={
+    state,uid,terminalKeys,solveAndRender,pushHistory,setToast,componentById,sourceState,
+    meterDisplay:meterDisplayData,selectTerminal,cancelWire(){wireStart=null;render();},
+    selectComponent(id){state.selectedId=id;renderInspector();render();},
+    selectWire(id){selectedWireId=id;state.selectedId=null;setToast("سیم انتخاب شد؛ برای حذف Delete را بزنید.");},
+    deleteWire,beginDrag(){pushHistory();},finishDrag(){solveAndRender();},
+    control(name){
+      if(name==="output"){pushHistory();state.output=!state.output;solveAndRender();return;}
+      if(name==="power"){pushHistory();state.power=!state.power;solveAndRender();return;}
+      if(name==="tracking"){pushHistory();state.tracking=state.tracking==="independent"?"series":state.tracking==="series"?"parallel":"independent";if(state.tracking==="parallel"){state.ch2.voltage=state.ch1.voltage;state.ch2.currentLimit=state.ch1.currentLimit;}solveAndRender();return;}
+      const parts=name.split("-"),channel=parts[0],kind=parts[1];pushHistory();const step=kind==="voltage"?.5:.05;state[channel][kind]=Math.max(0,Math.min(kind==="voltage"?30:3,state[channel][kind]+step));if(state.tracking==="parallel"){state.ch2.voltage=state.ch1.voltage;state.ch2.currentLimit=state.ch1.currentLimit;}solveAndRender();
+    },
+    meterControl(action,id){const meter=componentById(id);if(!meter)return;pushHistory();if(action==="power"){meter.powered=!meter.powered;meter.hold=false;meter.holdSnapshot=null;}if(action==="hold"){if(!meter.hold){meter.holdSnapshot=clone(meterDisplayData(meter));meter.hold=true;}else{meter.hold=false;meter.holdSnapshot=null;}}if(action==="mode"){const modes=["DCV","ACV","DCA","OHM","OFF"];meter.mode=modes[(modes.indexOf(meter.mode)+1)%modes.length];meter.range=({DCV:"20V",ACV:"200V",DCA:"20mA",OHM:"2kΩ",OFF:meter.range})[meter.mode];meter.hold=false;meter.holdSnapshot=null;}if(action==="range"){const ranges=DC_METER_RANGES[meter.mode]||[];if(ranges.length){const index=ranges.findIndex(r=>r.value===meter.range);meter.range=ranges[(index+1)%ranges.length].value;}}solveAndRender();}
+  };
+  try { dcView=createDCView3D($("dcStageWrap"),window.dcLabAPI);$("dcSvg").style.display="none"; }
+  catch(error){console.error("DC WebGL unavailable; SVG fallback active.",error);$("dcToast").textContent="WebGL در این مرورگر فعال نیست؛ نمای دوبعدی جایگزین فعال شد.";$("dcToast").classList.add("dc-show");}
+  $("dcViewTop").addEventListener("click",()=>dcView?.topView());
+  $("dcViewPerspective").addEventListener("click",()=>dcView?.perspective());
+  $("dcViewReset").addEventListener("click",()=>dcView?.perspective());
+  $("dcViewFocus").addEventListener("click",()=>dcView?.focus(state.selectedId));
   // A clean initial bench: PSU and resistor are available from the palette, not pre-wired.
   solveAndRender();
 })();

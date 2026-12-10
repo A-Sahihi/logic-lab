@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { initTabManager } from './tab-manager.js';
 
 // ============================================================
 // Component Definitions & 74xx IC Specs
@@ -305,12 +306,13 @@ const nextId = (p) => `${p}-${uidCounter++}`;
 // ============================================================
 let scene, camera, renderer, controls, raycaster, pointer;
 let boardGroup, holesMesh, componentsGroup;
+let simRaf = 0, simActive = false;
 let psuVccJackPos = new THREE.Vector3(-10, 0.8, -5.5);
 let psuGndJackPos = new THREE.Vector3(-8.5, 0.8, -5.5);
 const PITCH = 0.55; // Spacing between breadboard holes in 3D units
 
 document.addEventListener('DOMContentLoaded', () => {
-  initTabs();
+  initTabManager();
   initSidebarControls();
   initSidebarCardToggles();
   initWorkspacePanel();
@@ -319,26 +321,19 @@ document.addEventListener('DOMContentLoaded', () => {
   build3DBreadboard();
   renderSubOptions();
   updateSimulation();
-  animate();
+  document.addEventListener('sim:activate', () => { simActive = true; onWindowResize(); renderSimOnce(); });
+  document.addEventListener('sim:deactivate', () => { simActive = false; if (simRaf) cancelAnimationFrame(simRaf); simRaf = 0; });
+  controls.addEventListener('start', animate);
+  if (document.getElementById('tab-simulator')?.classList.contains('active')) {
+    simActive = true;
+    onWindowResize();
+    renderSimOnce();
+  }
 });
 
 // ============================================================
-// Tabs & Sidebar Controls
+// Sidebar Controls
 // ============================================================
-function initTabs() {
-  document.querySelectorAll('.tab-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-      btn.classList.add('active');
-      document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
-      if (btn.dataset.tab === 'simulator') {
-        onWindowResize();
-      }
-    });
-  });
-}
-
 function initSidebarControls() {
   const bbSelect = document.getElementById('breadboardType');
   const allBbOptions = Array.from(bbSelect.options).map(o => ({ value: o.value, text: o.textContent }));
@@ -795,9 +790,9 @@ function init3DScene() {
     }
   });
   canvas.addEventListener('pointermove', onCanvasHover);
-  window.addEventListener('resize', onWindowResize);
+  window.addEventListener('resize', () => { if (simActive) onWindowResize(); });
   if (typeof ResizeObserver !== 'undefined') {
-    new ResizeObserver(onWindowResize).observe(stage);
+    new ResizeObserver(() => { if (simActive) onWindowResize(); }).observe(stage);
   }
 }
 
@@ -810,10 +805,20 @@ function onWindowResize() {
   renderer.setSize(stage.clientWidth, stage.clientHeight);
 }
 
+function renderSimOnce() {
+  if (simActive && renderer && scene && camera) renderer.render(scene, camera);
+}
+
 function animate() {
-  requestAnimationFrame(animate);
-  controls.update();
-  renderer.render(scene, camera);
+  if (!simActive || simRaf) return;
+  const tick = () => {
+    simRaf = 0;
+    if (!simActive) return;
+    const changed = controls.update();
+    renderSimOnce();
+    if (changed) simRaf = requestAnimationFrame(tick);
+  };
+  simRaf = requestAnimationFrame(tick);
 }
 
 // ============================================================
@@ -1341,6 +1346,7 @@ function updateSimulation() {
 
   updateHoleColors();
   render3DComponents();
+  renderSimOnce();
 }
 
 function updateHoleColors() {

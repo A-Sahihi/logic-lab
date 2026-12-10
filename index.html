@@ -10,6 +10,7 @@
   <meta name="theme-color" content="#0f172a" />
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="dc/dc-lab.css" />
+  <link rel="stylesheet" href="help.css" />
   <link rel="icon" href="data:,">
 </head>
 <body>
@@ -22,7 +23,7 @@
       </div>
     </div>
 
-    <nav class="main-tabs" role="tablist">
+    <nav class="main-tabs" role="tablist" aria-label="بخش‌های آزمایشگاه">
       <button class="tab-btn active" data-tab="simulator" role="tab" aria-selected="true">
         شبیه‌ساز آزمایشگاه
       </button>
@@ -55,7 +56,7 @@
 
   <main class="app-shell">
     <!-- TAB 1: INTERACTIVE SIMULATOR -->
-    <section id="tab-simulator" class="tab-panel active dock-top">
+    <section id="tab-simulator" class="tab-panel active dock-top" role="tabpanel" aria-labelledby="tab-trigger-simulator">
       <aside class="sidebar">
         <div class="panel-card">
           <div class="panel-header">
@@ -145,6 +146,7 @@
 
       <div class="workspace">
         <div class="workspace-toolbar">
+          <button class="help-trigger" type="button" data-help-open="simulator">؟ راهنما</button>
           <div class="legend">
             <span class="legend-item"><i class="dot high"></i> منطقی ۱ (HIGH / +5V)</span>
             <span class="legend-item"><i class="dot low"></i> منطقی ۰ (LOW / GND)</span>
@@ -198,7 +200,7 @@
 
 
     <!-- TAB 3: DC ELECTRICAL LAB -->
-    <section id="tab-dc" class="tab-panel dc-tab-panel">
+    <section id="tab-dc" class="tab-panel dc-tab-panel" role="tabpanel" aria-labelledby="tab-trigger-dc" hidden>
       <div class="dc-lab" id="dcLab">
         <div class="dc-toolbar" role="toolbar" aria-label="ابزارهای آزمایشگاه DC">
           <select id="dcExperiments" aria-label="آزمایش‌های آماده">
@@ -257,11 +259,12 @@
           </aside>
           <section class="dc-workspace">
             <div class="dc-workspace-head">
-              <span>میز آزمایشگاه · سطح تیره براق</span>
+              <span>میز آزمایشگاه · سطح تیره براق</span><button class="help-trigger" type="button" data-help-open="dc">؟ راهنما</button>
               <span>قطعات: <b id="dcComponentCount">0</b> · سیم‌ها: <b id="dcWireCount">0</b> · زوم: <b id="dcZoomLabel">100%</b></span>
             </div>
             <div class="dc-stage-wrap" id="dcStageWrap">
-              <svg class="dc-stage" id="dcSvg" viewBox="0 0 1200 760" role="img" aria-label="میز سه‌بعدی‌نما برای مدار DC">
+              <div class="dc-camera-presets"><button class="dc-btn" id="dcViewTop" type="button">نمای از بالا</button><button class="dc-btn" id="dcViewPerspective" type="button">نمای پرسپکتیو</button><button class="dc-btn" id="dcViewReset" type="button">بازنشانی دوربین</button><button class="dc-btn" id="dcViewFocus" type="button">تمرکز روی قطعه</button></div>
+              <svg class="dc-stage dc-svg-fallback" id="dcSvg" viewBox="0 0 1200 760" role="img" aria-label="میز سه‌بعدی‌نما برای مدار DC">
                 <defs></defs><g id="dcScene"></g>
               </svg>
               <div class="dc-toast" id="dcToast"></div>
@@ -284,7 +287,7 @@
     </section>
 
     <!-- TAB 2: CONCISE COMPONENT CATALOG -->
-    <section id="tab-catalog" class="tab-panel">
+    <section id="tab-catalog" class="tab-panel" role="tabpanel" aria-labelledby="tab-trigger-catalog" hidden>
       <div class="catalog-header">
         <div>
           <h2>کاتالوگ جامع قطعات آزمایشگاه مدار منطقی</h2>
@@ -306,6 +309,12 @@
       </div>
     </section>
   </main>
+  <div class="help-overlay" id="helpOverlay" hidden>
+    <section class="help-dialog" role="dialog" aria-modal="true" aria-labelledby="helpTitle" tabindex="-1">
+      <header class="help-header"><h2 id="helpTitle">راهنمای آزمایشگاه</h2><button type="button" class="help-close" aria-label="بستن راهنما">×</button></header>
+      <div class="help-content" id="helpContent"></div>
+    </section>
+  </div>
 
   <script type="importmap">
   {
@@ -319,6 +328,7 @@
   <script type="module" src="dc/dc-instruments.js"></script>
   <script type="module" src="dc/dc-lab.js"></script>
   <script type="module" src="dc/dc-education.js"></script>
+  <script type="module" src="help.js"></script>
   <script type="module" src="simulator3d.js"></script>
 </body>
 </html>
