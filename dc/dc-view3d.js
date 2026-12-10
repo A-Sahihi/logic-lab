@@ -77,24 +77,78 @@ export function createDCView3D(stage, api) {
     addContactShadow(g,12,8);objectGroup.add(g);return g;
   }
   function makePSU(c){
-    const g=new THREE.Group();g.position.set((c.x-600)/25,0,(c.y-380)/25);g.rotation.y=(c.rotation||0)*Math.PI/180;g.userData={kind:"component",id:c.id};componentMap.set(c.id,g);
-    rounded(g,"chassis",[28,16,30],[0,8,0],physical(0x8f9aa2,.42,.22,{clearcoat:.35}),1.25);
-    rounded(g,"front-panel",[27.2,15.2,.34],[0,8,15.08],mat(0x4d5963,.52,.25),.72);
-    for(let i=0;i<10;i++){const vent=rounded(g,"vent",[2.0,.12,.22],[-10.2+i*2.25,16.12,-9.8],mat(0x56616a,.62,.24),.06);vent.userData.kind="detail";}
-    [[-11,-12],[-11,12],[11,-12],[11,12]].forEach(([x,z])=>foot(g,[x,.2,z]));
+    const g=new THREE.Group();
+    g.position.set((c.x-600)/25,0,(c.y-380)/25);
+    g.rotation.y=(c.rotation||0)*Math.PI/180;
+    g.userData={kind:"component",id:c.id};componentMap.set(c.id,g);
+    const shell=physical(0x8d969d,.48,.28,{clearcoat:.28,clearcoatRoughness:.32});
+    const dark=mat(0x303a43,.48,.28),panel=mat(0x46525c,.42,.32),rubber=mat(0x20262b,.86,.02);
+    rounded(g,"lower-chassis",[28.8,15.4,29.8],[0,8.05,-.15],shell,1.15);
+    rounded(g,"front-bezel",[28.1,14.6,.82],[0,8.1,14.72],mat(0x343e47,.36,.38),.85);
+    rounded(g,"front-face",[27.2,13.8,.22],[0,8.1,15.19],panel,.72);
+    rounded(g,"upper-lip",[27.8,.42,.8],[0,15.55,14.45],mat(0xaeb8be,.34,.48),.18);
+    rounded(g,"lower-lip",[27.8,.38,.8],[0,.62,14.45],mat(0x737e86,.48,.34),.16);
+    // Ventilation louvers on the top and both side cheeks.
+    for(let row=0;row<3;row++)for(let col=0;col<9;col++){
+      const vent=rounded(g,"top-vent",[1.75,.08,.28],[-8+col*2,row*.01+15.83,-8+row*1.1],rubber,.12);vent.userData.kind="detail";
+    }
+    for(const side of [-1,1])for(let i=0;i<7;i++){
+      const vent=rounded(g,"side-vent",[.12,.22,1.35],[side*14.43,10.2,-8+i*2.2],dark,.06);vent.userData.kind="detail";
+    }
+    [[-11,-12],[-11,12],[11,-12],[11,12]].forEach(([x,z])=>{foot(g,[x,.22,z]);const pad=new THREE.Mesh(new THREE.CylinderGeometry(.72,.72,.12,32),rubber);pad.position.set(x,.08,z);g.add(pad);});
     const states=[api.sourceState("ch2"),api.sourceState("ch2"),api.sourceState("ch1"),api.sourceState("ch1")];
     const vals=[states[0].current.toFixed(2),states[1].voltage.toFixed(2),states[2].current.toFixed(2),states[3].voltage.toFixed(2)];
     const units=["A","V","A","V"],labels=["CH2","CH2","CH1","CH1"],xs=[-9.9,-3.35,3.35,9.9];
-    vals.forEach((v,i)=>{const x=xs[i];rounded(g,"display-glass",[5.55,3.7,.2],[x,13.05,15.34],physical(0x11171b,.16,.08,{clearcoat:1}),.22);const t=new THREE.Mesh(new THREE.PlaneGeometry(5.05,3.1),new THREE.MeshBasicMaterial({map:sevenSegmentTexture(v,"#080d12","#ff647f"),toneMapped:false}));t.position.set(x,13.05,15.47);t.userData.kind="label";g.add(t);faceLabel(g,labels[i]+"  "+units[i],[x,15.1,15.42],[2.5,.45],"#25313a","#d9e4e9");});
-    faceLabel(g,"LABORATORY DC POWER SUPPLY",[0,10.55,15.36],[13,.62],"#3d4a54","#e5edf1");
-    faceLabel(g,"GW INSTEK  GPS-2303",[0,9.8,15.36],[9,.42],"#3d4a54","#a8c3d0");
+    // Four recessed, glass-covered LED displays with independent bezels.
+    vals.forEach((v,i)=>{
+      const x=xs[i];
+      rounded(g,"display-recess",[5.95,4.15,.28],[x,13.0,15.37],mat(0x20282e,.28,.42),.24);
+      rounded(g,"display-glass",[5.48,3.55,.12],[x,13.0,15.57],physical(0x0b1217,.12,.12,{clearcoat:1,clearcoatRoughness:.06}),.14);
+      const t=new THREE.Mesh(new THREE.PlaneGeometry(5.02,3.05),new THREE.MeshBasicMaterial({map:sevenSegmentTexture(v,"#080d12",i%2===0?"#ff637b":"#78e4d2"),toneMapped:false}));
+      t.position.set(x,13.0,15.66);t.userData.kind="label";g.add(t);
+      faceLabel(g,labels[i]+"  "+units[i],[x,15.12,15.61],[2.7,.38],"#34414b","#e5edf2");
+      for(const dx of [-2.65,2.65]){const led=new THREE.Mesh(new THREE.SphereGeometry(.075,12,8),physical(0x5a9f83,.2,.1,{emissive:0x2c8d66,emissiveIntensity:.35}));led.position.set(x+dx,14.55,15.65);g.add(led);}
+    });
+    faceLabel(g,"GW INSTEK",[0,10.65,15.48],[4.1,.56],"#34414b","#f0f4f6");
+    faceLabel(g,"GPS-2303  DC POWER SUPPLY",[0,10.0,15.48],[8.2,.42],"#34414b","#b9cbd5");
     const knobXs=[-9.2,-3.1,3.1,9.2],controlsList=["ch2-current","ch2-voltage","ch1-current","ch1-voltage"];
-    knobXs.forEach((x,i)=>{const control=controlsList[i];const k=cyl(g,1.28,.82,[x,7.5,15.52],0x68747e,{kind:"control",control,owner:c.id});k.userData={kind:"control",control,owner:c.id};const ring=new THREE.Mesh(new THREE.TorusGeometry(1.28,.12,12,40),mat(0x303a42,.42,.42));ring.position.set(x,7.5,15.96);g.add(ring);for(let tooth=0;tooth<24;tooth++){const a=tooth*Math.PI*2/24,t=rounded(g,"knob-grip",[.22,.28,.18],[x+Math.cos(a)*1.28,7.5+Math.sin(a)*1.28,15.7],mat(0x56616b,.4,.35),.05);t.userData.kind="detail";}const mark=rounded(g,"knob-marker",[.12,.12,.9],[x,8.08,16.02],mat(0xf2f4f5,.32,.35),.05);mark.userData.kind="detail";faceLabel(g,i%2===0?"CURRENT":"VOLTAGE",[x,5.65,15.36],[2.6,.42],"#3d4a54","#e0e8ed");});
-    [["power",-10.2,0x414a52],["output",0,api.state.output?0x28a86a:0x3b4a53],["tracking",10.2,0x414a52]].forEach(([control,x,color])=>{const b=cyl(g,.72,.42,[x,3.65,15.52],color,{kind:"control",control,owner:c.id});b.userData={kind:"control",control,owner:c.id};const ledColor=control==="output"&&api.state.output?0x39ed8a:control==="power"&&api.state.power?0x47d18a:0x48535a;const led=new THREE.Mesh(new THREE.SphereGeometry(.18,18,12),physical(ledColor,.22,.12,{emissive:ledColor,emissiveIntensity:.65}));led.position.set(x+1.0,3.75,15.5);g.add(led);faceLabel(g,control==="power"?"POWER":control==="output"?"OUTPUT  ON/OFF":"TRACKING",[x,2.55,15.36],[4,.4],"#3d4a54","#d9e4e9");});
-    [["CV",-7.5,api.sourceState("ch1").cc?0x26352d:0x32d77c],["CC",-5.2,api.sourceState("ch1").cc?0xf04e55:0x26352d],["CV",5.2,api.sourceState("ch2").cc?0x26352d:0x32d77c],["CC",7.5,api.sourceState("ch2").cc?0xf04e55:0x26352d]].forEach(([label,x,color])=>{const led=new THREE.Mesh(new THREE.SphereGeometry(.16,16,12),physical(color,.2,.1,{emissive:color,emissiveIntensity:.55}));led.position.set(x,9.0,15.5);g.add(led);faceLabel(g,label,[x,8.45,15.38],[1.1,.3],"#3d4a54","#e3ebef");});
+    knobXs.forEach((x,i)=>{
+      const control=controlsList[i],angle=[-.5,.2,-.35,.55][i];
+      const recess=new THREE.Mesh(new THREE.TorusGeometry(1.42,.18,16,48),mat(0x202a32,.48,.52));recess.position.set(x,7.55,15.48);g.add(recess);
+      const base=cyl(g,1.23,.56,[x,7.55,15.66],0x77838b,{kind:"detail",owner:c.id});
+      const ring=new THREE.Mesh(new THREE.TorusGeometry(1.2,.11,12,48),mat(0xc0c8cc,.28,.72));ring.position.set(x,7.55,15.98);g.add(ring);
+      const knob=cyl(g,.98,.82,[x,7.55,16.03],0x4c5963,{kind:"control",control,owner:c.id});
+      knob.userData={kind:"control",control,owner:c.id};
+      for(let tooth=0;tooth<28;tooth++){
+        const a=tooth*Math.PI*2/28;
+        const grip=rounded(g,"knob-knurl",[.17,.22,.22],[x+Math.cos(a)*.99,7.55+Math.sin(a)*.99,16.08],mat(0x303a42,.44,.46),.05);
+        grip.userData.kind="detail";
+      }
+      const marker=rounded(g,"knob-index",[.11,.14,.34],[x+Math.sin(angle)*.53,7.55+Math.cos(angle)*.53,16.48],mat(0xf6f7f7,.25,.38),.04);marker.userData.kind="detail";
+      faceLabel(g,i%2===0?"CURRENT":"VOLTAGE",[x,5.75,15.46],[2.9,.38],"#34414b","#e0e8ed");
+      faceLabel(g,i<2?"CH2":"CH1",[x,5.25,15.46],[1.2,.3],"#34414b","#9fb5c2");
+    });
+    [["power",-10.2,0x414a52],["output",0,api.state.output?0x28a86a:0x3b4a53],["tracking",10.2,0x414a52]].forEach(([control,x,color])=>{
+      const b=cyl(g,.68,.38,[x,3.65,15.72],color,{kind:"control",control,owner:c.id});
+      b.userData={kind:"control",control,owner:c.id};
+      const ledColor=control==="output"&&api.state.output?0x39ed8a:control==="power"&&api.state.power?0x47d18a:0x48535a;
+      const led=new THREE.Mesh(new THREE.SphereGeometry(.2,20,14),physical(ledColor,.2,.1,{emissive:ledColor,emissiveIntensity:.8}));
+      led.position.set(x+1.05,3.75,15.68);g.add(led);
+      faceLabel(g,control==="power"?"POWER":control==="output"?"OUTPUT":"TRACKING",[x,2.55,15.48],[3.6,.36],"#34414b","#d9e4e9");
+    });
+    [["CV",-7.5,api.sourceState("ch1").cc?0x26352d:0x32d77c],["CC",-5.2,api.sourceState("ch1").cc?0xf04e55:0x26352d],["CV",5.2,api.sourceState("ch2").cc?0x26352d:0x32d77c],["CC",7.5,api.sourceState("ch2").cc?0xf04e55:0x26352d]].forEach(([label,x,color])=>{
+      const led=new THREE.Mesh(new THREE.SphereGeometry(.17,18,12),physical(color,.2,.1,{emissive:color,emissiveIntensity:.65}));led.position.set(x,9.0,15.62);g.add(led);
+      faceLabel(g,label,[x,8.45,15.48],[1.1,.3],"#34414b","#e3ebef");
+    });
+    // Insulated, recessed banana binding posts retain the original terminal IDs.
     const specs=[["ch2n",-11,0x24272b],["ch2p",-5.5,0xdc343c],["gnd",0,0x32935a],["ch1n",5.5,0x24272b],["ch1p",11,0xdc343c]];
-    specs.forEach(([key,x,col])=>{addTerminal(g,c.terminals[key],c.id,key,[x,1.6,15.48],col,"front");faceLabel(g,key.endsWith("n")?"−":key.endsWith("p")?"+": "GND",[x,.58,15.35],[1.1,.34],"#3d4a54","#e7edf1");});
-    addContactShadow(g,32,34);objectGroup.add(g);return g;
+    specs.forEach(([key,x,col])=>{
+      const well=new THREE.Mesh(new THREE.TorusGeometry(.64,.12,12,36),mat(0xc2cbd0,.3,.75));well.position.set(x,1.6,15.5);g.add(well);
+      addTerminal(g,c.terminals[key],c.id,key,[x,1.6,15.48],col,"front");
+      faceLabel(g,key.endsWith("n")?"−":key.endsWith("p")?"+":"GND",[x,.58,15.48],[1.2,.34],"#34414b","#e7edf1");
+    });
+    [[-13,14],[-13,-14],[13,14],[13,-14]].forEach(([x,z])=>screw(g,[x,15.35,z]));
+    addContactShadow(g,34,36);objectGroup.add(g);return g;
   }
   function makeMeter(c){
     const g=new THREE.Group();g.position.set((c.x-600)/25,0,(c.y-380)/25);g.rotation.y=(c.rotation||0)*Math.PI/180;g.rotation.x=-.13;g.userData={kind:"component",id:c.id};componentMap.set(c.id,g);
