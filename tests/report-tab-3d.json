@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T01:52:16.759Z",
+  "generatedAt": "2026-12-10T11:01:56.488Z",
   "results": [
     {
       "name": "ایزوله‌سازی کامل سه تب در ۹ حالت اندازه/تب",
@@ -9,7 +9,7 @@
     {
       "name": "WebGL سه‌بعدی، Canvas غیرخالی و زاویه دوربین",
       "result": "PASS",
-      "evidence": "{\"before\":{\"width\":894,\"height\":578,\"nonzero\":64},\"framesAfterOrbit\":68,\"imageChanged\":true}"
+      "evidence": "{\"before\":{\"width\":850,\"height\":558,\"nonzero\":64},\"framesAfterOrbit\":70,\"imageChanged\":true}"
     },
     {
       "name": "تعامل سه‌بعدی: افزودن، چرخش قطعه، ولوم و سلکتور",
@@ -24,7 +24,7 @@
     {
       "name": "توقف کامل فریم DC هنگام مخفی بودن تب",
       "result": "PASS",
-      "evidence": "hidden=248→248; resumed=250"
+      "evidence": "hidden=268→268; resumed=270"
     },
     {
       "name": "مودال راهنما: بستن با ×، Escape، پس‌زمینه و بازگشت فوکوس",
@@ -39,7 +39,7 @@
     {
       "name": "لمس موبایل: چرخش دوربین و افزودن قطعه",
       "result": "PASS",
-      "evidence": "one-finger orbit frames 2→6; two-finger pinch changed camera distance; touch tap placed one resistor"
+      "evidence": "one-finger orbit frames 2→5; two-finger pinch changed camera distance; touch tap placed one resistor"
     },
     {
       "name": "سازگاری فایل دوبعدی قدیمی و ماندگاری مختصات/چرخش سه‌بعدی",
@@ -49,7 +49,7 @@
     {
       "name": "کارایی صحنه با ۳۰ قطعه و ۶۰ سیم",
       "result": "PASS",
-      "evidence": "{\"ms\":69.80000000447035,\"components\":30,\"wires\":60}"
+      "evidence": "{\"ms\":969,\"components\":30,\"wires\":60}"
     },
     {
       "name": "تعویض تب و بازگشت عملکرد شبیه‌ساز",

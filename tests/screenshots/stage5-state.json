@@ -1,0 +1,169 @@
+{
+  "format": "logic-lab-dc",
+  "version": 1,
+  "state": {
+    "components": [
+      {
+        "id": "PSU1",
+        "type": "psu",
+        "x": 600,
+        "y": 150,
+        "rotation": 0,
+        "terminals": {
+          "ch2n": "PSU1:ch2n",
+          "ch2p": "PSU1:ch2p",
+          "gnd": "PSU1:gnd",
+          "ch1n": "PSU1:ch1n",
+          "ch1p": "PSU1:ch1p"
+        }
+      },
+      {
+        "id": "R2",
+        "type": "resistor",
+        "x": 600,
+        "y": 700,
+        "rotation": 0,
+        "nominal": 100,
+        "actual": 100,
+        "toleranceEnabled": false,
+        "tolerance": 5,
+        "terminals": {
+          "a": "R2:a",
+          "b": "R2:b"
+        }
+      },
+      {
+        "id": "DMM3",
+        "type": "meterG",
+        "x": 300,
+        "y": 960,
+        "rotation": 0,
+        "model": "MS8200G",
+        "mode": "DCA",
+        "range": "200mA",
+        "powered": true,
+        "hold": false,
+        "holdSnapshot": null,
+        "fuseMA": true,
+        "fuse10A": true,
+        "status": "اندازه‌گیری انجام شد.",
+        "terminals": {
+          "com": "DMM3:com",
+          "v": "DMM3:v",
+          "ma": "DMM3:ma",
+          "a10": "DMM3:a10"
+        }
+      },
+      {
+        "id": "DMM4",
+        "type": "meterC",
+        "x": 900,
+        "y": 960,
+        "rotation": 0,
+        "model": "MS8200C",
+        "mode": "DCV",
+        "range": "20V",
+        "powered": true,
+        "hold": false,
+        "holdSnapshot": null,
+        "fuseMA": true,
+        "fuse10A": true,
+        "status": "اندازه‌گیری انجام شد.",
+        "terminals": {
+          "com": "DMM4:com",
+          "v": "DMM4:v",
+          "ma": "DMM4:ma",
+          "a10": "DMM4:a10"
+        }
+      }
+    ],
+    "wires": [
+      {
+        "id": "W5",
+        "from": "PSU1:ch1p",
+        "to": "DMM3:ma",
+        "color": "red"
+      },
+      {
+        "id": "W6",
+        "from": "DMM3:com",
+        "to": "R2:a",
+        "color": "red"
+      },
+      {
+        "id": "W7",
+        "from": "R2:b",
+        "to": "PSU1:ch1n",
+        "color": "black"
+      },
+      {
+        "id": "W8",
+        "from": "DMM4:v",
+        "to": "R2:a",
+        "color": "red"
+      },
+      {
+        "id": "W9",
+        "from": "DMM4:com",
+        "to": "R2:b",
+        "color": "black"
+      }
+    ],
+    "selectedId": null,
+    "wireColor": "red",
+    "toleranceOnPlacement": false,
+    "tracking": "independent",
+    "output": true,
+    "power": true,
+    "ch1": {
+      "voltage": 2,
+      "currentLimit": 1
+    },
+    "ch2": {
+      "voltage": 4,
+      "currentLimit": 1
+    },
+    "nextId": 10,
+    "experiment": "ohm",
+    "dataRows": [
+      {
+        "experiment": "قانون اهم",
+        "sourceVoltage": 1,
+        "currentMA": 9.9011,
+        "voltage": 0.9901,
+        "meterValues": [
+          {
+            "mode": "DCA",
+            "value": 0.009901088129585567,
+            "error": null
+          },
+          {
+            "mode": "DCV",
+            "value": 0.9900989118704144,
+            "error": null
+          }
+        ],
+        "time": "۱۴۰۵/۹/۱۹, ۳:۱۹:۰۱"
+      },
+      {
+        "experiment": "قانون اهم",
+        "sourceVoltage": 2,
+        "currentMA": 19.8022,
+        "voltage": 1.9802,
+        "meterValues": [
+          {
+            "mode": "DCA",
+            "value": 0.019802176259171134,
+            "error": null
+          },
+          {
+            "mode": "DCV",
+            "value": 1.9801978237408289,
+            "error": null
+          }
+        ],
+        "time": "۱۴۰۵/۹/۱۹, ۳:۱۹:۰۴"
+      }
+    ]
+  }
+}

@@ -21,9 +21,9 @@ function wire(a,ka,b,kb,color="red"){state.wires.push({id:uid("W"),from:a.termin
 function load(key){
  const cfg=EX[key];if(!cfg)return;
  pushHistory();state.components=[];state.wires=[];state.selectedId=null;state.tracking="independent";state.power=true;state.output=true;state.ch1={voltage:4,currentLimit:1};state.ch2={voltage:4,currentLimit:1};state.nextId=1;
- const psu=make("psu",170,170),rs=cfg.values.map((v,i)=>make("resistor",470+i*220,270,v));
- const am=make("meterG",300,570);am.mode="DCA";am.range="200mA";
- const vms=cfg.three?[make("meterC",650,570),make("meterY",960,570)]:[make("meterC",900,570)];
+ const psu=make("psu",600,150),resistorXs=cfg.values.length===3?[300,600,900]:cfg.values.length===2?[420,780]:[600],rs=cfg.values.map((v,i)=>make("resistor",resistorXs[i],700,v));
+ const am=make("meterG",300,960);am.mode="DCA";am.range="200mA";
+ const vms=cfg.three?[make("meterC",600,960),make("meterY",900,960)]:[make("meterC",900,960)];
  wire(psu,"ch1p",am,"ma");
  if(cfg.kind==="parallel"){rs.forEach(r=>{wire(am,"com",r,"a");wire(r,"b",psu,"ch1n","black");});}
  else if(cfg.kind==="mixed"){wire(am,"com",rs[0],"a");wire(rs[0],"b",rs[1],"a");wire(rs[0],"b",rs[2],"a");wire(rs[1],"b",rs[2],"b","black");wire(rs[2],"b",psu,"ch1n","black");}
