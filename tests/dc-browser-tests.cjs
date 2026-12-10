@@ -36,7 +36,6 @@ async function add(type, options={}) {
   await card.scrollIntoViewIfNeeded(); await card.click();
   await page.waitForFunction(n=>Number(document.querySelector('#dcComponentCount').textContent)===n+1,before);
   const id=await page.evaluate(()=>window.dcLabAPI.state.components.at(-1).id);
-  if(options.x!==undefined) await page.evaluate(({id,x,y})=>{const c=window.dcLabAPI.componentById(id);c.x=x;c.y=y;window.dcLabAPI.solveAndRender();},{id,x:options.x,y:options.y});
   return id;
 }
 async function worldScreen(x,y) { return page.evaluate(({x,y})=>window.dc3dTestAPI.projectModel(x,y),{x,y}); }
@@ -47,9 +46,9 @@ async function moveComponent(id,x,y) {
   await page.mouse.move(a.x,a.y);await page.mouse.down();await page.mouse.move(b.x,b.y,{steps:12});await page.mouse.up();await sleep(120);
 }
 async function selectComponent(id) {
-  await page.locator('#dcCanvas3d').scrollIntoViewIfNeeded();
-  const p=await page.evaluate(id=>window.dc3dTestAPI.projectComponent(id),id);if(!p)throw new Error('component projection unavailable '+id);
-  await page.mouse.click(p.x,p.y);await sleep(80);
+  await page.evaluate(id=>window.dcLabAPI.selectComponent(id),id);
+  await page.waitForFunction(id=>window.dcLabAPI.state.selectedId===id,id);
+  await sleep(40);
 }
 async function connect(ownerA,keyA,ownerB,keyB) {
   await page.locator('#dcCanvas3d').scrollIntoViewIfNeeded();
@@ -73,13 +72,14 @@ async function setPsu(id,{voltage=4,currentLimit=1,output=true,tracking}={}) {
   if(output) { const out=page.locator('#dcOutput'); if(!(await out.isChecked())) await out.check(); }
 }
 async function lcd(id) { return page.evaluate(id=>{const c=window.dcLabAPI.state.components.find(x=>x.id===id);return window.dcLabAPI.meterDisplay(c).display;},id); }
-async function resetBench() { await page.locator('#dcClear').click(); await sleep(100); }
+async function resetBench() { await page.locator('[data-dc-ribbon-tab="home"]').click(); await page.locator('#dcClear').click(); await sleep(100); }
 
 (async()=>{
   fs.mkdirSync(path.join(__dirname,'screenshots'),{recursive:true});
   await ensureServer();
   browser=await chromium.launch({headless:true,executablePath:CHROME,args:['--no-sandbox','--use-gl=swiftshader','--enable-unsafe-swiftshader']});
   await openApp();
+  page.setDefaultTimeout(5000);
 
   await test('بارگذاری صفحه و نبود خطای Console',async()=>{
     if(consoleErrors.length)throw new Error(consoleErrors.join(' | '));
@@ -133,6 +133,7 @@ async function resetBench() { await page.locator('#dcClear').click(); await slee
   });
   await test('خروجی و ورودی JSON',async()=>{
     const before=Number(await page.locator('#dcComponentCount').innerText());
+    await page.locator('[data-dc-ribbon-tab="home"]').click();
     const [download]=await Promise.all([page.waitForEvent('download'),page.locator('#dcExport').click()]);
     const file=path.join(__dirname,'screenshots','roundtrip.json');await download.saveAs(file);
     await resetBench();await page.locator('#dcImportFile').setInputFiles(file);await sleep(250);

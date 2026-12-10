@@ -13,7 +13,7 @@ async function reachable(){try{return (await fetch(base)).ok;}catch{return false
  }
  if(!ready)throw new Error("local test server did not start");
  let code=0;
- for(const file of ["dc-browser-tests.cjs","stage5-browser-tests.cjs","tab-isolation-3d.cjs"]){
+ for(const file of ["dc-browser-tests.cjs","stage5-browser-tests.cjs","tab-isolation-3d.cjs","dc-workbench-ui-tests.cjs"]){
   const r=spawnSync(process.execPath,[path.join(__dirname,file)],{stdio:"inherit",cwd:path.resolve(__dirname,"..")});
   if(r.status!==0)code=r.status||1;
  }

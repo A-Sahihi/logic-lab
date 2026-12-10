@@ -93,7 +93,17 @@ import { createDCView3D } from "./dc-view3d.js";
     $("dcRedo").disabled = !history.redo.length;
   }
 
-  function addComponent(type, x=600, y=380) {
+  function componentFootprint(type) { return type==="psu" ? [700,750] : type==="resistor" ? [250,150] : [238,112]; }
+  function nextFreePosition(type) {
+    const [w,d]=componentFootprint(type),gap=20;
+    const preferred=type==="psu"?[[600,200],[600,100],[600,300],[300,200],[900,200]]:type==="resistor"?[[600,700],[300,700],[900,700],[600,500],[300,500],[900,500]]:[[300,900],[900,900],[600,900],[150,900],[1050,900],[300,500],[900,500],[600,500]];
+    const fits=(x,y)=>state.components.every(c=>{const [cw,cd]=componentFootprint(c.type);return Math.abs(x-c.x)>=(w+cw)/2+gap||Math.abs(y-c.y)>=(d+cd)/2+gap;});
+    for(const [x,y] of preferred)if(fits(x,y))return {x,y};
+    for(const y of [150,390,630,870,1110])for(const x of [160,440,720,1000,1280,1560])if(fits(x,y))return {x,y};
+    return {x:600+state.components.length*280,y:790};
+  }
+  function addComponent(type, x=null, y=null) {
+    if(!Number.isFinite(x)||!Number.isFinite(y)){const position=nextFreePosition(type);x=position.x;y=position.y;}
     pushHistory();
     const prefix=type==="resistor"?"R":type==="psu"?"PSU":"DMM";
     const id=uid(prefix);
@@ -409,8 +419,8 @@ import { createDCView3D } from "./dc-view3d.js";
     return el;
   }
   function renderDesk(scene) {
-    svgEl("rect",{x:0,y:0,width:1200,height:760,fill:"url(#dcDesk)","data-dc-bg":"1"},scene);
-    svgEl("path",{d:"M0 30 H1200 M0 730 H1200",stroke:"#5b4430","stroke-opacity":".18","stroke-width":2},scene);
+    svgEl("rect",{x:0,y:0,width:1200,height:1120,fill:"url(#dcDesk)","data-dc-bg":"1"},scene);
+    svgEl("path",{d:"M0 30 H1200 M0 1090 H1200",stroke:"#5b4430","stroke-opacity":".18","stroke-width":2},scene);
   }
   function renderResistor(c,parent) {
     const g=svgEl("g",{class:"dc-component"+(state.selectedId===c.id?" dc-selected":""),transform:`translate(${c.x} ${c.y}) rotate(${c.rotation})`,"data-component":c.id},parent);
@@ -991,7 +1001,7 @@ import { createDCView3D } from "./dc-view3d.js";
         const rect=$("dcStageWrap").getBoundingClientRect();
         if(e.clientX>=rect.left&&e.clientX<=rect.right&&e.clientY>=rect.top&&e.clientY<=rect.bottom){
           const p=dcView?dcView.dropPoint(e.clientX,e.clientY):worldPoint(e);addComponent(drag.type,p.x,p.y);
-        } else if(!drag.moved){addComponent(drag.type,560+Math.random()*100,340+Math.random()*100);}
+        } else if(!drag.moved){addComponent(drag.type);}
       };
       window.addEventListener("pointermove",move);
       window.addEventListener("pointerup",up);
@@ -1074,7 +1084,7 @@ import { createDCView3D } from "./dc-view3d.js";
   catch(error){console.error("DC WebGL unavailable; SVG fallback active.",error);$("dcToast").textContent="WebGL در این مرورگر فعال نیست؛ نمای دوبعدی جایگزین فعال شد.";$("dcToast").classList.add("dc-show");}
   $("dcViewTop").addEventListener("click",()=>dcView?.topView());
   $("dcViewPerspective").addEventListener("click",()=>dcView?.perspective());
-  $("dcViewReset").addEventListener("click",()=>dcView?.perspective());
+  $("dcViewReset").addEventListener("click",()=>dcView?.fitAll());
   $("dcViewFocus").addEventListener("click",()=>dcView?.focus(state.selectedId));
   // A clean initial bench: PSU and resistor are available from the palette, not pre-wired.
   solveAndRender();

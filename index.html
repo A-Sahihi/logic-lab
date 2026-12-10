@@ -202,7 +202,62 @@
     <!-- TAB 3: DC ELECTRICAL LAB -->
     <section id="tab-dc" class="tab-panel dc-tab-panel" role="tabpanel" aria-labelledby="tab-trigger-dc" hidden>
       <div class="dc-lab" id="dcLab">
-        <div class="dc-toolbar" role="toolbar" aria-label="ابزارهای آزمایشگاه DC">
+        <section class="dc-workbench-shell" aria-label="محیط کار آزمایشگاه DC">
+          <div class="dc-quick-access" role="toolbar" aria-label="دسترسی سریع">
+            <span class="dc-quick-brand">DC WORKBENCH</span>
+            <div class="dc-quick-slot" data-dc-slot="quick"></div>
+          </div>
+          <nav class="dc-ribbon-tabs" role="tablist" aria-label="دسته‌بندی فرمان‌ها">
+            <button class="dc-ribbon-tab is-active" type="button" role="tab" aria-selected="true" data-dc-ribbon-tab="home">صفحهٔ اصلی</button>
+            <button class="dc-ribbon-tab" type="button" role="tab" aria-selected="false" data-dc-ribbon-tab="insert">درج</button>
+            <button class="dc-ribbon-tab" type="button" role="tab" aria-selected="false" data-dc-ribbon-tab="experiments">آزمایش‌ها</button>
+            <button class="dc-ribbon-tab" type="button" role="tab" aria-selected="false" data-dc-ribbon-tab="view">نما</button>
+            <button class="dc-ribbon-tab" type="button" role="tab" aria-selected="false" data-dc-ribbon-tab="analysis">تحلیل</button>
+            <button class="dc-ribbon-tab dc-context-tab" type="button" role="tab" aria-selected="false" data-dc-ribbon-tab="context" hidden>ابزار قطعه</button>
+          </nav>
+          <div class="dc-ribbon-pages">
+            <section class="dc-ribbon-page is-active" role="tabpanel" data-dc-ribbon-page="home">
+              <div class="dc-ribbon-group"><div class="dc-ribbon-group-body" data-dc-slot="edit"></div><span>ویرایش</span></div>
+              <div class="dc-ribbon-group"><div class="dc-ribbon-group-body" data-dc-slot="wiring"></div><span>سیم‌کشی</span></div>
+              <div class="dc-ribbon-group"><div class="dc-ribbon-group-body" data-dc-slot="files"></div><span>فایل و میز</span></div>
+            </section>
+            <section class="dc-ribbon-page" role="tabpanel" data-dc-ribbon-page="insert" hidden>
+              <div class="dc-ribbon-group"><div class="dc-ribbon-group-body dc-insert-shortcuts">
+                <button type="button" class="dc-ribbon-command" data-dc-insert="resistor"><b>Ω</b><span>ماژول مقاومت</span></button>
+                <button type="button" class="dc-ribbon-command" data-dc-insert="psu"><b>⎓</b><span>منبع تغذیه</span></button>
+                <button type="button" class="dc-ribbon-command" data-dc-insert="meterG"><b>V</b><span>مولتی‌متر G</span></button>
+                <button type="button" class="dc-ribbon-command" data-dc-insert="meterC"><b>V</b><span>مولتی‌متر C</span></button>
+                <button type="button" class="dc-ribbon-command" data-dc-insert="meterY"><b>A</b><span>مولتی‌متر زرد</span></button>
+              </div><span>قطعات</span></div>
+              <div class="dc-ribbon-note">برای جست‌وجو و کشیدن قطعات، از کتابخانهٔ کناری استفاده کنید.</div>
+            </section>
+            <section class="dc-ribbon-page" role="tabpanel" data-dc-ribbon-page="experiments" hidden>
+              <div class="dc-ribbon-group"><div class="dc-ribbon-group-body" data-dc-slot="experiments"></div><span>آزمایش آماده</span></div>
+              <div class="dc-ribbon-note">شش مدار آموزشی آماده، همراه با هدف و مراحل انجام.</div>
+            </section>
+            <section class="dc-ribbon-page" role="tabpanel" data-dc-ribbon-page="view" hidden>
+              <div class="dc-ribbon-group"><div class="dc-ribbon-group-body" data-dc-slot="camera"></div><span>دوربین</span></div>
+              <div class="dc-ribbon-group"><div class="dc-ribbon-group-body">
+                <label class="dc-view-toggle"><input type="checkbox" id="dcGridToggle" checked> نمایش شبکه</label>
+                <label class="dc-view-toggle"><input type="checkbox" id="dcLabelsToggle" checked> برچسب‌ها</label>
+                <label class="dc-view-toggle">کیفیت <select id="dcQuality"><option value="auto">خودکار</option><option value="high">بالا</option><option value="low">پایین</option></select></label>
+              </div><span>نمای صحنه</span></div>
+            </section>
+            <section class="dc-ribbon-page" role="tabpanel" data-dc-ribbon-page="analysis" hidden>
+              <div class="dc-ribbon-group"><div class="dc-ribbon-group-body">
+                <button type="button" class="dc-ribbon-command" data-dc-bottom-tab="table"><b>▤</b><span>جدول داده</span></button>
+                <button type="button" class="dc-ribbon-command" data-dc-bottom-tab="chart"><b>⌁</b><span>نمودار V-I</span></button>
+                <button type="button" class="dc-ribbon-command" data-dc-bottom-tab="theory"><b>ƒ</b><span>محاسبهٔ تئوری</span></button>
+                <button type="button" class="dc-ribbon-command" data-dc-bottom-tab="explanation"><b>i</b><span>توضیح آزمایش</span></button>
+              </div><span>تحلیل و آموزش</span></div>
+            </section>
+            <section class="dc-ribbon-page" role="tabpanel" data-dc-ribbon-page="context" hidden>
+              <div class="dc-ribbon-group"><div class="dc-ribbon-group-body" data-dc-slot="context"></div><span>تنظیمات قطعهٔ انتخاب‌شده</span></div>
+            </section>
+          </div>
+        </section>
+        <div class="dc-command-staging" aria-hidden="true">
+          <div class="dc-toolbar" role="toolbar" aria-label="فرمان‌های اصلی DC">
           <select id="dcExperiments" aria-label="آزمایش‌های آماده">
             <option value="">آزمایش‌های آماده (مرحله ۵)</option>
             <option value="ohm">قانون اهم</option>
@@ -223,6 +278,7 @@
           <button class="dc-btn" id="dcImportButton">ورود JSON</button>
           <input class="dc-hidden-input" id="dcImportFile" type="file" accept="application/json,.json">
           <button class="dc-btn dc-danger" id="dcClear">پاک کردن میز</button>
+        </div>
         </div>
         <div class="dc-layout">
           <aside class="dc-panel dc-palette-panel">
@@ -264,7 +320,7 @@
             </div>
             <div class="dc-stage-wrap" id="dcStageWrap">
               <div class="dc-camera-presets"><button class="dc-btn" id="dcViewTop" type="button">نمای از بالا</button><button class="dc-btn" id="dcViewPerspective" type="button">نمای پرسپکتیو</button><button class="dc-btn" id="dcViewReset" type="button">بازنشانی دوربین</button><button class="dc-btn" id="dcViewFocus" type="button">تمرکز روی قطعه</button></div>
-              <svg class="dc-stage dc-svg-fallback" id="dcSvg" viewBox="0 0 1200 760" role="img" aria-label="میز سه‌بعدی‌نما برای مدار DC">
+              <svg class="dc-stage dc-svg-fallback" id="dcSvg" viewBox="0 0 1200 1120" role="img" aria-label="میز سه‌بعدی‌نما برای مدار DC">
                 <defs></defs><g id="dcScene"></g>
               </svg>
               <div class="dc-toast" id="dcToast"></div>
@@ -324,6 +380,7 @@
     }
   }
   </script>
+  <script src="dc/dc-workbench-ui.js"></script>
   <script src="catalog.js"></script>
   <script type="module" src="dc/dc-instruments.js"></script>
   <script type="module" src="dc/dc-lab.js"></script>
