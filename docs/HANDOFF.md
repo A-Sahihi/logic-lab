@@ -128,3 +128,13 @@
 - خروجی‌های موقت تولیدشده توسط تست‌ها از فایل‌های تصویری/داده‌ای قدیمی restore شدند؛ فقط اسکرین‌شات‌های جدید این پروژه نگه داشته شدند.
 - وضعیت تست کامل 47تایی: INCOMPLETE؛ به علت timeout در چند runner قدیمی، PASS کلی اعلام نمی‌شود.
 - مرحله ۷ تکمیل شد؛ گام بعدی: بازبینی diff، commit نهایی، ایجاد Pull Request به main بدون merge.
+
+## تحویل Pull Request
+- PR #4: https://github.com/A-Sahihi/logic-lab/pull/4
+- عنوان: Professionalize DC workbench and rebuild 3D equipment
+- Head: feat/dc-workbench-ui @ 84cff431ebb6a0bbad93c06e3b80f0d8f24c452a
+- Base: main @ 44da3d32da117a77a0c7419533e4833d6178140d
+- وضعیت هنگام ایجاد: OPEN، MERGED=false. PR عمداً merge نشده است.
+- Branch و origin/feat/dc-workbench-ui همگام‌اند؛ main و origin/main بدون تغییر باقی ماندند.
+- PR شامل تاریخچه قبلی شاخه نیز هست؛ مجموع diff نسبت به main در زمان ایجاد PR برابر 126 فایل، 1688 additions و 95 deletions بود.
+- محدودیت نهایی: چند runner قدیمی به سقف 60 ثانیه رسیدند؛ خروجی ناقص آن‌ها در بالا تفکیک شده است. Full suite PASS ادعا نمی‌شود.
