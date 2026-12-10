@@ -2084,3 +2084,155 @@ body[data-site-theme="dark"] #canvas3d,body[data-site-theme="dark"] #dcStageWrap
 /* Larger shared 3D work surface, matching the DC bench proportions. */
 #tab-simulator .board-stage{height:640px;min-height:560px}
 @media(max-width:700px){#tab-simulator .board-stage{height:62svh;min-height:480px;max-height:660px}}
+
+/* Site polish: glass surfaces and welcome gate, built on the shared --site-* tokens */
+body {
+  --accent: var(--site-accent);
+  --accent-strong: var(--site-accent);
+  --accent-glow: color-mix(in srgb, var(--site-accent) 38%, transparent);
+  --glass-bg: color-mix(in srgb, var(--site-surface) 68%, transparent);
+  --glass-bg-strong: color-mix(in srgb, var(--site-surface) 88%, transparent);
+  --glass-border: color-mix(in srgb, var(--site-text) 12%, transparent);
+  --glass-shadow: 0 20px 60px color-mix(in srgb, #000 22%, transparent);
+  --glass-blur: 18px;
+}
+
+body.gate-open {
+  overflow: hidden;
+}
+
+.welcome-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  overflow: hidden;
+  background: var(--site-bg);
+  transition: opacity 0.45s ease;
+}
+
+.welcome-gate.is-leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.welcome-gate.is-closed {
+  display: none;
+}
+
+.welcome-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.welcome-blob-a {
+  width: 46vmax;
+  height: 46vmax;
+  background: var(--site-accent);
+  top: -12vmax;
+  right: -10vmax;
+}
+
+.welcome-blob-b {
+  width: 40vmax;
+  height: 40vmax;
+  background: var(--site-muted);
+  bottom: -14vmax;
+  left: -12vmax;
+}
+
+.welcome-card {
+  position: relative;
+  width: min(460px, 100%);
+  padding: 40px 32px 36px;
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  text-align: center;
+  border-radius: 24px;
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  animation: welcome-rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.welcome-logo {
+  width: 112px;
+  height: 112px;
+  object-fit: cover;
+  border-radius: 24px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+}
+
+.welcome-card h1 {
+  font-size: 1.45rem;
+  font-weight: 800;
+  line-height: 1.6;
+  color: var(--site-text);
+}
+
+.welcome-desc {
+  font-size: 0.95rem;
+  line-height: 1.9;
+  color: var(--site-muted);
+}
+
+.welcome-enter {
+  margin-top: 8px;
+  padding: 12px 40px;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 700;
+  color: #1a1405;
+  cursor: pointer;
+  background: linear-gradient(135deg, var(--accent-strong), color-mix(in srgb, var(--accent) 80%, #fff));
+  box-shadow: 0 10px 28px var(--accent-glow);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.welcome-enter:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 34px var(--accent-glow);
+}
+
+.welcome-enter:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+
+@keyframes welcome-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome-card,
+  .welcome-enter,
+  .welcome-gate {
+    animation: none;
+    transition: none;
+  }
+}
+
+.topbar,
+.panel-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  border-color: var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}

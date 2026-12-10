@@ -14,6 +14,16 @@
   <link rel="icon" href="data:,">
 </head>
 <body>
+  <div class="welcome-gate" id="welcomeGate" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+    <span class="welcome-blob welcome-blob-a" aria-hidden="true"></span>
+    <span class="welcome-blob welcome-blob-b" aria-hidden="true"></span>
+    <div class="welcome-card">
+      <img class="welcome-logo" src="assets/logo-sahihi.jpg" alt="لوگوی آزمایشگاه مجازی مدار منطقی" />
+      <h1 id="welcomeTitle">آزمایشگاه مجازی مدار منطقی</h1>
+      <p class="welcome-desc">شبیه‌ساز بردبرد، کاتالوگ قطعات و آزمایشگاه مدار الکتریکی سه‌بعدی</p>
+      <button type="button" class="welcome-enter" id="welcomeEnter">ورود به سایت</button>
+    </div>
+  </div>
   <header class="topbar">
     <div class="brand brand-wordmark"><h1>Logic Lab</h1></div>
 
@@ -330,5 +340,21 @@
   <script type="module" src="dc/dc-education.js"></script>
   <script type="module" src="help.js"></script>
   <script type="module" src="simulator3d.js"></script>
+  <script>
+    (() => {
+      const gate = document.getElementById('welcomeGate');
+      const enter = document.getElementById('welcomeEnter');
+      if (!gate || !enter) return;
+      document.body.classList.add('gate-open');
+      enter.focus();
+      const close = () => {
+        if (gate.classList.contains('is-leaving')) return;
+        gate.classList.add('is-leaving');
+        document.body.classList.remove('gate-open');
+        setTimeout(() => gate.classList.add('is-closed'), 500);
+      };
+      enter.addEventListener('click', close);
+    })();
+  </script>
 </body>
 </html>
