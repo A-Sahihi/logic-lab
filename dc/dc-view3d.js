@@ -255,12 +255,29 @@ export function createDCView3D(stage, api) {
     addContactShadow(g,width+2,depth+4);objectGroup.add(g);return g;
   }
   function makePlug(position,direction,color,wireId,stack=0){
-    const g=new THREE.Group();g.position.copy(position.clone().add(direction.clone().multiplyScalar(stack*.14)));g.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),direction);g.userData={kind:"plug",wire:wireId};
-    const sleeve=mat(color,.34,.08);const metal=mat(0xc8d1d6,.2,.88);const black=mat(0x20262b,.82,.02);
-    const pin=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.78,20),metal);pin.position.y=-.1;pin.castShadow=true;g.add(pin);
-    const collar=new THREE.Mesh(new THREE.CylinderGeometry(.37,.37,.95,24),sleeve);collar.position.y=.55;collar.castShadow=true;g.add(collar);
-    for(let i=0;i<4;i++){const rib=new THREE.Mesh(new THREE.TorusGeometry(.37,.055,8,24),sleeve);rib.rotation.x=Math.PI/2;rib.position.y=.25+i*.19;g.add(rib);}
-    const strain=new THREE.Mesh(new THREE.CylinderGeometry(.23,.34,.72,20),black);strain.position.y=1.32;g.add(strain);
+    const g=new THREE.Group();
+    g.position.copy(position.clone().add(direction.clone().multiplyScalar(stack*.18)));
+    g.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),direction);
+    g.userData={kind:"plug",wire:wireId};
+    const sleeve=physical(color,.32,.08,{clearcoat:.62,clearcoatRoughness:.18});
+    const metal=physical(0xcbd3d7,.18,.92,{clearcoat:1,clearcoatRoughness:.08});
+    const dark=mat(0x1d252b,.84,.025);
+    // Exposed banana pin, machined collar and insulated safety shroud.
+    const pin=new THREE.Mesh(new THREE.CylinderGeometry(.14,.17,.92,24),metal);pin.position.y=-.2;pin.castShadow=true;g.add(pin);
+    const tip=new THREE.Mesh(new THREE.SphereGeometry(.145,16,12),metal);tip.position.y=-.66;g.add(tip);
+    const pinGroove=new THREE.Mesh(new THREE.TorusGeometry(.16,.035,8,24),mat(0x87949a,.2,.9));pinGroove.rotation.x=Math.PI/2;pinGroove.position.y=-.38;g.add(pinGroove);
+    const collar=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.24,32),metal);collar.position.y=.34;collar.castShadow=true;g.add(collar);
+    const collarLip=new THREE.Mesh(new THREE.TorusGeometry(.4,.055,10,32),mat(0xe6ecee,.18,.92));collarLip.rotation.x=Math.PI/2;collarLip.position.y=.48;g.add(collarLip);
+    const grip=new THREE.Mesh(new THREE.CylinderGeometry(.38,.45,.78,32),sleeve);grip.position.y=.82;grip.castShadow=true;g.add(grip);
+    for(let i=0;i<5;i++){
+      const rib=new THREE.Mesh(new THREE.TorusGeometry(.405-i*.012,.052,10,32),sleeve);rib.rotation.x=Math.PI/2;rib.position.y=.53+i*.14;g.add(rib);
+    }
+    const shoulder=new THREE.Mesh(new THREE.CylinderGeometry(.34,.42,.34,28),dark);shoulder.position.y=1.38;g.add(shoulder);
+    const strain=new THREE.Mesh(new THREE.CylinderGeometry(.22,.34,.92,24),dark);strain.position.y=1.92;g.add(strain);
+    for(let i=0;i<4;i++){
+      const ring=new THREE.Mesh(new THREE.TorusGeometry(.245-i*.025,.035,8,24),dark);ring.rotation.x=Math.PI/2;ring.position.y=1.58+i*.19;g.add(ring);
+    }
+    const cableStub=new THREE.Mesh(new THREE.CylinderGeometry(.19,.24,.36,20),sleeve);cableStub.position.y=2.55;g.add(cableStub);
     wireGroup.add(g);return g;
   }
   function render(state){
@@ -281,7 +298,7 @@ export function createDCView3D(stage, api) {
       const mid=backA.clone().add(backB).multiplyScalar(.5);mid.y=Math.max(.65,Math.min(backA.y,backB.y)-.65);
       const curve=new THREE.CatmullRomCurve3([p1,start,sideA,backA,mid,backB,sideB,end,p2],false,"centripetal");
       const wireMat=physical(colors[w.color]||colors.red,.38,.02,{clearcoat:.3,clearcoatRoughness:.28});
-      const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,40,.17,10,false),wireMat);mesh.userData={kind:"wire",id:w.id};mesh.castShadow=true;mesh.receiveShadow=true;wireGroup.add(mesh);wireMap.set(w.id,mesh);
+      const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,56,.155,12,false),wireMat);mesh.userData={kind:"wire",id:w.id};mesh.castShadow=true;mesh.receiveShadow=true;wireGroup.add(mesh);wireMap.set(w.id,mesh);
       [[p1,w.from,d1],[p2,w.to,d2]].forEach(([point,terminal,direction])=>{const n=stackMap.get(terminal)||0;stackMap.set(terminal,n+1);makePlug(point,direction,colors[w.color]||colors.red,w.id,n);});
     });
     objectGroup.traverse(o=>{if(o.userData?.kind==="label")o.visible=labelsVisible;});

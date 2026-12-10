@@ -90,3 +90,12 @@
 - تست smoke Playwright: PASS؛ قطعه R1 با مقدار/تلرانس و دو ترمینال واقعی ساخته شد، مختصات ترمینال‌ها از صحنه استخراج شد، WebGL رندر غیرخالی داشت و خطای صفحه ثبت نشد.
 - تصاویر: tests/screenshots/dc-stage4-resistor-close.png و dc-stage4-resistor-perspective.png.
 - مرحله ۴ commit/push مستقل شد. گام بعدی: سیم‌های انعطاف‌پذیر و فیش‌های banana با مسیرهای نرم و جزئیات ایمن.
+
+## مرحله ۵ — سیم‌ها و فیش‌های اتصال
+- فایل مدل تغییرکرده: dc/dc-view3d.js.
+- فیش موزی از نو با پین فلزی، نوک گرد، شیار تماس، collar فلزی، لبه machined، روکش عایق رنگی، حلقه‌های grip، محافظ strain-relief و stub کابل ساخته شد.
+- مسیر سیم با CatmullRom و TubeGeometry نرم‌تر شد؛ تعداد قطعات منحنی 56 و شعاع روکش 0.155 واحد است.
+- شناسه wire/plug و رفتار انتخاب، حذف با کلیک راست و اتصال به ترمینال‌ها حفظ شدند.
+- تست smoke Playwright: PASS؛ یک سیم WTEST بین دو قطعه ساخته شد، مسیر wire در projection و raycast با kind=wire شناسایی شد، رندر WebGL غیرخالی و خطای صفحه صفر بود.
+- تصویر: tests/screenshots/dc-stage5-wire-plug-close.png.
+- مرحله ۵ commit/push مستقل شد. گام بعدی: نورپردازی، میز، دوربین و چیدمان خودکار.
