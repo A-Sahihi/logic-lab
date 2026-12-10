@@ -47,6 +47,7 @@ import { createDCView3D } from "./dc-view3d.js";
     el.classList.add("dc-show");
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => el.classList.remove("dc-show"), 2200);
+    window.dispatchEvent(new CustomEvent("dc:status-change",{detail:{message}}));
   };
   const snapshot = () => ({
     components:clone(state.components), wires:clone(state.wires),
@@ -814,6 +815,7 @@ import { createDCView3D } from "./dc-view3d.js";
       if (button.dataset.inspectorAction==="delete") deleteComponent(c.id);
       if (button.dataset.inspectorAction==="rotate") {pushHistory();c.rotation=((Number(c.rotation)||0)+90)%360;solveAndRender();}
     }));
+    window.dispatchEvent(new Event("dc:state-change"));
   }
   function renderInspectorLiveLabels() {
     const rows=[...$("dcInspector").querySelectorAll(".dc-field")].filter(row=>row.querySelector('input[type="range"]'));
@@ -1066,8 +1068,25 @@ import { createDCView3D } from "./dc-view3d.js";
     if(event.key==="Escape"){wireStart=null;selectedWireId=null;render();}
   });
 
+  function getLiveGuide(){
+    const parts=state.components,psu=parts.find(c=>c.type==="psu"),resistor=parts.find(c=>c.type==="resistor"),meters=parts.filter(c=>c.type.startsWith("meter")),selected=componentById(state.selectedId),diagnostics=state.solverResult?.diagnostics;
+    if(wireStart)return {title:"انتخاب ترمینال مقصد",message:"ترمینال شروع انتخاب شده است. برای تکمیل اتصال، ترمینال مقصد را روی قطعهٔ دیگر انتخاب کنید.",steps:["قطبیت و نوع ترمینال را بررسی کنید.","از اتصال کوتاه خروجی منبع جلوگیری کنید.","برای لغو اتصال، کلید Escape را بزنید."]};
+    if(selectedWireId)return {title:"سیم انتخاب شده",message:"سیم انتخاب شده است؛ می‌توانید رنگ یا مسیر را بررسی کنید یا آن را حذف کنید.",steps:["برای حذف سیم، Delete را بزنید.","برای ساخت اتصال جدید، یک ترمینال را انتخاب کنید."]};
+    if(!parts.length)return {title:"شروع آزمایش",message:"میز هنوز خالی است. ابتدا منبع تغذیه و قطعهٔ مورد آزمایش را اضافه کنید.",steps:["تب درج را باز کنید.","منبع تغذیه را اضافه کنید.","مقاومت یا قطعهٔ موردنیاز آزمایش را اضافه کنید."]};
+    if(!psu)return {title:"افزودن منبع تغذیه",message:"در مدار منبع تغذیه‌ای وجود ندارد؛ برای راه‌اندازی مدار ابتدا یک منبع اضافه کنید.",steps:["تب درج را باز کنید.","GPS-2303 را روی میز قرار دهید.","ولتاژ و محدودکنندهٔ جریان را پیش از روشن‌کردن بررسی کنید."]};
+    if(!resistor)return {title:"افزودن بار مدار",message:"منبع تغذیه اضافه شده، اما هنوز مقاومت یا بار آزمایش وجود ندارد.",steps:["یک مقاومت از تب درج اضافه کنید.","مقدار مقاومت را پیش از درج انتخاب کنید.","دو ترمینال مقاومت را به مدار وصل کنید."]};
+    if(!state.wires.length)return {title:"تکمیل سیم‌کشی",message:"قطعات روی میز هستند اما هنوز اتصالی ثبت نشده است.",steps:["ترمینال اول را انتخاب کنید.","ترمینال مقصد را انتخاب کنید.","برای اندازه‌گیری جریان، مولتی‌متر را در مسیر سری قرار دهید."]};
+    if(selected?.type==="psu")return {title:"تنظیم منبع تغذیه",message:"منبع تغذیه انتخاب شده است. پیش از فعال‌کردن خروجی، ولتاژ، حالت کانال‌ها و محدودکنندهٔ جریان را بررسی کنید.",steps:["حالت Independent، Series یا Parallel را انتخاب کنید.","ولتاژ و جریان مجاز را تنظیم کنید.","پس از اطمینان از سیم‌کشی، Output را فعال کنید."]};
+    if(selected?.type?.startsWith("meter"))return {title:"اندازه‌گیری با مولتی‌متر",message:"مولتی‌متر انتخاب شده است. حالت اندازه‌گیری و سوکت پراب‌ها باید با کمیت موردنظر هماهنگ باشند.",steps:["پراب مشکی را به COM وصل کنید.","برای ولتاژ، پراب قرمز را به VΩ و دستگاه را موازی وصل کنید.","برای جریان، ورودی mA یا 10A را انتخاب و دستگاه را سری قرار دهید.","پس از اندازه‌گیری جریان، پراب قرمز را به VΩ برگردانید."]};
+    if(diagnostics?.floatingComponentCount>0)return {title:"بررسی اتصال‌های باز",message:"حل‌کننده هنوز بخشی از مدار را شناور تشخیص می‌دهد. مسیر سیم‌ها و اتصال ترمینال‌ها را بررسی کنید.",steps:["دو سر هر قطعه را بررسی کنید.","اتصال‌های رهاشده یا ترمینال اشتباه را اصلاح کنید.","پس از اصلاح، قرائت مولتی‌متر را دوباره بررسی کنید."]};
+    if(!meters.length)return {title:"افزودن ابزار اندازه‌گیری",message:"مدار سیم‌کشی شده است. برای بررسی نتیجه، یک مولتی‌متر اضافه کنید.",steps:["برای ولتاژ، مولتی‌متر را موازی ببندید.","برای جریان، مولتی‌متر را سری قرار دهید.","ورودی و رنج مناسب را انتخاب کنید."]};
+    if(!state.power)return {title:"روشن‌کردن منبع تغذیه",message:"مدار و ابزار اندازه‌گیری آماده‌اند، اما دستگاه منبع تغذیه هنوز روشن نشده است.",steps:["کلید Power منبع تغذیه را فعال کنید.","مقدار ولتاژ و محدودکنندهٔ جریان را بررسی کنید.","سپس خروجی Output را فعال کنید."]};
+    if(!state.output)return {title:"فعال‌کردن خروجی منبع",message:"مدار و ابزار اندازه‌گیری آماده‌اند، اما خروجی منبع تغذیه خاموش است.",steps:["اتصال‌ها و قطبیت را یک بار بررسی کنید.","دکمه Output منبع تغذیه را فعال کنید.","قرائت مولتی‌متر را با مقدار تئوری مقایسه کنید."]};
+    if(state.experiment)return {title:"ادامهٔ آزمایش",message:"آزمایش آماده بارگذاری شده است. مراحل و هدف آزمایش را در پنل تحلیل مرور کنید.",steps:["مراحل آزمایش را از پنل تحلیل دنبال کنید.","قرائت‌ها را در جدول ثبت داده ذخیره کنید.","در صورت نیاز نمودار V-I و محاسبهٔ تئوری را بررسی کنید."]};
+    return {title:"مدار آمادهٔ بررسی",message:"اتصال‌ها و ابزار اندازه‌گیری در دسترس‌اند. مقادیر ولتاژ و جریان را با انتظار تئوری مقایسه کنید.",steps:["قرائت مولتی‌مترها را بررسی کنید.","داده‌ها را در جدول ثبت کنید.","برای تحلیل رفتار مقاومت، نمودار V-I را باز کنید."]};
+  }
   window.dcLabAPI={
-    state,uid,terminalKeys,solveAndRender,pushHistory,setToast,componentById,sourceState,addComponent,
+    state,uid,terminalKeys,solveAndRender,pushHistory,setToast,componentById,sourceState,addComponent,getLiveGuide,
     meterDisplay:meterDisplayData,selectTerminal,cancelWire(){wireStart=null;render();},
     selectComponent(id){state.selectedId=id;renderInspector();render();},
     selectWire(id){selectedWireId=id;state.selectedId=null;setToast("سیم انتخاب شد؛ برای حذف Delete را بزنید.");},
