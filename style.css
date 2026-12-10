@@ -2084,3 +2084,540 @@ body[data-site-theme="dark"] #canvas3d,body[data-site-theme="dark"] #dcStageWrap
 /* Larger shared 3D work surface, matching the DC bench proportions. */
 #tab-simulator .board-stage{height:640px;min-height:560px}
 @media(max-width:700px){#tab-simulator .board-stage{height:62svh;min-height:480px;max-height:660px}}
+
+/* Site polish: glass surfaces and welcome gate, built on the shared --site-* tokens */
+body {
+  --accent: var(--site-accent);
+  --accent-strong: var(--site-accent);
+  --accent-glow: color-mix(in srgb, var(--site-accent) 38%, transparent);
+  --glass-bg: color-mix(in srgb, var(--site-surface) 68%, transparent);
+  --glass-bg-strong: color-mix(in srgb, var(--site-surface) 88%, transparent);
+  --glass-border: color-mix(in srgb, var(--site-text) 12%, transparent);
+  --glass-shadow: 0 20px 60px color-mix(in srgb, #000 22%, transparent);
+  --glass-blur: 18px;
+}
+
+body.gate-open {
+  overflow: hidden;
+}
+
+.welcome-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  overflow: hidden;
+  background: var(--site-bg);
+  transition: opacity 0.45s ease;
+}
+
+.welcome-gate.is-leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.welcome-gate.is-closed {
+  display: none;
+}
+
+.welcome-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.welcome-blob-a {
+  width: 46vmax;
+  height: 46vmax;
+  background: var(--site-accent);
+  top: -12vmax;
+  right: -10vmax;
+}
+
+.welcome-blob-b {
+  width: 40vmax;
+  height: 40vmax;
+  background: var(--site-muted);
+  bottom: -14vmax;
+  left: -12vmax;
+}
+
+.welcome-card {
+  position: relative;
+  width: min(460px, 100%);
+  padding: 40px 32px 36px;
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  text-align: center;
+  border-radius: 24px;
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  animation: welcome-rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.welcome-logo {
+  width: 112px;
+  height: 112px;
+  object-fit: cover;
+  border-radius: 24px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+}
+
+.welcome-card h1 {
+  font-size: 1.45rem;
+  font-weight: 800;
+  line-height: 1.6;
+  color: var(--site-text);
+}
+
+.welcome-desc {
+  font-size: 0.95rem;
+  line-height: 1.9;
+  color: var(--site-muted);
+}
+
+.welcome-enter {
+  margin-top: 8px;
+  padding: 12px 40px;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 700;
+  color: #1a1405;
+  cursor: pointer;
+  background: linear-gradient(135deg, var(--accent-strong), color-mix(in srgb, var(--accent) 80%, #fff));
+  box-shadow: 0 10px 28px var(--accent-glow);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.welcome-enter:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 34px var(--accent-glow);
+}
+
+.welcome-enter:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+
+@keyframes welcome-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome-card,
+  .welcome-enter,
+  .welcome-gate {
+    animation: none;
+    transition: none;
+  }
+}
+
+.topbar,
+.panel-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  border-color: var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+
+/* Final layout pass: viewport drawer, camera controls and ribbon, theme-aware */
+#tab-simulator .viewport-drawer {
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--glass-border);
+  color: var(--site-text);
+  backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  box-shadow: var(--glass-shadow);
+  border-radius: 16px;
+}
+#tab-simulator .drawer-section-label {
+  color: var(--site-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 8px 12px 0;
+}
+#tab-simulator .camera-controls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding: 8px 10px 10px;
+}
+#tab-simulator .camera-controls .btn {
+  width: 100%;
+  justify-content: center;
+  background: var(--site-surface-2);
+  color: var(--site-text);
+  border: 1px solid var(--site-border);
+  border-radius: 8px;
+}
+#tab-simulator .camera-controls .btn:hover,
+#tab-simulator .camera-controls .btn:focus-visible {
+  background: color-mix(in srgb, var(--site-accent) 18%, var(--site-surface-2));
+  border-color: var(--site-accent);
+  outline: none;
+}
+.ribbon-bar {
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  padding: 10px 14px;
+  min-width: 0;
+}
+.ribbon-bar .ribbon-group {
+  min-width: 0;
+  max-width: 100%;
+}
+.ribbon-bar .select-control {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Drawer controls: static grid for camera buttons, theme-aware tool rail colours */
+#tab-simulator .camera-controls,
+#tab-simulator .camera-controls .btn {
+  position: static !important;
+  inset: auto !important;
+  transform: none !important;
+  left: auto !important;
+  right: auto !important;
+  top: auto !important;
+  bottom: auto !important;
+  float: none !important;
+}
+#tab-simulator .viewport-drawer-toggle {
+  background: var(--site-surface-2);
+  color: var(--site-text);
+  border: 1px solid var(--site-border);
+}
+#tab-simulator .viewport-tool-rail .tool-btn {
+  color: var(--site-text);
+  background: var(--site-surface);
+  border: 1px solid var(--site-border);
+}
+#tab-simulator .viewport-tool-rail .tool-btn:hover,
+#tab-simulator .viewport-tool-rail .tool-btn:focus-visible,
+#tab-simulator .viewport-tool-rail .tool-btn.active {
+  color: var(--site-accent);
+  border-color: var(--site-accent);
+  background: color-mix(in srgb, var(--site-accent) 14%, var(--site-surface));
+  outline: none;
+}
+
+/* Camera buttons: one tidy wrapping row inside the drawer */
+#tab-simulator .camera-controls {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  justify-content: flex-start !important;
+  width: auto !important;
+  padding: 8px 10px 10px !important;
+}
+#tab-simulator .camera-controls .btn {
+  flex: 1 1 52px !important;
+  min-width: 46px !important;
+  height: 32px !important;
+  padding: 0 8px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin: 0 !important;
+}
+
+#tab-simulator .camera-controls {
+  flex-direction: row !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+#tab-simulator .camera-controls .btn {
+  min-height: 32px !important;
+  max-height: 34px !important;
+  flex: 0 1 auto !important;
+  width: auto !important;
+}
+
+#tab-simulator .viewport-drawer {
+  max-width: min(250px, 42%) !important;
+}
+#tab-simulator .camera-controls {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 6px !important;
+}
+#tab-simulator .camera-controls .btn {
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+#tab-simulator .viewport-drawer {
+  max-width: none !important;
+}
+#tab-simulator .camera-controls {
+  width: 156px !important;
+  flex: 0 0 156px !important;
+  min-width: 156px !important;
+}
+
+/* Site-wide background: soft light from top-right and bottom-left, per theme */
+body {
+  position: relative;
+}
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+body::before {
+  background: radial-gradient(70vmax 70vmax at 100% 0%, color-mix(in srgb, var(--site-accent) 40%, transparent), transparent 70%);
+}
+body::after {
+  background: radial-gradient(60vmax 60vmax at 0% 100%, color-mix(in srgb, var(--site-muted) 30%, transparent), transparent 70%);
+}
+body[data-site-theme="dark"]::before {
+  background: radial-gradient(70vmax 70vmax at 100% 0%, color-mix(in srgb, var(--site-accent) 34%, transparent), transparent 70%);
+}
+body[data-site-theme="dark"]::after {
+  background: radial-gradient(60vmax 60vmax at 0% 100%, color-mix(in srgb, #64748b 24%, transparent), transparent 70%);
+}
+
+/* One colour source: map legacy variables used across the lab onto the theme tokens */
+body {
+  --text: var(--site-text);
+  --text-muted: var(--site-muted);
+  --bg: var(--site-bg);
+  --surface: var(--site-surface);
+  --surface-2: var(--site-surface-2);
+  --border: var(--site-border);
+  --primary: var(--site-accent);
+  color: var(--site-text);
+}
+.topbar .brand-wordmark h1,
+.topbar .brand h1 {
+  color: var(--site-text);
+}
+.topbar .tab-btn {
+  color: var(--site-muted);
+}
+.topbar .tab-btn.active {
+  color: #1a1405;
+  background: var(--site-accent);
+}
+.topbar .header-help-btn,
+.topbar .theme-picker-trigger {
+  color: var(--site-text);
+}
+
+/* Pseudo full-screen (phones, or browsers without element fullscreen) */
+.is-pseudo-fullscreen {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2500 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  overflow: auto !important;
+  margin: 0 !important;
+  padding: 8px !important;
+  background: var(--site-bg) !important;
+  display: flex !important;
+}
+.is-pseudo-fullscreen > * {
+  min-width: 0;
+}
+
+/* Full-screen toggle, small and bottom-left inside each 3D stage */
+.fs-toggle-btn {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  z-index: 40;
+  width: 30px;
+  height: 30px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--site-border);
+  border-radius: 8px;
+  background: var(--glass-bg-strong);
+  color: var(--site-text);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+}
+.fs-toggle-btn:hover,
+.fs-toggle-btn:focus-visible {
+  border-color: var(--site-accent);
+  color: var(--site-accent);
+  outline: none;
+}
+
+@media (max-width: 600px) {
+  #tab-simulator .viewport-drawer {
+    transform: translateY(-50%) scale(0.78);
+    transform-origin: left center;
+  }
+}
+
+/* Catalog: theme tokens instead of fixed blue badges and card colours */
+.catalog-card {
+  background: var(--site-surface) !important;
+  border-color: var(--site-border) !important;
+  color: var(--site-text) !important;
+}
+.catalog-card h3 {
+  color: var(--site-text) !important;
+}
+.catalog-card p,
+.catalog-card .spec-line {
+  color: var(--site-muted) !important;
+}
+.cat-badge {
+  background: color-mix(in srgb, var(--site-accent) 16%, transparent) !important;
+  color: color-mix(in srgb, var(--site-text) 72%, var(--site-accent)) !important;
+  border: 1px solid color-mix(in srgb, var(--site-accent) 35%, transparent) !important;
+}
+
+/* Help dialog: theme tokens so text is readable in both themes */
+.help-dialog {
+  background: var(--site-surface) !important;
+  color: var(--site-text) !important;
+  border: 1px solid var(--site-border) !important;
+}
+.help-header {
+  background: var(--site-surface-2) !important;
+  color: var(--site-text) !important;
+  border-bottom: 1px solid var(--site-border) !important;
+}
+.help-header h2 {
+  color: var(--site-text) !important;
+}
+.help-close {
+  color: var(--site-text) !important;
+  background: var(--site-surface) !important;
+  border: 1px solid var(--site-border) !important;
+}
+.help-dialog input {
+  background: var(--site-surface-2) !important;
+  color: var(--site-text) !important;
+  border-color: var(--site-border) !important;
+}
+.help-dialog input::placeholder {
+  color: var(--site-muted) !important;
+}
+.help-dialog button {
+  color: var(--site-text) !important;
+  background: var(--site-surface-2) !important;
+  border-color: var(--site-border) !important;
+}
+.help-dialog h3,
+.help-dialog h4,
+.help-dialog p,
+.help-dialog li,
+.help-dialog ol,
+.help-dialog span {
+  color: var(--site-text) !important;
+}
+.help-dialog .help-hint,
+.help-dialog small {
+  color: var(--site-muted) !important;
+}
+
+/* Final readability pass for the simulator ribbon in both site themes. */
+#tab-simulator .ribbon-group {
+  border-inline-end-color: var(--site-border);
+}
+#tab-simulator .ribbon-group-title {
+  color: var(--site-muted) !important;
+  font-weight: 700;
+}
+#tab-simulator .ribbon-group .select-control {
+  background: var(--site-surface-2) !important;
+  color: var(--site-text) !important;
+  border-color: var(--site-border) !important;
+}
+#tab-simulator .ribbon-group .btn-danger-outline {
+  color: var(--site-text) !important;
+  background: color-mix(in srgb, #ef4444 9%, var(--site-surface)) !important;
+  border-color: color-mix(in srgb, #ef4444 38%, var(--site-border)) !important;
+}
+#tab-simulator .ribbon-group .btn-danger-outline:hover {
+  background: color-mix(in srgb, #ef4444 16%, var(--site-surface)) !important;
+}
+
+/* Theme-aware navigation contrast: avoid the fixed beige nav in dark mode. */
+.topbar .main-tabs {
+  background: var(--site-surface-2) !important;
+  border-color: var(--site-border) !important;
+}
+.topbar .tab-btn {
+  color: var(--site-text) !important;
+}
+.topbar .tab-btn.active {
+  color: #1a1405 !important;
+  background: var(--site-accent) !important;
+  box-shadow: 0 2px 8px rgba(0,0,0,.12);
+}
+
+/* DC workbench ribbon: use the same readable theme palette without changing layout. */
+#tab-dc .dc-quick-access {
+  background: var(--site-surface-2) !important;
+  border-color: var(--site-border) !important;
+}
+#tab-dc .dc-quick-brand,
+#tab-dc .dc-ribbon-group > span,
+#tab-dc .dc-ribbon-note,
+#tab-dc .dc-view-toggle {
+  color: var(--site-muted) !important;
+}
+#tab-dc .dc-ribbon-tabs,
+#tab-dc .dc-ribbon-pages {
+  background: var(--site-surface-2) !important;
+  border-color: var(--site-border) !important;
+}
+#tab-dc .dc-ribbon-tab {
+  color: var(--site-text) !important;
+}
+#tab-dc .dc-ribbon-tab:hover {
+  color: var(--site-text) !important;
+  background: color-mix(in srgb, var(--site-accent) 9%, var(--site-surface)) !important;
+}
+#tab-dc .dc-ribbon-tab.is-active {
+  color: #1a1405 !important;
+  border-bottom-color: var(--site-accent) !important;
+  background: var(--site-accent) !important;
+}
+#tab-dc .dc-ribbon-group {
+  border-inline-start-color: var(--site-border) !important;
+}
+#tab-dc .dc-ribbon-command {
+  color: var(--site-text) !important;
+}
+#tab-dc .dc-ribbon-command b {
+  color: var(--site-text) !important;
+  background: color-mix(in srgb, var(--site-accent) 17%, var(--site-surface)) !important;
+}
+#tab-dc .dc-ribbon-group-body select {
+  color: var(--site-text) !important;
+  background: var(--site-surface) !important;
+  border-color: var(--site-border) !important;
+}

@@ -358,13 +358,13 @@ const CATALOG_ITEMS = [
     spec: 'کد رنگی ۱۰kΩ: قهوه‌ای-مشکی-نارنجی'
   },
   // DC workbench components
-  { lab:'dc', category:'psu', badge:'DC PSU', title:'GPS-2303 bench power supply', desc:'Dual-channel bench supply with adjustable voltage and current limit.', spec:'DC output | independent, series and parallel modes' },
-  { lab:'dc', category:'meter', badge:'Digital multimeter', title:'MS8200G multimeter', desc:'Measures voltage, current and resistance in DC experiments.', spec:'COM, V/Ω and mA/10A input sockets' },
-  { lab:'dc', category:'meter', badge:'Digital multimeter', title:'MS8200C multimeter', desc:'Digital multimeter for electrical measurements.', spec:'Select measurement mode and matching input socket' },
-  { lab:'dc', category:'meter', badge:'Digital multimeter', title:'DT-9205A multimeter', desc:'Voltage, current and resistance measurement.', spec:'Black probe in COM; red probe in the matching input' },
-  { lab:'dc', category:'resistor', badge:'Electrical resistor', title:'Axial and ceramic resistor', desc:'Limits current, creates voltage drop and supports Ohm law experiments.', spec:'Resistance unit: ohm (Ω)' },
-  { lab:'dc', category:'wire', badge:'Leads and connectors', title:'Banana plugs and test leads', desc:'Connects supply, meters and circuit elements while preserving polarity.', spec:'Wire color identifies the lead; verify terminal polarity' },
-  { lab:'dc', category:'meter', badge:'Meter accessories', title:'Multimeter probes and terminals', desc:'Connects measurement inputs to circuit points.', spec:'For current measurement, connect the meter in series' }
+  { lab:'dc', category:'psu', badge:'منبع تغذیه DC', title:'منبع تغذیه آزمایشگاهی GPS-2303', desc:'منبع تغذیه رومیزی دو کاناله با ولتاژ قابل تنظیم و محدودکنندهٔ جریان.', spec:'خروجی DC | حالت‌های مستقل، سری و موازی' },
+  { lab:'dc', category:'meter', badge:'مولتی‌متر دیجیتال', title:'مولتی‌متر MS8200G', desc:'اندازه‌گیری ولتاژ، جریان و مقاومت در آزمایش‌های DC.', spec:'ورودی‌های COM، V/Ω و mA/10A' },
+  { lab:'dc', category:'meter', badge:'مولتی‌متر دیجیتال', title:'مولتی‌متر MS8200C', desc:'مولتی‌متر دیجیتال برای اندازه‌گیری‌های الکتریکی.', spec:'انتخاب حالت اندازه‌گیری و ورودی متناظر' },
+  { lab:'dc', category:'meter', badge:'مولتی‌متر دیجیتال', title:'مولتی‌متر DT-9205A', desc:'اندازه‌گیری ولتاژ، جریان و مقاومت.', spec:'پراب مشکی در COM؛ پراب قرمز در ورودی متناظر' },
+  { lab:'dc', category:'resistor', badge:'مقاومت الکتریکی', title:'مقاومت محوری و سرامیکی', desc:'جریان را محدود می‌کند، افت ولتاژ ایجاد می‌کند و در آزمایش قانون اهم به کار می‌رود.', spec:'واحد مقاومت: اهم (Ω)' },
+  { lab:'dc', category:'wire', badge:'سیم و اتصالات', title:'فیش موزی و سیم‌های آزمایشگاهی', desc:'منبع تغذیه، مولتی‌متر و قطعات مدار را وصل می‌کند و قطبیت را حفظ می‌کند.', spec:'رنگ سیم نشان‌دهندهٔ کاربرد است؛ قطبیت ترمینال‌ها را بررسی کنید' },
+  { lab:'dc', category:'meter', badge:'لوازم اندازه‌گیری', title:'پراب‌ها و ترمینال‌های مولتی‌متر', desc:'ورودی‌های اندازه‌گیری را به نقاط مدار متصل می‌کند.', spec:'برای اندازه‌گیری جریان، مولتی‌متر را سری ببندید' }
 
 ];
 
