@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { initTabManager } from './tab-manager.js';
 
 // ============================================================
@@ -315,7 +316,6 @@ document.addEventListener('DOMContentLoaded', () => {
   initTabManager();
   initSidebarControls();
   initSidebarCardToggles();
-  initWorkspacePanel();
   initViewportDrawers();
   init3DScene();
   build3DBreadboard();
@@ -456,51 +456,6 @@ function initCameraRails() {
   bindRail(vertical, 'vertical');
 }
 
-function initWorkspacePanel() {
-  const section = document.getElementById('tab-simulator');
-  const sidebar = section?.querySelector('.sidebar');
-  const position = document.getElementById('sidebarDockPosition');
-  const collapse = document.getElementById('sidebarCollapseBtn');
-  if (!section || !sidebar || !position || !collapse) return;
-
-  const directions = {
-    top: { closed: '↑', open: '↓', name: 'بالا' },
-    bottom: { closed: '↓', open: '↑', name: 'پایین' },
-    right: { closed: '→', open: '←', name: 'راست' },
-    left: { closed: '←', open: '→', name: 'چپ' }
-  };
-
-  const applyPosition = (value) => {
-    const safeValue = directions[value] ? value : 'top';
-    section.classList.remove('dock-top', 'dock-bottom', 'dock-left', 'dock-right');
-    section.classList.add('dock-' + safeValue);
-    position.value = safeValue;
-    const stateKey = 'logicLabSidebarCollapsed';
-    const collapsed = section.classList.contains('sidebar-collapsed');
-    collapse.querySelector('span').textContent = collapsed ? directions[safeValue].open : directions[safeValue].closed;
-    collapse.setAttribute('aria-label', (collapsed ? 'باز کردن پنل از سمت ' : 'جمع کردن پنل به سمت ') + directions[safeValue].name);
-    collapse.setAttribute('aria-expanded', String(!collapsed));
-    collapse.title = collapse.getAttribute('aria-label');
-    try { localStorage.setItem('logicLabSidebarDock', safeValue); } catch (_) {}
-  };
-
-  let savedPosition = 'top';
-  try { savedPosition = localStorage.getItem('logicLabSidebarDock') || 'top'; } catch (_) {}
-  let savedCollapsed = false;
-  try { savedCollapsed = localStorage.getItem('logicLabSidebarCollapsed') === 'true'; } catch (_) {}
-  if (savedCollapsed) section.classList.add('sidebar-collapsed');
-  applyPosition(savedPosition);
-
-  position.addEventListener('change', () => applyPosition(position.value));
-  collapse.addEventListener('click', () => {
-    section.classList.toggle('sidebar-collapsed');
-    const collapsed = section.classList.contains('sidebar-collapsed');
-    try { localStorage.setItem('logicLabSidebarCollapsed', String(collapsed)); } catch (_) {}
-    applyPosition(position.value);
-    requestAnimationFrame(onWindowResize);
-  });
-}
-
 function initSidebarCardToggles() {
   const cards = document.querySelectorAll('#tab-simulator .sidebar .panel-card');
   cards.forEach((card, index) => {
@@ -539,8 +494,7 @@ function initSidebarCardToggles() {
 
 function initViewportDrawers() {
   const drawers = [
-    { id: 'toolDrawer', buttonId: 'toolDrawerToggle', key: 'logicLabToolDrawerOpen' },
-    { id: 'cameraDrawer', buttonId: 'cameraDrawerToggle', key: 'logicLabCameraDrawerOpen' }
+    { id: 'toolDrawer', buttonId: 'toolDrawerToggle', key: 'logicLabToolDrawerOpen' }
   ];
   drawers.forEach(({ id, buttonId, key }) => {
     const drawer = document.getElementById(id);
@@ -554,10 +508,10 @@ function initViewportDrawers() {
     const apply = () => {
       drawer.classList.toggle('is-collapsed', !open);
       button.setAttribute('aria-expanded', String(open));
-      const label = id === 'toolDrawer' ? 'کشوی ابزارها' : 'کشوی نمای دوربین';
+      const label = 'کشوی ابزارها';
       button.title = (open ? 'بستن ' : 'باز کردن ') + label;
       const chevron = button.querySelector('.drawer-chevron');
-      if (chevron) chevron.textContent = id === 'toolDrawer' ? (open ? '‹' : '›') : (open ? '›' : '‹');
+      if (chevron) chevron.textContent = open ? '‹' : '›';
     };
     apply();
     button.addEventListener('click', () => {
@@ -757,17 +711,35 @@ function init3DScene() {
   dirLight.shadow.camera.bottom = -15;
   scene.add(dirLight);
 
-  // Lab Workbench Grid
-  const benchGeo = new THREE.PlaneGeometry(90, 60);
-  const benchMat = new THREE.MeshStandardMaterial({ color: 0x0b1220, roughness: 0.9 });
+  // Shared Sahihi workbench: warm rounded timber surface, matching the DC lab.
+  const woodCanvas = document.createElement('canvas');
+  woodCanvas.width = 512; woodCanvas.height = 512;
+  const woodContext = woodCanvas.getContext('2d');
+  woodContext.fillStyle = '#b18a62'; woodContext.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 950; i++) {
+    const y = Math.random() * 512;
+    woodContext.strokeStyle = i % 7 === 0 ? 'rgba(255,230,196,.24)' : 'rgba(72,48,28,.055)';
+    woodContext.lineWidth = Math.random() * 1.4 + .25;
+    woodContext.beginPath();
+    woodContext.moveTo(0, y);
+    woodContext.bezierCurveTo(140, y + Math.random() * 5 - 2, 340, y + Math.random() * 5 - 2, 512, y + Math.random() * 5 - 2);
+    woodContext.stroke();
+  }
+  const benchWood = new THREE.CanvasTexture(woodCanvas);
+  benchWood.colorSpace = THREE.SRGBColorSpace;
+  benchWood.wrapS = benchWood.wrapT = THREE.RepeatWrapping;
+  benchWood.repeat.set(2, 1);
+  const benchGeo = new RoundedBoxGeometry(84, .9, 68, 6, .32);
+  const benchMat = new THREE.MeshStandardMaterial({ color: 0xb58a61, map: benchWood, roughness: .48, metalness: .015 });
   const bench = new THREE.Mesh(benchGeo, benchMat);
-  bench.rotation.x = -Math.PI / 2;
-  bench.position.y = -0.35;
+  bench.position.y = -.45;
+  bench.castShadow = true;
   bench.receiveShadow = true;
   scene.add(bench);
 
-  const gridHelper = new THREE.GridHelper(80, 40, 0x1e293b, 0x162033);
-  gridHelper.position.y = -0.34;
+  const gridHelper = new THREE.GridHelper(84, 42, 0x74604f, 0x59483d);
+  gridHelper.position.y = .012;
+  gridHelper.visible = false;
   scene.add(gridHelper);
 
   boardGroup = new THREE.Group();
@@ -963,9 +935,9 @@ function build3DBreadboard() {
 
   // Scale the initial camera distance for both compact and extra-wide boards.
   const verticalHalfFov = THREE.MathUtils.degToRad(camera.fov / 2);
-  const fitDistance = boardWidth / (2 * Math.tan(verticalHalfFov) * Math.max(camera.aspect, 0.45));
+  const fitDistance = Math.max(boardWidth, 84) / (2 * Math.tan(verticalHalfFov) * Math.max(camera.aspect, 0.45));
   const cameraDistance = Math.max(14, fitDistance * 1.12);
-  controls.maxDistance = Math.max(42, boardWidth * 3.2);
+  controls.maxDistance = Math.max(150, boardWidth * 3.2);
   setCameraView(0, cameraDistance * 0.62, cameraDistance * 0.78);
 }
 

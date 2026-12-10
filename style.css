@@ -1982,7 +1982,6 @@ body {
 /* Shared theme tokens */
 :root{--site-bg:#f5f7fb;--site-surface:#fff;--site-surface-2:#edf1f6;--site-text:#172033;--site-muted:#64748b;--site-border:#d6deea;--site-accent:#b68a3b}
 body[data-site-theme="dark"]{color-scheme:dark;--site-bg:#11151d;--site-surface:#1b2330;--site-surface-2:#242e3d;--site-text:#e8edf5;--site-muted:#a8b4c5;--site-border:#394658;--site-accent:#d7ad5d}
-body[data-site-theme="gray"]{color-scheme:light;--site-bg:#e7e9ec;--site-surface:#f3f4f5;--site-surface-2:#dfe2e6;--site-text:#262b33;--site-muted:#626b76;--site-border:#c4c9d0;--site-accent:#7b8796}
 body[data-site-theme="light"]{color-scheme:light;--site-bg:#f8f9fb;--site-surface:#fff;--site-surface-2:#f0f3f7;--site-text:#182235;--site-muted:#667085;--site-border:#dce2ea;--site-accent:#b68a3b}
 body{background:var(--site-bg);color:var(--site-text)}.topbar{background:var(--site-surface);color:var(--site-text);border-color:var(--site-border)}.brand-sahihi .subtitle{display:none!important}.main-tabs{margin-inline-start:auto;justify-content:flex-start;flex-wrap:wrap;background:transparent}
 .header-help-btn,.theme-picker-trigger{border:1px solid var(--site-border);background:var(--site-surface-2);color:var(--site-text);border-radius:9px;padding:9px 13px;font:inherit;cursor:pointer}.theme-picker{position:relative}.theme-picker-menu{position:absolute;z-index:1000;inset-block-start:calc(100% + 8px);inset-inline-end:0;min-width:130px;padding:6px;border:1px solid var(--site-border);border-radius:12px;background:var(--site-surface);box-shadow:0 12px 32px #0002}.theme-picker-menu[hidden]{display:none}.theme-picker-menu button{display:block;width:100%;text-align:start;border:0;border-radius:7px;padding:9px 10px;color:var(--site-text);background:transparent;cursor:pointer}
@@ -2003,10 +2002,10 @@ body[data-site-theme="dark"] .dc-lab,body[data-site-theme="dark"] .dc-workbench-
 .instant-guide-btn{margin-inline-start:8px;padding:8px 13px;border:1px solid hsl(var(--guide-glow-hue) 80% 58%);border-radius:9px;background:var(--site-surface);color:var(--site-text);font:inherit;font-weight:700;cursor:pointer;box-shadow:0 0 0 1px hsl(var(--guide-glow-hue) 90% 60% / .2),0 0 16px hsl(var(--guide-glow-hue) 90% 60% / .5);animation:instantGuideGlow 2.2s ease-in-out infinite alternate}
 @keyframes instantGuideGlow{from{filter:saturate(.85);box-shadow:0 0 5px hsl(var(--guide-glow-hue) 90% 60% / .25)}to{filter:saturate(1.35);box-shadow:0 0 18px hsl(var(--guide-glow-hue) 90% 60% / .7)}}
 body[data-site-theme="dark"] .topbar,body[data-site-theme="dark"] .ribbon-bar,body[data-site-theme="dark"] .panel-card,body[data-site-theme="dark"] .workspace-toolbar,body[data-site-theme="dark"] .bottom-bar,body[data-site-theme="dark"] .catalog-header{background:var(--site-surface)!important;color:var(--site-text)!important;border-color:var(--site-border)!important}
-body[data-site-theme="gray"] .topbar,body[data-site-theme="gray"] .ribbon-bar,body[data-site-theme="gray"] .panel-card,body[data-site-theme="gray"] .workspace-toolbar,body[data-site-theme="gray"] .bottom-bar,body[data-site-theme="gray"] .catalog-header{background:var(--site-surface)!important;color:var(--site-text)!important;border-color:var(--site-border)!important}
-body[data-site-theme="dark"] .tab-btn,body[data-site-theme="gray"] .tab-btn{color:var(--site-text)}
+body[data-site-theme="light"] .topbar,body[data-site-theme="light"] .ribbon-bar,body[data-site-theme="light"] .panel-card,body[data-site-theme="light"] .workspace-toolbar,body[data-site-theme="light"] .bottom-bar,body[data-site-theme="light"] .catalog-header{background:var(--site-surface)!important;color:var(--site-text)!important;border-color:var(--site-border)!important}
+body[data-site-theme="dark"] .tab-btn,body[data-site-theme="light"] .tab-btn{color:var(--site-text)}
 body[data-site-theme="dark"] .select-control,body[data-site-theme="dark"] input,body[data-site-theme="dark"] select,body[data-site-theme="dark"] textarea{background:var(--site-surface-2);color:var(--site-text);border-color:var(--site-border)}
-body[data-site-theme="gray"] .select-control,body[data-site-theme="gray"] input,body[data-site-theme="gray"] select,body[data-site-theme="gray"] textarea{background:var(--site-surface-2);color:var(--site-text);border-color:var(--site-border)}
+body[data-site-theme="light"] .select-control,body[data-site-theme="light"] input,body[data-site-theme="light"] select,body[data-site-theme="light"] textarea{background:var(--site-surface-2);color:var(--site-text);border-color:var(--site-border)}
 .help-search{width:100%;padding:11px 13px;border:1px solid var(--site-border);border-radius:9px;background:var(--site-surface);color:var(--site-text);font:inherit;margin-block:8px 14px}
 .help-topic-nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;max-height:38vh;overflow:auto}
 .help-topic-group{padding:10px;border:1px solid var(--site-border);border-radius:10px;background:var(--site-surface-2)}
@@ -2029,20 +2028,59 @@ body[data-site-theme="gray"] .select-control,body[data-site-theme="gray"] input,
 /* Extend the selected theme across both workbenches and keep help in the shared header. */
 .workspace,.app-shell,#tab-simulator,#tab-catalog,#tab-dc,.dc-lab,.dc-workbench-shell{color:var(--site-text)}
 body[data-site-theme="dark"] .app-shell,body[data-site-theme="dark"] #tab-simulator,body[data-site-theme="dark"] #tab-catalog,body[data-site-theme="dark"] #tab-dc,body[data-site-theme="dark"] .workspace{background:var(--site-bg);color:var(--site-text)}
-body[data-site-theme="gray"] .app-shell,body[data-site-theme="gray"] #tab-simulator,body[data-site-theme="gray"] #tab-catalog,body[data-site-theme="gray"] #tab-dc,body[data-site-theme="gray"] .workspace{background:var(--site-bg);color:var(--site-text)}
+body[data-site-theme="light"] .app-shell,body[data-site-theme="light"] #tab-simulator,body[data-site-theme="light"] #tab-catalog,body[data-site-theme="light"] #tab-dc,body[data-site-theme="light"] .workspace{background:var(--site-bg);color:var(--site-text)}
 body[data-site-theme="dark"] .workspace-toolbar,body[data-site-theme="dark"] .bottom-bar,body[data-site-theme="dark"] .catalog-card,body[data-site-theme="dark"] .logic-float-panel{background:var(--site-surface)!important;color:var(--site-text)!important;border-color:var(--site-border)!important}
-body[data-site-theme="gray"] .workspace-toolbar,body[data-site-theme="gray"] .bottom-bar,body[data-site-theme="gray"] .catalog-card,body[data-site-theme="gray"] .logic-float-panel{background:var(--site-surface)!important;color:var(--site-text)!important;border-color:var(--site-border)!important}
+body[data-site-theme="light"] .workspace-toolbar,body[data-site-theme="light"] .bottom-bar,body[data-site-theme="light"] .catalog-card,body[data-site-theme="light"] .logic-float-panel{background:var(--site-surface)!important;color:var(--site-text)!important;border-color:var(--site-border)!important}
 body[data-site-theme="dark"] #canvas3d,body[data-site-theme="dark"] #dcStageWrap canvas{filter:brightness(.78) saturate(.9)}
-body[data-site-theme="gray"] #canvas3d,body[data-site-theme="gray"] #dcStageWrap canvas{filter:brightness(.94) saturate(.88)}
+body[data-site-theme="light"] #canvas3d,body[data-site-theme="light"] #dcStageWrap canvas{filter:brightness(.94) saturate(.88)}
 .brand-sahihi .brand-logo{background:#fff;border-color:var(--site-accent);mix-blend-mode:normal}
 .workspace-toolbar [data-help-open],.dc-quick-access [data-help-open]{display:none!important}
 
 body[data-site-theme="dark"] .dc-stage-wrap,body[data-site-theme="dark"] .dc-palette-panel,body[data-site-theme="dark"] .dc-workspace,body[data-site-theme="dark"] .dc-bottom-dock,body[data-site-theme="dark"] .dc-status-bar{background:var(--site-surface)!important;color:var(--site-text)!important;border-color:var(--site-border)!important}
-body[data-site-theme="gray"] .dc-stage-wrap,body[data-site-theme="gray"] .dc-palette-panel,body[data-site-theme="gray"] .dc-workspace,body[data-site-theme="gray"] .dc-bottom-dock,body[data-site-theme="gray"] .dc-status-bar{background:var(--site-surface)!important;color:var(--site-text)!important;border-color:var(--site-border)!important}
+body[data-site-theme="light"] .dc-stage-wrap,body[data-site-theme="light"] .dc-palette-panel,body[data-site-theme="light"] .dc-workspace,body[data-site-theme="light"] .dc-bottom-dock,body[data-site-theme="light"] .dc-status-bar{background:var(--site-surface)!important;color:var(--site-text)!important;border-color:var(--site-border)!important}
 body[data-site-theme="dark"] .dc-ribbon-command,body[data-site-theme="dark"] .dc-btn,body[data-site-theme="dark"] .dc-part-card,body[data-site-theme="dark"] .dc-ribbon-tab{background:var(--site-surface-2)!important;color:var(--site-text)!important;border-color:var(--site-border)!important}
-body[data-site-theme="gray"] .dc-ribbon-command,body[data-site-theme="gray"] .dc-btn,body[data-site-theme="gray"] .dc-part-card,body[data-site-theme="gray"] .dc-ribbon-tab{background:var(--site-surface-2)!important;color:var(--site-text)!important;border-color:var(--site-border)!important}
-body[data-site-theme="dark"] #dcSvg,body[data-site-theme="gray"] #dcSvg{filter:brightness(.86) saturate(.88)}
+body[data-site-theme="light"] .dc-ribbon-command,body[data-site-theme="light"] .dc-btn,body[data-site-theme="light"] .dc-part-card,body[data-site-theme="light"] .dc-ribbon-tab{background:var(--site-surface-2)!important;color:var(--site-text)!important;border-color:var(--site-border)!important}
+body[data-site-theme="dark"] #dcSvg,body[data-site-theme="light"] #dcSvg{filter:brightness(.86) saturate(.88)}
 
 .dc-selection-table-wrap .dc-inspector-name .dc-component-name{display:block!important;color:var(--site-text)!important}
 /* The Sahihi mark is the logo image; keep the wordmark title clean. */
 .brand-sahihi .subtitle{display:none!important}
+
+/* Sahihi visual system: restrained glass header and unified two-theme surfaces. */
+.topbar{direction:ltr;display:flex;align-items:center;justify-content:space-between;gap:20px;position:sticky;top:10px;z-index:1200;margin:10px 14px 18px;padding:10px 16px;border:1px solid color-mix(in srgb,var(--site-border) 72%,transparent);border-radius:18px;background:color-mix(in srgb,var(--site-surface) 78%,transparent);backdrop-filter:blur(18px) saturate(135%);-webkit-backdrop-filter:blur(18px) saturate(135%);box-shadow:0 8px 26px #00000012;}
+.brand-wordmark{direction:ltr;flex:0 0 auto;min-width:0}.brand-wordmark h1{margin:0;font-family:Inter,Arial,sans-serif;font-size:1.2rem;font-weight:600;letter-spacing:-.035em;color:var(--site-text);border:0;padding:0;background:transparent;}
+.main-tabs{direction:rtl;display:flex;align-items:center;gap:7px;margin:0;min-width:0;flex:1;justify-content:flex-end;flex-wrap:wrap;}
+.tab-btn,.header-help-btn,.theme-picker-trigger{border:1px solid transparent;background:transparent;color:var(--site-muted);border-radius:11px;transition:background-color .16s ease,border-color .16s ease,color .16s ease;}
+.tab-btn:hover,.header-help-btn:hover,.theme-picker-trigger:hover{background:var(--site-surface-2);border-color:var(--site-border);color:var(--site-text)}
+.tab-btn.active{background:var(--site-surface-2);border-color:var(--site-border);color:var(--site-text);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--site-accent) 22%,transparent)}
+.theme-picker-menu{backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);background:color-mix(in srgb,var(--site-surface) 88%,transparent)}
+body[data-site-theme="dark"]{color-scheme:dark;--site-bg:#111315;--site-surface:#1a1d20;--site-surface-2:#23272b;--site-text:#e7e9eb;--site-muted:#a2a8ae;--site-border:#343a40;--site-accent:#c7a66a}
+body[data-site-theme="light"]{color-scheme:light;--site-bg:#f4f3ef;--site-surface:#fffefa;--site-surface-2:#eeede8;--site-text:#25282b;--site-muted:#6e7479;--site-border:#deded8;--site-accent:#a98243}
+body[data-site-theme="dark"] .topbar,body[data-site-theme="light"] .topbar{background:color-mix(in srgb,var(--site-surface) 78%,transparent)!important;border-color:color-mix(in srgb,var(--site-border) 78%,transparent)!important}
+body[data-site-theme="dark"] #canvas3d,body[data-site-theme="dark"] #dcStageWrap canvas{filter:brightness(.84) saturate(.92)}
+@media(max-width:760px){.topbar{top:6px;margin:6px 8px 12px;padding:9px 11px;gap:8px;flex-wrap:wrap}.brand-wordmark{width:100%;text-align:left}.brand-wordmark h1{font-size:1.05rem}.main-tabs{width:100%;justify-content:flex-start;gap:5px}.tab-btn{padding:7px 9px;font-size:.82rem}}
+@media(prefers-reduced-motion:reduce){.topbar,.tab-btn,.header-help-btn,.theme-picker-trigger{transition:none}}
+
+/* Logic Lab fixed tool drawer and compact live status strip. */
+.sidebar-dockbar{display:none!important}
+#tab-simulator{flex-direction:column!important;align-items:stretch!important}
+#tab-simulator .workspace{width:100%;min-width:0}
+#tab-simulator .workspace-toolbar,#tab-simulator .bottom-bar{display:none!important}
+#tab-simulator .logic-status-inline{display:flex;align-items:center;gap:12px;min-width:0;flex:1 1 100%;padding:4px 8px;border-top:1px solid var(--site-border);color:var(--site-muted)}
+#tab-simulator .logic-status-inline .legend{gap:9px;align-items:center}
+#tab-simulator .logic-status-inline .legend-item,#tab-simulator .logic-status-inline .board-stats{font-size:.68rem;white-space:nowrap;color:var(--site-muted)}
+#tab-simulator .logic-status-inline .board-stats{margin-inline-start:auto}
+#tab-simulator .logic-status-inline .alert-banner{padding:3px 8px;font-size:.68rem}
+#toolDrawer .drawer-toggle-label{display:none!important}
+#toolDrawer .viewport-drawer-toggle{width:34px;min-width:34px;min-height:36px;padding:0}
+#toolDrawer .drawer-section-label{font-size:.65rem;color:var(--site-muted);font-weight:700;white-space:nowrap;text-align:center}
+#toolDrawer #cameraControls{position:static;display:grid;grid-template-columns:repeat(2,36px);gap:4px;transform:none;padding:0;background:transparent;border:0;box-shadow:none}
+#toolDrawer #cameraControls .btn{min-width:36px;min-height:30px;padding:3px;font-size:.62rem}
+#toolDrawer #cameraControls .drawer-separator{display:none}
+#toolDrawer.is-collapsed #cameraControls,#toolDrawer.is-collapsed .drawer-section-label{display:none!important}
+@media(max-width:760px){#tab-simulator .logic-status-inline{gap:6px;flex-wrap:wrap;padding:4px;font-size:.62rem}#tab-simulator .logic-status-inline .legend{gap:6px}#tab-simulator .logic-status-inline .legend-item,#tab-simulator .logic-status-inline .board-stats{font-size:.61rem}#toolDrawer #cameraControls{grid-template-columns:repeat(2,32px)}#toolDrawer #cameraControls .btn{min-width:32px;min-height:28px}}
+
+@media(max-width:850px){#tab-simulator .ribbon-bar{width:100%;min-width:0;flex-wrap:wrap;justify-content:flex-start;overflow:visible}#tab-simulator .ribbon-group{min-width:0;flex:1 1 230px;max-width:100%}#tab-simulator .ribbon-group .select-control{min-width:0;max-width:100%}#tab-simulator .logic-status-inline{width:100%;min-width:0;flex:1 1 100%;flex-wrap:wrap;justify-content:flex-start}#tab-simulator .logic-status-inline .board-stats{margin-inline-start:0}}
+/* Larger shared 3D work surface, matching the DC bench proportions. */
+#tab-simulator .board-stage{height:640px;min-height:560px}
+@media(max-width:700px){#tab-simulator .board-stage{height:62svh;min-height:480px;max-height:660px}}

@@ -2,10 +2,10 @@
   const $ = (s, r=document) => r.querySelector(s);
   const $$ = (s, r=document) => [...r.querySelectorAll(s)];
   document.addEventListener('DOMContentLoaded', () => {
-    // Three site-wide themes.
+    // Two site-wide themes: dark and warm light.
     const themeButton=$('#themePickerTrigger'), themeMenu=$('#themePickerMenu');
     const savedTheme=localStorage.getItem('logicLabTheme');
-    document.body.dataset.siteTheme=['dark','gray','light'].includes(savedTheme)?savedTheme:'light';
+    document.body.dataset.siteTheme=['dark','light'].includes(savedTheme)?savedTheme:'light';
     themeButton?.addEventListener('click',()=>{const open=themeMenu.hidden;themeMenu.hidden=!open;themeButton.setAttribute('aria-expanded',String(open));});
     $$('[data-theme-choice]').forEach(b=>b.addEventListener('click',()=>{document.body.dataset.siteTheme=b.dataset.themeChoice;localStorage.setItem('logicLabTheme',b.dataset.themeChoice);themeMenu.hidden=true;themeButton?.setAttribute('aria-expanded','false');}));
     document.addEventListener('click',e=>{if(!e.target.closest('#themePicker')){if(themeMenu)themeMenu.hidden=true;themeButton?.setAttribute('aria-expanded','false');}});
@@ -45,6 +45,10 @@
       addRailButton('logicWireColorBtn','انتخاب رنگ سیم','◉',wirePanel);
       const clear=$('#clearBoardBtn');
       if(clear){const hint=document.createElement('button');hint.type='button';hint.id='instantGuideBtn';hint.className='instant-guide-btn';hint.textContent='✦ راهنمای لحظه‌ای';hint.title='راهنمای سریع وضعیت فعلی';clear.parentElement.append(hint);hint.style.setProperty('--guide-glow-hue',String(Math.floor(Math.random()*360))+'deg');hint.addEventListener('click',()=>{const willOpen=statusPanel.hidden;[bbPanel,psuPanel,wirePanel,statusPanel].forEach(p=>p.hidden=true);statusPanel.hidden=!willOpen;});}
+      const toolDrawer=document.querySelector('#toolDrawer'),cameraControls=document.querySelector('#cameraControls');
+      if(toolDrawer&&cameraControls){const separator=document.createElement('div');separator.className='drawer-separator';toolDrawer.insertBefore(separator,cameraControls);}
+      const toolbar=document.querySelector('#tab-simulator .workspace-toolbar');
+      if(toolbar){const status=document.createElement('div');status.className='logic-status-inline';status.setAttribute('aria-label','اطلاعات زنده بردبرد');const legend=toolbar.querySelector('.legend'),stats=toolbar.querySelector('#boardStats'),help=toolbar.querySelector('[data-help-open="simulator"]'),alert=document.querySelector('#alertBanner');if(legend)status.append(legend);if(stats)status.append(stats);if(help)status.append(help);if(alert)status.append(alert);document.querySelector('#tab-simulator .ribbon-bar')?.append(status);toolbar.remove();document.querySelector('#tab-simulator .bottom-bar')?.remove();}
       stage.addEventListener('click',e=>{if(e.target.closest('.logic-float-panel')||e.target.closest('.logic-rail-action'))return; if(!e.target.closest('.tool-palette'))[bbPanel,psuPanel,wirePanel,statusPanel].forEach(p=>p.hidden=true);});
       document.addEventListener('keydown',e=>{if(e.key==='Escape')[bbPanel,psuPanel,wirePanel,statusPanel].forEach(p=>p.hidden=true);});
     }

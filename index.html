@@ -15,12 +15,7 @@
 </head>
 <body>
   <header class="topbar">
-    <div class="brand brand-sahihi">
-      <img class="brand-icon brand-logo" src="assets/logo-sahihi.jpg" alt="Sahihi logo" />
-      <div class="brand-wordmark">
-        <h1>Logic Lab</h1>
-        </div>
-    </div>
+    <div class="brand brand-wordmark"><h1>Logic Lab</h1></div>
 
     <nav class="main-tabs" role="tablist" aria-label="بخش‌های آزمایشگاه">
       <button class="tab-btn active" data-tab="simulator" role="tab" aria-selected="true">
@@ -31,7 +26,7 @@
       </button>
       <button class="tab-btn" data-tab="dc" role="tab" aria-selected="false">آزمایشگاه مدار الکتریکی</button>
       <button class="header-help-btn" type="button" data-help-open="start">راهنما</button>
-      <div class="theme-picker" id="themePicker"><button class="theme-picker-trigger" id="themePickerTrigger" type="button" aria-expanded="false" aria-controls="themePickerMenu">◐ تم</button><div class="theme-picker-menu" id="themePickerMenu" hidden role="group" aria-label="انتخاب پوسته سایت"><button type="button" data-theme-choice="dark">دارک</button><button type="button" data-theme-choice="gray">خاکستری</button><button type="button" data-theme-choice="light">سفید</button></div></div>
+      <div class="theme-picker" id="themePicker"><button class="theme-picker-trigger" id="themePickerTrigger" type="button" aria-expanded="false" aria-controls="themePickerMenu">◐ تم</button><div class="theme-picker-menu" id="themePickerMenu" hidden role="group" aria-label="انتخاب پوسته سایت"><button type="button" data-theme-choice="dark">تاریک</button><button type="button" data-theme-choice="light">روشن</button></div></div>
     </nav>
 
   </header>
@@ -135,17 +130,6 @@
         </div>
       </aside>
 
-      <div class="sidebar-dockbar" aria-label="تنظیم جای پنل ابزارها">
-        <label for="sidebarDockPosition">جای پنل ابزارها</label>
-        <select id="sidebarDockPosition" class="select-control">
-          <option value="top" selected>بالا</option>
-          <option value="right">راست</option>
-          <option value="left">چپ</option>
-          <option value="bottom">پایین</option>
-        </select>
-        <button id="sidebarCollapseBtn" class="sidebar-collapse-btn" type="button" aria-expanded="true" aria-label="جمع کردن پنل">پنل را جمع کن <span aria-hidden="true">↑</span></button>
-      </div>
-
       <div class="workspace">
         <div class="workspace-toolbar">
           <button class="help-trigger" type="button" data-help-open="simulator">؟ راهنما</button>
@@ -162,7 +146,7 @@
         <div class="board-stage" id="boardStage">
           <canvas id="canvas3d"></canvas>
           <div class="viewport-drawer viewport-drawer-left" id="toolDrawer">
-            <button class="viewport-drawer-toggle" id="toolDrawerToggle" type="button" aria-expanded="true" aria-controls="toolPalette" title="باز و بسته کردن کشوی ابزارها"><span class="drawer-chevron">‹</span><span class="drawer-toggle-label">ابزارها</span></button>
+            <button class="viewport-drawer-toggle" id="toolDrawerToggle" type="button" aria-expanded="true" aria-controls="toolPalette" title="باز و بسته کردن کشوی ابزارها" aria-label="بستن کشوی ابزارها"><span class="drawer-chevron" aria-hidden="true">‹</span></button>
             <div class="tool-palette viewport-tool-rail" id="toolPalette" aria-label="ابزارهای کار با بردبرد">
               <button class="tool-btn active" data-tool="wire" title="سیم رابط / سوسماری" aria-label="سیم رابط / سوسماری"><span class="tool-symbol wire-symbol">⌁</span></button>
               <button class="tool-btn" data-tool="switch" title="کلید ورودی منطقی" aria-label="کلید ورودی منطقی"><span class="tool-symbol">0/1</span></button>
@@ -171,17 +155,8 @@
               <button class="tool-btn" data-tool="ic" title="آی‌سی منطقی (74xx)" aria-label="آی‌سی منطقی (74xx)"><span class="tool-symbol ic-symbol">IC</span></button>
               <button class="tool-btn" data-tool="delete" title="حذف قطعه / سیم" aria-label="حذف قطعه / سیم"><span class="tool-symbol delete-symbol">×</span></button>
             </div>
-          </div>
-          <div class="viewport-drawer viewport-drawer-right" id="cameraDrawer">
-            <button class="viewport-drawer-toggle" id="cameraDrawerToggle" type="button" aria-expanded="true" aria-controls="cameraControls" title="باز و بسته کردن کشوی نمای دوربین"><span class="drawer-chevron">›</span><span class="drawer-toggle-label">نما</span></button>
-            <div class="camera-controls" id="cameraControls" aria-label="حالت‌های دوربین">
-              <button class="btn btn-sm" id="camIsoBtn" title="نمای سه‌بعدی">3D</button>
-              <button class="btn btn-sm" id="camTopBtn" title="نمای بالا">بالا</button>
-              <button class="btn btn-sm" id="camSideBtn" title="نمای زاویه‌دار">زاویه</button>
-              <div class="drawer-separator"></div>
-              <button class="btn btn-sm" id="camZoomInBtn" title="بزرگ‌نمایی" aria-label="بزرگ‌نمایی">＋</button>
-              <button class="btn btn-sm" id="camZoomOutBtn" title="کوچک‌نمایی" aria-label="کوچک‌نمایی">－</button>
-            </div>
+            <div class="drawer-section-label">نمای دوربین</div>
+<div class="camera-controls" id="cameraControls" aria-label="حالت‌های دوربین"><button class="btn btn-sm" id="camIsoBtn" title="نمای سه‌بعدی">3D</button><button class="btn btn-sm" id="camTopBtn" title="نمای بالا">بالا</button><button class="btn btn-sm" id="camSideBtn" title="نمای زاویه‌دار">زاویه</button><button class="btn btn-sm" id="camZoomInBtn" title="بزرگ‌نمایی" aria-label="بزرگ‌نمایی">＋</button><button class="btn btn-sm" id="camZoomOutBtn" title="کوچک‌نمایی" aria-label="کوچک‌نمایی">－</button></div>
           </div>
           <div class="camera-rails" aria-label="کشوهای جابه‌جایی نمای سه‌بعدی">
             <input id="cameraPanHorizontal" class="camera-rail camera-rail-horizontal" type="range" min="0" max="100" value="50" aria-label="کشیدن دوربین به چپ و راست" title="برای جابه‌جایی چپ و راست بکشید">
@@ -193,9 +168,6 @@
         <!-- Quick Logic Inputs & Alerts bar -->
         <div class="bottom-bar">
           <div id="alertBanner" class="alert-banner hidden"></div>
-          <div class="quick-help">
-            <strong>نکته:</strong> روی کلیدهای ورودی (0/1) کلیک کنید تا مقدارشان تغییر کند. روی هر آی‌سی یا قطعه هاور کنید تا توضیح و پایه‌های آن را ببینید.
-          </div>
         </div>
       </div>
     </section>
@@ -220,11 +192,11 @@
           <div class="dc-ribbon-pages">
             <section class="dc-ribbon-page is-active" role="tabpanel" data-dc-ribbon-page="home">
               <div class="dc-ribbon-group"><div class="dc-ribbon-group-body" data-dc-slot="edit"></div><span>ویرایش</span></div>
-              <div class="dc-ribbon-group"><div class="dc-ribbon-group-body" data-dc-slot="wiring"></div><span>سیم‌کشی</span></div>
+              <div class="dc-ribbon-group"><div class="dc-ribbon-group-body" data-dc-slot="wiring">><div class="dc-color-picks" aria-label="انتخاب رنگ سیم"><button class="dc-color-pick" style="background:#e33b42" data-wire-color="red" aria-label="قرمز" aria-pressed="true"></button><button class="dc-color-pick" style="background:#20242a" data-wire-color="black" aria-label="مشکی" aria-pressed="false"></button><button class="dc-color-pick" style="background:#3478c8" data-wire-color="blue" aria-label="آبی" aria-pressed="false"></button><button class="dc-color-pick" style="background:#edc83d" data-wire-color="yellow" aria-label="زرد" aria-pressed="false"></button><button class="dc-color-pick" style="background:#20a7a1" data-wire-color="teal" aria-label="سبزآبی" aria-pressed="false"></button><button class="dc-color-pick" style="background:#a66a42" data-wire-color="brown" aria-label="قهوه‌ای" aria-pressed="false"></button></div></div><span>سیم‌کشی</span></div>
               <div class="dc-ribbon-group"><div class="dc-ribbon-group-body" data-dc-slot="files"></div><span>فایل و میز</span></div>
             </section>
             <section class="dc-ribbon-page" role="tabpanel" data-dc-ribbon-page="insert" hidden>
-              <div class="dc-ribbon-group"><div class="dc-ribbon-group-body dc-insert-shortcuts">
+              <div class="dc-ribbon-group"><div class="dc-ribbon-group-body dc-insert-shortcuts"><div class="dc-placement-options"><label class="dc-placement-field">مقاومت بعدی <select id="dcPlacementResistance"><option value="10">10 Ω</option><option value="47">47 Ω</option><option value="100" selected>100 Ω</option><option value="220">220 Ω</option><option value="470">470 Ω</option><option value="1000">1 kΩ</option><option value="2200">2.2 kΩ</option><option value="4700">4.7 kΩ</option><option value="10000">10 kΩ</option></select></label><label class="dc-placement-field"><input id="dcTolerancePlacement" type="checkbox"> تلورانس ±۵٪</label></div>
                 <button type="button" class="dc-ribbon-command" data-dc-insert="resistor"><b>Ω</b><span>ماژول مقاومت</span></button>
                 <button type="button" class="dc-ribbon-command" data-dc-insert="psu"><b>⎓</b><span>منبع تغذیه</span></button>
                 <button type="button" class="dc-ribbon-command" data-dc-insert="meterG"><b>V</b><span>مولتی‌متر G</span></button>
@@ -283,38 +255,6 @@
         </div>
         </div>
         <div class="dc-layout">
-          <aside class="dc-panel dc-palette-panel">
-            <h2>قطعات و تجهیزات</h2>
-            <div class="dc-palette">
-              <div class="dc-field"><label for="dcPlacementResistance">مقدار مقاومت هنگام افزودن</label><select id="dcPlacementResistance"><option value="10">10 Ω</option><option value="47">47 Ω</option><option value="100" selected>100 Ω</option><option value="220">220 Ω</option><option value="470">470 Ω</option><option value="1000">1 kΩ</option><option value="2200">2.2 kΩ</option><option value="4700">4.7 kΩ</option><option value="10000">10 kΩ</option></select></div>
-              <label class="dc-field"><span><input id="dcTolerancePlacement" type="checkbox"> تلورانس ±۵٪ برای مقاومت بعدی</span></label>
-              <button class="dc-part-card" data-add-component="resistor" type="button">
-                <span class="dc-part-icon">Ω</span><span>ماژول مقاومت<small>اکریلیک شفاف · ۱۰Ω تا ۱۰kΩ</small></span>
-              </button>
-              <button class="dc-part-card" data-add-component="psu" type="button">
-                <span class="dc-part-icon">⎓</span><span>منبع GPS-2303<small>دو کانال · ۰ تا ۳۰V</small></span>
-              </button>
-              <button class="dc-part-card" data-add-component="meterG" type="button">
-                <span class="dc-part-icon">V</span><span>مولتی‌متر MS8200G<small>قرمز / سفید · سه‌ونیم‌رقمی</small></span>
-              </button>
-              <button class="dc-part-card" data-add-component="meterC" type="button">
-                <span class="dc-part-icon">V</span><span>مولتی‌متر MS8200C<small>نسخه کوچک‌تر · قرمز / سفید</small></span>
-              </button>
-              <button class="dc-part-card" data-add-component="meterY" type="button">
-                <span class="dc-part-icon">A</span><span>مولتی‌متر زرد DT-9205A<small>بدنه تیره · غلاف زرد</small></span>
-              </button>
-            </div>
-            <h3>رنگ سیم موزی</h3>
-            <div class="dc-color-picks" aria-label="انتخاب رنگ سیم">
-              <button class="dc-color-pick" style="background:#e33b42" data-wire-color="red" aria-label="قرمز" aria-pressed="true"></button>
-              <button class="dc-color-pick" style="background:#20242a" data-wire-color="black" aria-label="مشکی" aria-pressed="false"></button>
-              <button class="dc-color-pick" style="background:#3478c8" data-wire-color="blue" aria-label="آبی" aria-pressed="false"></button>
-              <button class="dc-color-pick" style="background:#edc83d" data-wire-color="yellow" aria-label="زرد" aria-pressed="false"></button>
-              <button class="dc-color-pick" style="background:#20a7a1" data-wire-color="teal" aria-label="سبزآبی" aria-pressed="false"></button>
-              <button class="dc-color-pick" style="background:#a66a42" data-wire-color="brown" aria-label="قهوه‌ای" aria-pressed="false"></button>
-            </div>
-            <p class="dc-stage-hint">قطعه را بکشید و روی میز رها کنید؛ در گوشی با لمس کارت قطعه آن را اضافه کنید. برای سیم‌کشی دو ترمینال را به‌ترتیب انتخاب کنید. برای لغو اتصال، Esc را بزنید.</p>
-          </aside>
           <section class="dc-workspace">
             <div class="dc-workspace-head">
               <span>میز آزمایشگاه · سطح تیره براق</span><button class="help-trigger" type="button" data-help-open="dc">؟ راهنما</button>
@@ -325,13 +265,13 @@
               <svg class="dc-stage dc-svg-fallback" id="dcSvg" viewBox="0 0 1200 1120" role="img" aria-label="میز سه‌بعدی‌نما برای مدار DC">
                 <defs></defs><g id="dcScene"></g>
               </svg>
-              <div class="dc-toast" id="dcToast"></div>
+              <div class="dc-toast" id="dcToast"></div><div class="dc-camera-rails" aria-label="کنترل جابه‌جایی دوربین"><input id="dcCameraPanHorizontal" class="dc-camera-rail dc-camera-rail-horizontal" type="range" min="0" max="100" value="50" aria-label="حرکت دوربین به چپ و راست" title="برای جابه‌جایی افقی بکشید"><input id="dcCameraPanVertical" class="dc-camera-rail dc-camera-rail-vertical" type="range" min="0" max="100" value="50" aria-label="حرکت دوربین به بالا و پایین" title="برای جابه‌جایی عمودی بکشید"></div>
             </div>
             <div class="dc-workspace-head">
               <button class="dc-btn" id="dcZoomOut">−</button>
               <button class="dc-btn" id="dcZoomReset">نمای اصلی</button>
               <button class="dc-btn" id="dcZoomIn">+</button>
-              <span>جابه‌جایی قطعه با کشیدن · زوم با چرخ ماوس یا pinch</span>
+              <span>جابه‌جایی قطعه با کشیدن · تغییر اندازه با دستگیرهٔ آبی · زوم با چرخ ماوس یا pinch</span>
             </div>
             <div class="dc-probe-readout" id="dcMeterStatus">مولتی‌متر را اضافه کنید، حالت اندازه‌گیری و رنج را انتخاب کنید و سیم‌ها را به ورودی‌های درست وصل کنید.</div>
           </section>
