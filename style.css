@@ -1978,3 +1978,71 @@ body {
 @media (max-width: 420px) {
   .brand-sahihi .brand-logo { flex-basis: 108px; width: 108px; height: 48px; }
 }
+
+/* Shared theme tokens */
+:root{--site-bg:#f5f7fb;--site-surface:#fff;--site-surface-2:#edf1f6;--site-text:#172033;--site-muted:#64748b;--site-border:#d6deea;--site-accent:#b68a3b}
+body[data-site-theme="dark"]{color-scheme:dark;--site-bg:#11151d;--site-surface:#1b2330;--site-surface-2:#242e3d;--site-text:#e8edf5;--site-muted:#a8b4c5;--site-border:#394658;--site-accent:#d7ad5d}
+body[data-site-theme="gray"]{color-scheme:light;--site-bg:#e7e9ec;--site-surface:#f3f4f5;--site-surface-2:#dfe2e6;--site-text:#262b33;--site-muted:#626b76;--site-border:#c4c9d0;--site-accent:#7b8796}
+body[data-site-theme="light"]{color-scheme:light;--site-bg:#f8f9fb;--site-surface:#fff;--site-surface-2:#f0f3f7;--site-text:#182235;--site-muted:#667085;--site-border:#dce2ea;--site-accent:#b68a3b}
+body{background:var(--site-bg);color:var(--site-text)}.topbar{background:var(--site-surface);color:var(--site-text);border-color:var(--site-border)}.brand-sahihi .subtitle{display:none!important}.main-tabs{margin-inline-start:auto;justify-content:flex-start;flex-wrap:wrap;background:transparent}
+.header-help-btn,.theme-picker-trigger{border:1px solid var(--site-border);background:var(--site-surface-2);color:var(--site-text);border-radius:9px;padding:9px 13px;font:inherit;cursor:pointer}.theme-picker{position:relative}.theme-picker-menu{position:absolute;z-index:1000;inset-block-start:calc(100% + 8px);inset-inline-end:0;min-width:130px;padding:6px;border:1px solid var(--site-border);border-radius:12px;background:var(--site-surface);box-shadow:0 12px 32px #0002}.theme-picker-menu[hidden]{display:none}.theme-picker-menu button{display:block;width:100%;text-align:start;border:0;border-radius:7px;padding:9px 10px;color:var(--site-text);background:transparent;cursor:pointer}
+.catalog-header{align-items:flex-start;flex-wrap:wrap}.catalog-lab-switch{display:flex;gap:7px;flex-wrap:wrap}.catalog-search-wrap{display:flex;flex-direction:column;gap:5px;min-width:min(260px,100%);color:var(--site-muted);font-size:.85rem}.catalog-search-wrap input{border:1px solid var(--site-border);border-radius:9px;background:var(--site-surface);color:var(--site-text);padding:10px 12px;font:inherit}.catalog-card{color:var(--site-text);background:var(--site-surface)!important;border-color:var(--site-border)!important}.catalog-card p,.spec-line{color:var(--site-muted)!important}
+.dc-selection-table-wrap{grid-column:1/-1;min-width:0;margin-top:12px;border:1px solid var(--site-border);border-radius:12px;overflow:hidden;background:var(--site-surface);color:var(--site-text)}.dc-selection-table-head,.dc-selection-table-columns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;padding:10px 14px;border-bottom:1px solid var(--site-border)}.dc-selection-table-head{background:var(--site-surface-2)}.dc-selection-table-columns{color:var(--site-muted);font-size:.82rem;font-weight:700}.dc-selection-table-wrap .dc-inspector{display:block!important;position:static!important;width:auto!important;max-width:none!important;max-height:none!important;overflow:visible!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:var(--site-surface)!important;color:var(--site-text)!important}.dc-selection-table-wrap .dc-inspector h2{display:none}.dc-selection-table-wrap .dc-inspector-empty{margin:0;padding:14px;color:var(--site-muted)}
+body[data-site-theme="dark"] .dc-lab,body[data-site-theme="dark"] .dc-workbench-shell,body[data-site-theme="dark"] .dc-panel,body[data-site-theme="dark"] .dc-ribbon-page,body[data-site-theme="dark"] .dc-ribbon-tabs{background-color:var(--site-surface)!important;color:var(--site-text)!important;border-color:var(--site-border)!important}
+@media(max-width:850px){.topbar{flex-wrap:wrap}.main-tabs{width:100%;margin:0;justify-content:flex-start}.dc-selection-table-columns,.dc-selection-table-head{grid-template-columns:1fr 1fr}.dc-selection-table-columns span:last-child{display:none}}
+
+/* Logic lab floating tool drawers and contextual instant help */
+#tab-simulator .sidebar[hidden]{display:none!important}
+#tab-simulator .workspace{min-width:0}
+.logic-float-panel{position:absolute;z-index:80;inset-inline-start:58px;inset-block-start:14px;width:min(330px,calc(100% - 82px));max-height:calc(100% - 28px);overflow:auto;padding:14px;border:1px solid var(--site-border);border-radius:13px;background:var(--site-surface);color:var(--site-text);box-shadow:0 14px 38px #0003}
+.logic-float-panel[hidden]{display:none!important}
+.logic-float-panel h3{margin:0 0 12px;font-size:1rem;color:var(--site-text)}
+.logic-float-panel .control-group{margin-block:10px}
+.logic-float-panel label,.logic-float-panel p{color:var(--site-muted)}
+.logic-rail-action{border:1px solid var(--site-accent)!important;background:var(--site-surface)!important;color:var(--site-text)!important}
+.instant-guide-btn{margin-inline-start:8px;padding:8px 13px;border:1px solid hsl(var(--guide-glow-hue) 80% 58%);border-radius:9px;background:var(--site-surface);color:var(--site-text);font:inherit;font-weight:700;cursor:pointer;box-shadow:0 0 0 1px hsl(var(--guide-glow-hue) 90% 60% / .2),0 0 16px hsl(var(--guide-glow-hue) 90% 60% / .5);animation:instantGuideGlow 2.2s ease-in-out infinite alternate}
+@keyframes instantGuideGlow{from{filter:saturate(.85);box-shadow:0 0 5px hsl(var(--guide-glow-hue) 90% 60% / .25)}to{filter:saturate(1.35);box-shadow:0 0 18px hsl(var(--guide-glow-hue) 90% 60% / .7)}}
+body[data-site-theme="dark"] .topbar,body[data-site-theme="dark"] .ribbon-bar,body[data-site-theme="dark"] .panel-card,body[data-site-theme="dark"] .workspace-toolbar,body[data-site-theme="dark"] .bottom-bar,body[data-site-theme="dark"] .catalog-header{background:var(--site-surface)!important;color:var(--site-text)!important;border-color:var(--site-border)!important}
+body[data-site-theme="gray"] .topbar,body[data-site-theme="gray"] .ribbon-bar,body[data-site-theme="gray"] .panel-card,body[data-site-theme="gray"] .workspace-toolbar,body[data-site-theme="gray"] .bottom-bar,body[data-site-theme="gray"] .catalog-header{background:var(--site-surface)!important;color:var(--site-text)!important;border-color:var(--site-border)!important}
+body[data-site-theme="dark"] .tab-btn,body[data-site-theme="gray"] .tab-btn{color:var(--site-text)}
+body[data-site-theme="dark"] .select-control,body[data-site-theme="dark"] input,body[data-site-theme="dark"] select,body[data-site-theme="dark"] textarea{background:var(--site-surface-2);color:var(--site-text);border-color:var(--site-border)}
+body[data-site-theme="gray"] .select-control,body[data-site-theme="gray"] input,body[data-site-theme="gray"] select,body[data-site-theme="gray"] textarea{background:var(--site-surface-2);color:var(--site-text);border-color:var(--site-border)}
+.help-search{width:100%;padding:11px 13px;border:1px solid var(--site-border);border-radius:9px;background:var(--site-surface);color:var(--site-text);font:inherit;margin-block:8px 14px}
+.help-topic-nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;max-height:38vh;overflow:auto}
+.help-topic-group{padding:10px;border:1px solid var(--site-border);border-radius:10px;background:var(--site-surface-2)}
+.help-topic-group h3{margin:0 0 8px;font-size:.9rem;color:var(--site-muted)}
+.help-topic-button{display:block;width:100%;margin:4px 0;padding:8px 10px;text-align:start;border:1px solid transparent;border-radius:7px;background:var(--site-surface);color:var(--site-text);font:inherit;cursor:pointer}
+.help-topic-button.active{border-color:var(--site-accent);background:var(--site-surface)}
+.help-topic-detail{margin-top:12px;padding:14px;border:1px solid var(--site-border);border-radius:10px;background:var(--site-surface);color:var(--site-text);line-height:1.9}
+.help-topic-detail h3{margin-top:0}.help-topic-detail li{margin-block:5px}
+@media(max-width:600px){.logic-float-panel{inset-inline-start:52px;width:calc(100% - 64px)}.help-topic-nav{grid-template-columns:1fr;max-height:32vh}.instant-guide-btn{font-size:.82rem;padding:7px 9px}}
+
+.help-lab-choices{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px}.help-lab-choices button{padding:8px 12px;border:1px solid var(--site-border);border-radius:8px;background:var(--site-surface-2);color:var(--site-text);font:inherit;cursor:pointer}.help-lab-choices button.active{border-color:var(--site-accent);box-shadow:inset 0 0 0 1px var(--site-accent)}
+
+/* The inspector is now a persistent selection table, not a collapsible side drawer. */
+.dc-drawer-inspector,.dc-selection-table-wrap .dc-panel-collapse{display:none!important}
+
+.dc-inspector-columns{display:grid;grid-template-columns:minmax(120px,.75fr) minmax(180px,1.2fr) minmax(220px,1.5fr);gap:12px;padding:12px}.dc-inspector-column{min-width:0;padding:10px;border:1px solid var(--site-border);border-radius:9px;background:var(--site-surface)}.dc-inspector-column h4{margin:0 0 9px;color:var(--site-muted);font-size:.82rem}.dc-inspector-name .dc-component-name{margin:0 0 12px;font-size:1rem;line-height:1.6;color:var(--site-text)}.dc-inspector-info[hidden]{display:none}.dc-inspector-controls .dc-field{margin-block:8px}.dc-inspector-controls h3{font-size:.9rem;margin:12px 0 6px}.dc-info-toggle{width:100%;margin-top:8px}.dc-inspector-info .dc-status{margin:8px 0;line-height:1.8}.dc-inspector-info .dc-spec-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.dc-inspector-columns .dc-btn{margin:4px 3px 4px 0}
+@media(max-width:900px){.dc-inspector-columns{grid-template-columns:1fr 1fr}.dc-inspector-controls{grid-column:1/-1}}
+@media(max-width:520px){.dc-inspector-columns{grid-template-columns:1fr}.dc-inspector-controls{grid-column:auto}}
+
+/* Extend the selected theme across both workbenches and keep help in the shared header. */
+.workspace,.app-shell,#tab-simulator,#tab-catalog,#tab-dc,.dc-lab,.dc-workbench-shell{color:var(--site-text)}
+body[data-site-theme="dark"] .app-shell,body[data-site-theme="dark"] #tab-simulator,body[data-site-theme="dark"] #tab-catalog,body[data-site-theme="dark"] #tab-dc,body[data-site-theme="dark"] .workspace{background:var(--site-bg);color:var(--site-text)}
+body[data-site-theme="gray"] .app-shell,body[data-site-theme="gray"] #tab-simulator,body[data-site-theme="gray"] #tab-catalog,body[data-site-theme="gray"] #tab-dc,body[data-site-theme="gray"] .workspace{background:var(--site-bg);color:var(--site-text)}
+body[data-site-theme="dark"] .workspace-toolbar,body[data-site-theme="dark"] .bottom-bar,body[data-site-theme="dark"] .catalog-card,body[data-site-theme="dark"] .logic-float-panel{background:var(--site-surface)!important;color:var(--site-text)!important;border-color:var(--site-border)!important}
+body[data-site-theme="gray"] .workspace-toolbar,body[data-site-theme="gray"] .bottom-bar,body[data-site-theme="gray"] .catalog-card,body[data-site-theme="gray"] .logic-float-panel{background:var(--site-surface)!important;color:var(--site-text)!important;border-color:var(--site-border)!important}
+body[data-site-theme="dark"] #canvas3d,body[data-site-theme="dark"] #dcStageWrap canvas{filter:brightness(.78) saturate(.9)}
+body[data-site-theme="gray"] #canvas3d,body[data-site-theme="gray"] #dcStageWrap canvas{filter:brightness(.94) saturate(.88)}
+.brand-sahihi .brand-logo{background:#fff;border-color:var(--site-accent);mix-blend-mode:normal}
+.workspace-toolbar [data-help-open],.dc-quick-access [data-help-open]{display:none!important}
+
+body[data-site-theme="dark"] .dc-stage-wrap,body[data-site-theme="dark"] .dc-palette-panel,body[data-site-theme="dark"] .dc-workspace,body[data-site-theme="dark"] .dc-bottom-dock,body[data-site-theme="dark"] .dc-status-bar{background:var(--site-surface)!important;color:var(--site-text)!important;border-color:var(--site-border)!important}
+body[data-site-theme="gray"] .dc-stage-wrap,body[data-site-theme="gray"] .dc-palette-panel,body[data-site-theme="gray"] .dc-workspace,body[data-site-theme="gray"] .dc-bottom-dock,body[data-site-theme="gray"] .dc-status-bar{background:var(--site-surface)!important;color:var(--site-text)!important;border-color:var(--site-border)!important}
+body[data-site-theme="dark"] .dc-ribbon-command,body[data-site-theme="dark"] .dc-btn,body[data-site-theme="dark"] .dc-part-card,body[data-site-theme="dark"] .dc-ribbon-tab{background:var(--site-surface-2)!important;color:var(--site-text)!important;border-color:var(--site-border)!important}
+body[data-site-theme="gray"] .dc-ribbon-command,body[data-site-theme="gray"] .dc-btn,body[data-site-theme="gray"] .dc-part-card,body[data-site-theme="gray"] .dc-ribbon-tab{background:var(--site-surface-2)!important;color:var(--site-text)!important;border-color:var(--site-border)!important}
+body[data-site-theme="dark"] #dcSvg,body[data-site-theme="gray"] #dcSvg{filter:brightness(.86) saturate(.88)}
+
+.dc-selection-table-wrap .dc-inspector-name .dc-component-name{display:block!important;color:var(--site-text)!important}
+/* The Sahihi mark is the logo image; keep the wordmark title clean. */
+.brand-sahihi .subtitle{display:none!important}

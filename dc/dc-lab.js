@@ -1018,7 +1018,7 @@ import { createDCView3D } from "./dc-view3d.js";
   $("dcRedo").addEventListener("click",redo);
   $("dcClear").addEventListener("click",()=>{
     if(!state.components.length&&!state.wires.length)return;
-    pushHistory();state.components=[];state.wires=[];state.selectedId=null;wireStart=null;solveAndRender();
+    pushHistory();state.components=[];state.wires=[];state.selectedId=null;wireStart=null;solveAndRender();dcView?.perspective();
   });
   $("dcRotate").addEventListener("click",()=>{
     const c=componentById(state.selectedId);if(!c)return;
@@ -1067,7 +1067,7 @@ import { createDCView3D } from "./dc-view3d.js";
   });
 
   window.dcLabAPI={
-    state,uid,terminalKeys,solveAndRender,pushHistory,setToast,componentById,sourceState,
+    state,uid,terminalKeys,solveAndRender,pushHistory,setToast,componentById,sourceState,addComponent,
     meterDisplay:meterDisplayData,selectTerminal,cancelWire(){wireStart=null;render();},
     selectComponent(id){state.selectedId=id;renderInspector();render();},
     selectWire(id){selectedWireId=id;state.selectedId=null;setToast("سیم انتخاب شد؛ برای حذف Delete را بزنید.");},
