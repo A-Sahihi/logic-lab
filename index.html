@@ -15,7 +15,6 @@
 </head>
 <body>
   <div class="welcome-gate" id="welcomeGate" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
-    <video class="welcome-background-video" id="welcomeBackgroundVideo" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>
     <span class="welcome-blob welcome-blob-a" aria-hidden="true"></span>
     <span class="welcome-blob welcome-blob-b" aria-hidden="true"></span>
     <div class="welcome-card">
@@ -370,37 +369,13 @@
     (() => {
       const gate = document.getElementById('welcomeGate');
       const enter = document.getElementById('welcomeEnter');
-      const video = document.getElementById('welcomeBackgroundVideo');
       if (!gate || !enter) return;
-      const playlist = ['assets/splash/splash-1.mp4', 'assets/splash/splash-2.mp4', 'assets/splash/splash-3.mp4', 'assets/splash/splash-4.mp4'];
-      const sessionKey = 'sahihiSplashVideoForSession';
-      const lastKey = 'sahihiLastSplashVideo';
-      let selectedIndex = -1;
-      try {
-        const savedValue = sessionStorage.getItem(sessionKey);
-        const savedIndex = savedValue === null ? -1 : Number(savedValue);
-        if (Number.isInteger(savedIndex) && savedIndex >= 0 && savedIndex < playlist.length) selectedIndex = savedIndex;
-      } catch (_) {}
-      if (selectedIndex < 0) {
-        let lastIndex = -1;
-        try { const lastValue = localStorage.getItem(lastKey); lastIndex = lastValue === null ? -1 : Number(lastValue); } catch (_) {}
-        const choices = playlist.map((_, index) => index).filter(index => index !== lastIndex);
-        selectedIndex = choices[Math.floor(Math.random() * choices.length)];
-        try { sessionStorage.setItem(sessionKey, String(selectedIndex)); localStorage.setItem(lastKey, String(selectedIndex)); } catch (_) {}
-      }
       document.body.classList.add('gate-open');
-      if (video) {
-        video.src = playlist[selectedIndex];
-        video.load();
-        const playback = video.play();
-        if (playback && typeof playback.catch === 'function') playback.catch(() => gate.classList.add('video-unavailable'));
-      }
       enter.focus();
       const close = () => {
         if (gate.classList.contains('is-leaving')) return;
         gate.classList.add('is-leaving');
         document.body.classList.remove('gate-open');
-        if (video) { video.pause(); video.removeAttribute('src'); video.load(); }
         setTimeout(() => gate.classList.add('is-closed'), 500);
       };
       enter.addEventListener('click', close);
