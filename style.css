@@ -2667,3 +2667,19 @@ body {
 #tab-simulator #boardStage > #toolDrawer.is-collapsed{width:26px!important;min-width:26px!important;max-width:26px!important;grid-template-columns:26px!important}
 #tab-simulator #boardStage > #toolDrawer.is-collapsed > :not(.viewport-drawer-toggle){display:none!important}
 #tab-simulator #boardStage > #toolDrawer.is-collapsed > .viewport-drawer-toggle{left:0!important;grid-column:1!important;grid-row:1!important}
+
+
+/* The lower logic-status strip is intentionally removed; keep safety alerts on the work surface. */
+#tab-simulator .board-stage > .board-alert-overlay:not(.hidden) {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  z-index: 45;
+  width: min(680px, calc(100% - 28px));
+  max-height: 76px;
+  overflow: auto;
+  transform: translateX(-50%);
+  margin: 0;
+  box-shadow: 0 8px 24px rgba(0,0,0,.24);
+  pointer-events: auto;
+}

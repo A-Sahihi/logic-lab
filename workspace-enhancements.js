@@ -53,7 +53,7 @@
       const toolDrawer=document.querySelector('#toolDrawer'),cameraControls=document.querySelector('#cameraControls');
       if(toolDrawer&&cameraControls){const separator=document.createElement('div');separator.className='drawer-separator';toolDrawer.insertBefore(separator,cameraControls);}
       const toolbar=document.querySelector('#tab-simulator .workspace-toolbar');
-      if(toolbar){const status=document.createElement('div');status.className='logic-status-inline';status.setAttribute('aria-label','اطلاعات زنده بردبرد');const legend=toolbar.querySelector('.legend'),stats=toolbar.querySelector('#boardStats'),help=toolbar.querySelector('[data-help-open="simulator"]'),alert=document.querySelector('#alertBanner');if(legend)status.append(legend);if(stats)status.append(stats);if(help)status.append(help);if(alert)status.append(alert);document.querySelector('#tab-simulator .ribbon-bar')?.append(status);toolbar.remove();document.querySelector('#tab-simulator .bottom-bar')?.remove();}
+      if(toolbar){const alert=document.querySelector('#alertBanner');const stage=document.querySelector('#boardStage');if(alert&&stage){alert.classList.add('board-alert-overlay');stage.append(alert);}toolbar.remove();document.querySelector('#tab-simulator .bottom-bar')?.remove();}
       stage.addEventListener('click',e=>{if(e.target.closest('.logic-float-panel')||e.target.closest('.logic-rail-action'))return; if(!e.target.closest('.tool-palette'))[bbPanel,psuPanel,wirePanel,statusPanel].forEach(p=>p.hidden=true);});
       document.addEventListener('keydown',e=>{if(e.key==='Escape')[bbPanel,psuPanel,wirePanel,statusPanel].forEach(p=>p.hidden=true);});
     }

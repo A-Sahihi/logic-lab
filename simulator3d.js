@@ -1318,8 +1318,11 @@ function updateSimulation() {
 
   const cfg = getBoardConfig();
   const compCount = state.ics.length + state.leds.length + state.resistors.length + state.switches.length;
-  document.getElementById('boardStats').textContent =
-    `سوراخ‌ها: ${cfg.totalHoles} | قطعات: ${compCount} | سیم‌ها: ${state.wires.length}`;
+  const boardStats = document.getElementById('boardStats');
+  if (boardStats) {
+    boardStats.textContent =
+      `سوراخ‌ها: ${cfg.totalHoles} | قطعات: ${compCount} | سیم‌ها: ${state.wires.length}`;
+  }
 
   updateHoleColors();
   render3DComponents();
