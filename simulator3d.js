@@ -306,6 +306,7 @@ const nextId = (p) => `${p}-${uidCounter++}`;
 // Three.js Scene Globals
 // ============================================================
 let scene, camera, renderer, controls, raycaster, pointer;
+let simRenderCount = 0;
 let boardGroup, holesMesh, componentsGroup;
 let simRaf = 0, simActive = false;
 let psuVccJackPos = new THREE.Vector3(-10, 0.8, -5.5);
@@ -315,9 +316,11 @@ const PITCH = 0.55; // Spacing between breadboard holes in 3D units
 document.addEventListener('DOMContentLoaded', () => {
   initTabManager();
   initSidebarControls();
+  initRibbonCollapse();
   initSidebarCardToggles();
   initViewportDrawers();
   init3DScene();
+  window.logicLabTestAPI = { cameraPose: () => camera.position.toArray(), renderStats: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries }), renderCount: () => simRenderCount, contextLost: () => renderer.getContext().isContextLost(), panBy: panCamera };
   build3DBreadboard();
   renderSubOptions();
   updateSimulation();
@@ -436,6 +439,8 @@ function initCameraRails() {
   const bindRail = (rail, axis) => {
     if (!rail) return;
     let previous = Number(rail.value);
+    let dragging = false;
+    rail.addEventListener('pointerdown', () => { previous = Number(rail.value); dragging = true; });
     rail.addEventListener('input', () => {
       const current = Number(rail.value);
       const delta = current - previous;
@@ -443,17 +448,29 @@ function initCameraRails() {
       if (axis === 'horizontal') panCamera(delta * 0.075, 0);
       else panCamera(0, -delta * 0.075);
     });
-    rail.addEventListener('pointerup', () => {
-      rail.value = '50';
-      previous = 50;
-    });
-    rail.addEventListener('change', () => {
-      rail.value = '50';
-      previous = 50;
-    });
+    const reset = () => { if (!dragging) return; dragging = false; rail.value = '50'; previous = 50; };
+    rail.addEventListener('pointerup', reset);
+    rail.addEventListener('pointercancel', reset);
+    rail.addEventListener('change', reset);
   };
   bindRail(horizontal, 'horizontal');
   bindRail(vertical, 'vertical');
+}
+
+function initRibbonCollapse() {
+  const ribbon = document.querySelector('#tab-simulator .ribbon-bar');
+  if (!ribbon || ribbon.querySelector('.ribbon-collapse-toggle')) return;
+  const button = document.createElement('button');
+  button.type = 'button'; button.className = 'ribbon-collapse-toggle';
+  button.setAttribute('aria-controls', 'tab-simulator-ribbon-content');
+  button.setAttribute('aria-expanded', 'true');
+  button.setAttribute('aria-label', 'Collapse toolbar'); button.title = button.getAttribute('aria-label');
+  button.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 10l5-5 5 5"/></svg>';
+  const content = document.createElement('div'); content.className = 'ribbon-collapse-content'; content.id = 'tab-simulator-ribbon-content';
+  [...ribbon.children].forEach(child => content.appendChild(child)); ribbon.append(button, content);
+  let open = true; try { open = localStorage.getItem('logicLabRibbonOpen') !== 'false'; } catch (_) {}
+  const apply = () => { ribbon.classList.toggle('is-collapsed', !open); button.setAttribute('aria-expanded', String(open)); button.setAttribute('aria-label', open ? 'Collapse toolbar' : 'Expand toolbar'); button.title = button.getAttribute('aria-label'); button.querySelector('svg').style.transform = open ? 'none' : 'rotate(180deg)'; };
+  apply(); button.addEventListener('click', () => { open = !open; try { localStorage.setItem('logicLabRibbonOpen', String(open)); } catch (_) {} apply(); });
 }
 
 function initSidebarCardToggles() {
@@ -530,11 +547,13 @@ function panCamera(horizontal, vertical) {
   const right = new THREE.Vector3().crossVectors(forward, new THREE.Vector3(0, 1, 0)).normalize();
   if (right.lengthSq() < 0.001) right.set(1, 0, 0);
   const screenUp = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), right).normalize();
-  const movement = right.multiplyScalar(horizontal * distance * 0.09)
-    .add(screenUp.multiplyScalar(vertical * distance * 0.09));
+  const movement = right.multiplyScalar(horizontal * distance * 0.025)
+    .add(screenUp.multiplyScalar(vertical * distance * 0.025));
   camera.position.add(movement);
   controls.target.add(movement);
   controls.update();
+  renderSimOnce();
+  animate();
 }
 
 function zoomCamera(factor) {
@@ -547,12 +566,16 @@ function zoomCamera(factor) {
   offset.setLength(nextDist);
   camera.position.copy(controls.target).add(offset);
   controls.update();
+  renderSimOnce();
+  animate();
 }
 
 function setCameraView(x, y, z) {
   camera.position.set(x, y, z);
   controls.target.set(0, 0, 0);
   controls.update();
+  renderSimOnce();
+  animate();
 }
 
 function updatePsuDisplay() {
@@ -682,7 +705,7 @@ function init3DScene() {
 
   renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.setSize(stage.clientWidth, stage.clientHeight);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
 
@@ -704,7 +727,7 @@ function init3DScene() {
   const dirLight = new THREE.DirectionalLight(0xffffff, 1.35);
   dirLight.position.set(10, 22, 14);
   dirLight.castShadow = true;
-  dirLight.shadow.mapSize.set(2048, 2048);
+  dirLight.shadow.mapSize.set(1024, 1024);
   dirLight.shadow.camera.left = -25;
   dirLight.shadow.camera.right = 25;
   dirLight.shadow.camera.top = 15;
@@ -773,12 +796,12 @@ function onWindowResize() {
   if (!stage || !renderer || !camera || stage.clientWidth === 0) return;
   camera.aspect = stage.clientWidth / stage.clientHeight;
   camera.updateProjectionMatrix();
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.setSize(stage.clientWidth, stage.clientHeight);
 }
 
 function renderSimOnce() {
-  if (simActive && renderer && scene && camera) renderer.render(scene, camera);
+  if (simActive && renderer && scene && camera) { renderer.render(scene, camera); simRenderCount++; }
 }
 
 function animate() {
@@ -1220,6 +1243,7 @@ function evalGate(type, inputs) {
 }
 
 function updateSimulation() {
+  if (renderer?.shadowMap) renderer.shadowMap.needsUpdate = true;
   const { find } = buildConnectedGroups();
   const groupState = new Map();
   const alerts = [];
