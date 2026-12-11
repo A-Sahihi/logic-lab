@@ -76,6 +76,8 @@ async function waitForServer(url, child) {
           themePickerInHeader: !!theme && !!theme.closest('.topbar'),
           headerPresent: !!document.querySelector('.topbar'),
           cardBackdrop: getComputedStyle(card).backdropFilter,
+          logoFilter: getComputedStyle(logo).filter,
+          logoTransform: getComputedStyle(logo).transform,
           logoSrc: new URL(logo.src).pathname,
           logoBackground: getComputedStyle(logo).backgroundColor,
           cardRect: {
@@ -164,7 +166,9 @@ async function waitForServer(url, child) {
         result.initial.themePickerInGate ||
         !result.initial.themePickerInHeader ||
         !result.initial.headerPresent ||
-        !result.initial.cardBackdrop.includes('blur(13px)') ||
+        !result.initial.cardBackdrop.includes('blur(7px)') ||
+        result.initial.logoTransform !== 'none' ||
+        result.initial.logoFilter.includes('255, 247, 224') ||
         !result.initial.logoSrc.endsWith('/assets/logo-sahihi-transparent.png') ||
         result.initial.logoBackground !== 'rgba(0, 0, 0, 0)' ||
         result.mediaHeaders.status !== 206 ||
