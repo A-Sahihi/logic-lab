@@ -6,11 +6,13 @@
     const themeButton=$('#themePickerTrigger'), themeMenu=$('#themePickerMenu');
     let savedTheme = null;
     try { savedTheme = localStorage.getItem('logicLabTheme'); } catch (_) {}
-    document.body.dataset.siteTheme = ['dark','light'].includes(savedTheme)
+    const initialTheme = ['dark','light'].includes(savedTheme)
       ? savedTheme
-      : (document.body.dataset.siteTheme || 'light');
+      : (document.documentElement.dataset.siteTheme || 'light');
+    document.documentElement.dataset.siteTheme = initialTheme;
+    document.body.dataset.siteTheme = initialTheme;
     themeButton?.addEventListener('click',()=>{const open=themeMenu.hidden;themeMenu.hidden=!open;themeButton.setAttribute('aria-expanded',String(open));});
-    $$('[data-theme-choice]').forEach(b=>b.addEventListener('click',()=>{document.body.dataset.siteTheme=b.dataset.themeChoice;localStorage.setItem('logicLabTheme',b.dataset.themeChoice);themeMenu.hidden=true;themeButton?.setAttribute('aria-expanded','false');}));
+    $$('[data-theme-choice]').forEach(b=>b.addEventListener('click',()=>{document.documentElement.dataset.siteTheme=b.dataset.themeChoice;document.body.dataset.siteTheme=b.dataset.themeChoice;localStorage.setItem('logicLabTheme',b.dataset.themeChoice);themeMenu.hidden=true;themeButton?.setAttribute('aria-expanded','false');}));
     document.addEventListener('click',e=>{if(!e.target.closest('#themePicker')){if(themeMenu)themeMenu.hidden=true;themeButton?.setAttribute('aria-expanded','false');}});
 
     // Catalog: switch between logic and DC component collections and search within the active collection.
