@@ -4,10 +4,15 @@
   document.addEventListener('DOMContentLoaded', () => {
     // Two site-wide themes: dark and warm light.
     const themeButton=$('#themePickerTrigger'), themeMenu=$('#themePickerMenu');
-    const savedTheme=localStorage.getItem('logicLabTheme');
-    document.body.dataset.siteTheme=['dark','light'].includes(savedTheme)?savedTheme:'light';
+    let savedTheme = null;
+    try { savedTheme = localStorage.getItem('logicLabTheme'); } catch (_) {}
+    const initialTheme = ['dark','light'].includes(savedTheme)
+      ? savedTheme
+      : (document.documentElement.dataset.siteTheme || 'light');
+    document.documentElement.dataset.siteTheme = initialTheme;
+    document.body.dataset.siteTheme = initialTheme;
     themeButton?.addEventListener('click',()=>{const open=themeMenu.hidden;themeMenu.hidden=!open;themeButton.setAttribute('aria-expanded',String(open));});
-    $$('[data-theme-choice]').forEach(b=>b.addEventListener('click',()=>{document.body.dataset.siteTheme=b.dataset.themeChoice;localStorage.setItem('logicLabTheme',b.dataset.themeChoice);themeMenu.hidden=true;themeButton?.setAttribute('aria-expanded','false');}));
+    $$('[data-theme-choice]').forEach(b=>b.addEventListener('click',()=>{document.documentElement.dataset.siteTheme=b.dataset.themeChoice;document.body.dataset.siteTheme=b.dataset.themeChoice;localStorage.setItem('logicLabTheme',b.dataset.themeChoice);themeMenu.hidden=true;themeButton?.setAttribute('aria-expanded','false');}));
     document.addEventListener('click',e=>{if(!e.target.closest('#themePicker')){if(themeMenu)themeMenu.hidden=true;themeButton?.setAttribute('aria-expanded','false');}});
 
     // Catalog: switch between logic and DC component collections and search within the active collection.
@@ -55,10 +60,10 @@
   });
 })();
 
-// Align header controls in RTL reading order: theme to the right of the tabs, catalog and help to their left.
+// Keep the theme control on the Welcome screen; align only the remaining header controls.
 document.addEventListener('DOMContentLoaded',()=>{
  const nav=document.querySelector('.main-tabs');
- if(nav){const theme=document.querySelector('#themePicker'),logic=nav.querySelector('[data-tab="simulator"]'),dc=nav.querySelector('[data-tab="dc"]'),catalog=nav.querySelector('[data-tab="catalog"]'),help=nav.querySelector('.header-help-btn');if(theme&&logic)nav.insertBefore(theme,logic);if(dc&&catalog)nav.insertBefore(catalog,dc.nextSibling);if(help)nav.append(help);}
+ if(nav){const dc=nav.querySelector('[data-tab="dc"]'),catalog=nav.querySelector('[data-tab="catalog"]'),help=nav.querySelector('.header-help-btn');if(dc&&catalog)nav.insertBefore(catalog,dc.nextSibling);if(help)nav.append(help);}
  // Reflow the existing DC inspector API into three readable columns after every selection change.
  const box=document.getElementById('dcInspector');
  if(box){const organize=()=>{
