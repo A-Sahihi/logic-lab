@@ -452,7 +452,7 @@ function initRibbonCollapse() {
   button.setAttribute('aria-label', 'Collapse toolbar'); button.title = button.getAttribute('aria-label');
   button.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 10l5-5 5 5"/></svg>';
   const content = document.createElement('div'); content.className = 'ribbon-collapse-content'; content.id = 'tab-simulator-ribbon-content';
-  [...ribbon.children].forEach(child => content.appendChild(child)); ribbon.append(button, content);
+  [...ribbon.children].forEach(child => content.appendChild(child)); ribbon.append(content, button);
   let open = true; try { open = localStorage.getItem('logicLabRibbonOpen') !== 'false'; } catch (_) {}
   const apply = () => { ribbon.classList.toggle('is-collapsed', !open); button.setAttribute('aria-expanded', String(open)); button.setAttribute('aria-label', open ? 'Collapse toolbar' : 'Expand toolbar'); button.title = button.getAttribute('aria-label'); button.querySelector('svg').style.transform = open ? 'none' : 'rotate(180deg)'; };
   apply(); button.addEventListener('click', () => { open = !open; try { localStorage.setItem('logicLabRibbonOpen', String(open)); } catch (_) {} apply(); });

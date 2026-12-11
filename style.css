@@ -2683,3 +2683,9 @@ body {
   box-shadow: 0 8px 24px rgba(0,0,0,.24);
   pointer-events: auto;
 }
+
+/* Keep the simulator ribbon collapse control at the physical left edge in RTL layouts, including when collapsed. */
+#tab-simulator .ribbon-collapse-toggle { order: 2; margin:2px 0 2px 6px; margin-inline-start: auto; }
+#tab-simulator .ribbon-collapse-content { order: 1; }
+#tab-simulator .ribbon-collapse-content { flex-basis: calc(100% - 60px); }
+#tab-simulator .ribbon-bar.is-collapsed .ribbon-collapse-toggle { margin-inline-start: auto; }
