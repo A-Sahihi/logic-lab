@@ -390,10 +390,22 @@
       const gate = document.getElementById('welcomeGate');
       const enter = document.getElementById('welcomeEnter');
       if (!gate || !enter) return;
+      // Prevent the welcome screen from revealing the unenhanced HTML while modules load.
+      enter.disabled = true;
+      enter.setAttribute('aria-disabled', 'true');
+      const enableEntry = () => {
+        enter.disabled = false;
+        enter.setAttribute('aria-disabled', 'false');
+        enter.focus();
+      };
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', enableEntry, { once: true });
+      } else {
+        enableEntry();
+      }
       document.body.classList.add('gate-open');
-      enter.focus();
       const close = () => {
-        if (gate.classList.contains('is-leaving')) return;
+        if (enter.disabled || gate.classList.contains('is-leaving')) return;
         gate.classList.add('is-leaving');
         document.body.classList.remove('gate-open');
         setTimeout(() => gate.classList.add('is-closed'), 500);

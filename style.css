@@ -2192,6 +2192,7 @@ body.gate-open {
   box-shadow: 0 14px 34px var(--accent-glow);
 }
 
+.welcome-enter:disabled { opacity:.72; cursor:wait; filter:saturate(.72); box-shadow:0 8px 22px rgba(0,0,0,.22); }
 .welcome-enter:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 4px;
