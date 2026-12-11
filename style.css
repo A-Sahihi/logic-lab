@@ -1165,14 +1165,16 @@ body {
   bottom: 12px;
   transform: translateX(-50%);
 }
+/* Vertical rail = the same horizontal slider turned 90° CCW, so its max (thumb up)
+   is at the top and the thumb direction is identical in every browser. */
 .camera-rail-vertical {
-  width: 5px;
-  height: min(34%, 180px);
-  right: 10px;
+  width: min(34%, 180px);
+  height: 5px;
   top: 50%;
-  writing-mode: vertical-lr;
-  direction: rtl;
-  transform: translateY(-50%);
+  right: calc(12px - min(34%, 180px) / 2);
+  writing-mode: horizontal-tb;
+  direction: ltr;
+  transform: translateY(-50%) rotate(-90deg);
 }
 .camera-rail::-webkit-slider-thumb {
   appearance: none;
@@ -1185,7 +1187,7 @@ body {
   box-shadow: 0 1px 5px rgba(0,0,0,.35);
   cursor: grab;
 }
-.camera-rail-vertical::-webkit-slider-thumb { width: 7px; height: 22px; }
+
 .camera-rail::-moz-range-thumb {
   width: 22px;
   height: 7px;
@@ -1194,7 +1196,7 @@ body {
   background: rgba(226, 232, 240, .85);
   cursor: grab;
 }
-.camera-rail-vertical::-moz-range-thumb { width: 7px; height: 22px; }
+
 
 /* Dockable tools panel */
 #tab-simulator { position: relative; flex-wrap: wrap; }
@@ -2630,3 +2632,141 @@ body {
 .welcome-gate.video-unavailable .welcome-background-video { display: none; }
 @media (max-width: 640px) { .welcome-gate { padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); } .welcome-background-video { object-position: center; } .welcome-card { max-height: calc(100dvh - 32px); overflow-y: auto; } }
 @media (prefers-reduced-motion: reduce) { .welcome-background-video { display: none; } }
+
+/* ===== Simulator viewport: final overrides (single source of truth) =====
+   1) Nothing inside the 3D stage may use backdrop-filter: a blurred layer over a WebGL canvas
+      is re-sampled every frame and shows as shimmer/snow while the view moves.
+   2) Left tool drawer: flush to the left wall, full height, flat (no 3D crescent, no shadow).
+   3) Drawer content laid out in a 2-column grid: tools + camera on the left, flat toggle strip on the right. */
+#tab-simulator #boardStage,
+#tab-simulator #boardStage * {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+#tab-simulator #boardStage > .viewport-drawer {
+  position: absolute !important;
+  min-width: 0 !important;
+  top: 0 !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  right: auto !important;
+  transform: none !important;
+  width: 226px !important;
+  max-width: 226px !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-right: 1px solid var(--site-border) !important;
+  border-radius: 0 !important;
+  background: var(--site-surface) !important;
+  box-shadow: none !important;
+  overflow: hidden !important;
+  display: grid !important;
+  direction: ltr !important;
+  grid-template-columns: 26px minmax(0, 1fr) !important;
+  grid-auto-rows: auto !important;
+  align-content: start !important;
+  gap: 0 !important;
+  transition: none !important;
+  z-index: 12 !important;
+}
+#tab-simulator #boardStage > .viewport-drawer::before,
+#tab-simulator #boardStage > .viewport-drawer::after {
+  content: none !important;
+  display: none !important;
+}
+#tab-simulator #toolDrawer > .viewport-drawer-toggle {
+  position: absolute !important;
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+  align-self: stretch !important;
+  left: 0 !important;
+  right: auto !important;
+  top: 0 !important;
+  bottom: 0 !important;
+  width: 26px !important;
+  min-width: 26px !important;
+  height: auto !important;
+  min-height: 100% !important;
+  z-index: 20 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  transform: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: var(--site-muted) !important;
+  cursor: pointer;
+}
+#tab-simulator #toolDrawer > .viewport-drawer-toggle::before,
+#tab-simulator #toolDrawer > .viewport-drawer-toggle::after {
+  content: none !important;
+  display: none !important;
+}
+#tab-simulator #toolDrawer > #toolPalette {
+  grid-column: 2 !important;
+  grid-row: 1 !important;
+  display: grid !important;
+  direction: rtl !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  padding: 10px !important;
+  margin: 0 !important;
+  width: auto !important;
+  max-width: none !important;
+}
+#tab-simulator #toolDrawer > #toolPalette .tool-btn {
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 40px !important;
+  margin: 0 !important;
+  border-radius: 8px !important;
+}
+#tab-simulator #toolDrawer > .drawer-section-label {
+  grid-column: 2 !important;
+  grid-row: 2 !important;
+  padding: 6px 12px 0 !important;
+}
+#tab-simulator #toolDrawer > .drawer-separator {
+  grid-column: 2 !important;
+  grid-row: 3 !important;
+  justify-self: stretch !important;
+}
+#tab-simulator #toolDrawer > .camera-controls {
+  direction: rtl !important;
+  grid-column: 2 !important;
+  grid-row: 4 !important;
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 6px !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  flex: none !important;
+  padding: 8px 10px 10px !important;
+}
+#tab-simulator #toolDrawer > .camera-controls .btn {
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 32px !important;
+  margin: 0 !important;
+}
+#tab-simulator #toolDrawer.is-collapsed {
+  width: 26px !important;
+  min-width: 26px !important;
+  max-width: 26px !important;
+  grid-template-columns: 26px !important;
+}
+#tab-simulator #toolDrawer.is-collapsed > :not(.viewport-drawer-toggle) {
+  display: none !important;
+}
+#tab-simulator #toolDrawer.is-collapsed > .viewport-drawer-toggle {
+  left: 0 !important;
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+}

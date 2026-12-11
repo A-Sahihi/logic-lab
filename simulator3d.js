@@ -321,7 +321,15 @@ document.addEventListener('DOMContentLoaded', () => {
   build3DBreadboard();
   renderSubOptions();
   updateSimulation();
-  document.addEventListener('sim:activate', () => { simActive = true; onWindowResize(); renderSimOnce(); });
+  // Coming back from another tab: the canvas was hidden (0×0) while away, so it must be
+  // resized and redrawn after the panel is visible. Done now and again on the next frame,
+  // so the first paint after the tab switch is not left blank until a manual reload.
+  const refreshSimView = () => { if (!simActive) return; onWindowResize(); controls.update(); renderSimOnce(); };
+  document.addEventListener('sim:activate', () => {
+    simActive = true;
+    refreshSimView();
+    requestAnimationFrame(refreshSimView);
+  });
   document.addEventListener('sim:deactivate', () => { simActive = false; if (simRaf) cancelAnimationFrame(simRaf); simRaf = 0; });
   controls.addEventListener('start', animate);
   if (document.getElementById('tab-simulator')?.classList.contains('active')) {
@@ -430,30 +438,42 @@ function initSidebarControls() {
   initCameraRails();
 }
 
+// Scrollbar-style pan rails. Each rail is a real position indicator:
+// the thumb stays where the user leaves it (no snap-back), its centre (50) is the
+// home view, and the view offset follows the thumb. Left-drag on the canvas rotates.
+const RAIL_CENTER = 50;
+const RAIL_PAN_SPAN = 6; // pan strength at full thumb travel (scaled by camera distance)
+const railPan = { x: 0, y: 0 }; // normalised -1..1 offset of each rail
+
 function initCameraRails() {
   const horizontal = document.getElementById('cameraPanHorizontal');
   const vertical = document.getElementById('cameraPanVertical');
   const bindRail = (rail, axis) => {
     if (!rail) return;
-    let previous = Number(rail.value);
+    const key = axis === 'horizontal' ? 'x' : 'y';
     rail.addEventListener('input', () => {
-      const current = Number(rail.value);
-      const delta = current - previous;
-      previous = current;
-      if (axis === 'horizontal') panCamera(delta * 0.075, 0);
-      else panCamera(0, -delta * 0.075);
-    });
-    rail.addEventListener('pointerup', () => {
-      rail.value = '50';
-      previous = 50;
-    });
-    rail.addEventListener('change', () => {
-      rail.value = '50';
-      previous = 50;
+      const next = (Number(rail.value) - RAIL_CENTER) / RAIL_CENTER;
+      const delta = next - railPan[key];
+      railPan[key] = next;
+      if (Math.abs(delta) < 1e-6) return;
+      // Horizontal: thumb right -> view moves right. Vertical: thumb up -> view moves up.
+      if (axis === 'horizontal') panCamera(delta * RAIL_PAN_SPAN, 0);
+      else panCamera(0, delta * RAIL_PAN_SPAN);
+      // Rail input is a direct positional command, not an orbit animation.
+      // Render synchronously so the viewport follows the thumb without damping lag.
     });
   };
   bindRail(horizontal, 'horizontal');
   bindRail(vertical, 'vertical');
+}
+
+function resetCameraRails() {
+  railPan.x = 0;
+  railPan.y = 0;
+  ['cameraPanHorizontal', 'cameraPanVertical'].forEach(id => {
+    const rail = document.getElementById(id);
+    if (rail) rail.value = String(RAIL_CENTER);
+  });
 }
 
 function initSidebarCardToggles() {
@@ -534,7 +554,14 @@ function panCamera(horizontal, vertical) {
     .add(screenUp.multiplyScalar(vertical * distance * 0.09));
   camera.position.add(movement);
   controls.target.add(movement);
+  // Clear any leftover OrbitControls damping before applying a rail pan. Otherwise
+  // residual orbit deltas are replayed on top of every range-input event, making the
+  // viewport trail behind the thumb and causing repeated depth/shadow re-sampling.
+  const dampingWasEnabled = controls.enableDamping;
+  controls.enableDamping = false;
   controls.update();
+  controls.enableDamping = dampingWasEnabled;
+  renderSimOnce();
 }
 
 function zoomCamera(factor) {
@@ -547,12 +574,15 @@ function zoomCamera(factor) {
   offset.setLength(nextDist);
   camera.position.copy(controls.target).add(offset);
   controls.update();
+  animate();
 }
 
 function setCameraView(x, y, z) {
   camera.position.set(x, y, z);
   controls.target.set(0, 0, 0);
   controls.update();
+  resetCameraRails();
+  animate();
 }
 
 function updatePsuDisplay() {
@@ -677,10 +707,14 @@ function init3DScene() {
   scene = new THREE.Scene();
   scene.background = new THREE.Color('#090e1a');
 
-  camera = new THREE.PerspectiveCamera(42, stage.clientWidth / stage.clientHeight, 0.1, 150);
+  // Near plane kept well away from zero: a tiny near value wastes depth precision
+  // and makes the nearly-coplanar board layers shimmer while the view moves.
+  camera = new THREE.PerspectiveCamera(42, stage.clientWidth / stage.clientHeight, 0.5, 400);
   camera.position.set(0, 14, 15);
 
-  renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  // Logarithmic depth removes the remaining z-fighting between the stacked board layers
+  // (holes, rail stripes, ravine) that showed up as shimmer when the view moved.
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, logarithmicDepthBuffer: true });
   renderer.setSize(stage.clientWidth, stage.clientHeight);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
@@ -693,9 +727,15 @@ function init3DScene() {
   controls.minDistance = 6;
   controls.maxDistance = 160;
   controls.screenSpacePanning = true;
-  // Mouse drag rotates the scene; touch gestures are handled by OrbitControls.
+  // Left-drag rotates the view. Middle wheel/button zooms, right-drag is left free
+  // (panning is handled by the two scrollbar-style rails only).
+  controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: null };
   controls.touches.ONE = THREE.TOUCH.ROTATE;
   controls.touches.TWO = THREE.TOUCH.DOLLY_PAN;
+  // OrbitControls fires 'change' whenever a drag, wheel or rail move changes the camera.
+  // Render on that event so the first drag/move is visible immediately (before, the view
+  // only refreshed on the next pointerdown, which is why the first click seemed to do nothing).
+  controls.addEventListener('change', () => renderSimOnce());
 
   // Lights
   const hemi = new THREE.HemisphereLight(0xe2e8f0, 0x1e293b, 1.15);
@@ -705,6 +745,10 @@ function init3DScene() {
   dirLight.position.set(10, 22, 14);
   dirLight.castShadow = true;
   dirLight.shadow.mapSize.set(2048, 2048);
+  // Shadow acne: without a bias the shadow map leaves striped/noisy patches on the board's
+  // side faces that crawl as the camera moves. A small bias + normalBias removes them.
+  dirLight.shadow.bias = -0.0008;
+  dirLight.shadow.normalBias = 0.03;
   dirLight.shadow.camera.left = -25;
   dirLight.shadow.camera.right = 25;
   dirLight.shadow.camera.top = 15;
@@ -729,10 +773,14 @@ function init3DScene() {
   benchWood.colorSpace = THREE.SRGBColorSpace;
   benchWood.wrapS = benchWood.wrapT = THREE.RepeatWrapping;
   benchWood.repeat.set(2, 1);
+  // Max anisotropic filtering: the streaked wood texture aliased (moiré shimmer) at grazing angles.
+  benchWood.anisotropy = renderer.capabilities.getMaxAnisotropy();
   const benchGeo = new RoundedBoxGeometry(84, .9, 68, 6, .32);
   const benchMat = new THREE.MeshStandardMaterial({ color: 0xb58a61, map: benchWood, roughness: .48, metalness: .015 });
   const bench = new THREE.Mesh(benchGeo, benchMat);
-  bench.position.y = -.45;
+  // Bench top sits 5 cm below the board base (y=0). Before, both top faces were at y=0,
+  // so they fought for the same pixels (z-fighting = the shimmer when orbiting).
+  bench.position.y = -.5;
   bench.castShadow = true;
   bench.receiveShadow = true;
   scene.add(bench);
@@ -880,7 +928,9 @@ function build3DBreadboard() {
         new THREE.BoxGeometry(boardWidth - 1.2, 0.02, 0.08),
         new THREE.MeshBasicMaterial({ color: colorHex })
       );
-      stripe.position.set(0, 0.005, z);
+      // Keep the stripe fully above the board's top plane; the previous -0.005
+      // lower edge intersected the body surface and could shimmer during camera pans.
+      stripe.position.set(0, 0.02, z);
       boardGroup.add(stripe);
     };
 
@@ -932,6 +982,15 @@ function build3DBreadboard() {
 
   // 3D Lab Power Supply Unit sitting behind the breadboard
   build3DPowerSupply(boardDepth);
+
+  // The board is a clean, matte work surface. Self-shadowing across its dense,
+  // nearly coplanar hole/rail geometry produced crawling shadow acne while panning.
+  // Keep shadows on the surrounding bench, but never cast/receive them on board meshes.
+  boardGroup.traverse((object) => {
+    if (!object.isMesh) return;
+    object.castShadow = false;
+    object.receiveShadow = false;
+  });
 
   // Scale the initial camera distance for both compact and extra-wide boards.
   const verticalHalfFov = THREE.MathUtils.degToRad(camera.fov / 2);
