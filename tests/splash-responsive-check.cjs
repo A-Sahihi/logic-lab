@@ -60,8 +60,8 @@ async function waitForServer(url, child) {
       const initial = await page.evaluate(() => {
         const video = document.getElementById('welcomeBackgroundVideo');
         const card = document.querySelector('.welcome-card');
+        const logo = document.querySelector('.welcome-logo');
         const theme = document.getElementById('themePicker');
-        const rect = theme.getBoundingClientRect();
         return {
           videoSrc: new URL(video.currentSrc).pathname,
           videoReadyState: video.readyState,
@@ -72,11 +72,12 @@ async function waitForServer(url, child) {
           videoCurrentTime: Number(video.currentTime.toFixed(2)),
           themeRoot: document.documentElement.dataset.siteTheme,
           themeBody: document.body.dataset.siteTheme,
-          themePickerInGate: !!theme.closest('#welcomeGate'),
-          themePickerInHeader: !!document.querySelector('.main-tabs #themePicker'),
-          themeButtonTop: Math.round(rect.top),
-          themeButtonLeft: Math.round(rect.left),
+          themePickerInGate: !!theme && !!theme.closest('#welcomeGate'),
+          themePickerInHeader: !!theme && !!theme.closest('.topbar'),
+          headerPresent: !!document.querySelector('.topbar'),
           cardBackdrop: getComputedStyle(card).backdropFilter,
+          logoSrc: new URL(logo.src).pathname,
+          logoBackground: getComputedStyle(logo).backgroundColor,
           cardRect: {
             width: Math.round(card.getBoundingClientRect().width),
             height: Math.round(card.getBoundingClientRect().height)
@@ -93,14 +94,6 @@ async function waitForServer(url, child) {
         acceptRanges: mediaResponse.headers()['accept-ranges'],
         contentRange: mediaResponse.headers()['content-range']
       };
-
-      await page.locator('#themePickerTrigger').click();
-      await page.locator('[data-theme-choice="' + mode.targetTheme + '"]').click();
-      const afterThemeChange = await page.evaluate(() => ({
-        root: document.documentElement.dataset.siteTheme,
-        body: document.body.dataset.siteTheme,
-        stored: localStorage.getItem('logicLabTheme')
-      }));
 
       const alternateViewport = mode.name === 'desktop'
         ? { width: 390, height: 844 }
@@ -139,6 +132,10 @@ async function waitForServer(url, child) {
         themeControlHiddenWithGate: getComputedStyle(document.getElementById('welcomeGate')).display === 'none'
       }));
 
+      await page.locator('#themePickerTrigger').click();
+      await page.locator('[data-theme-choice=\"' + mode.targetTheme + '\"]').click();
+      const afterThemeChange = await page.evaluate(() => ({ root: document.documentElement.dataset.siteTheme, body: document.body.dataset.siteTheme, stored: localStorage.getItem('logicLabTheme') }));
+
       results.push({
         mode: mode.name,
         expectedSource: mode.expected,
@@ -164,10 +161,12 @@ async function waitForServer(url, child) {
         result.initial.videoCurrentTime <= 0 ||
         result.initial.themeRoot !== (result.mode === 'desktop' ? 'dark' : 'light') ||
         result.initial.themeBody !== (result.mode === 'desktop' ? 'dark' : 'light') ||
-        !result.initial.themePickerInGate ||
-        result.initial.themePickerInHeader ||
-        result.initial.themeButtonLeft > 40 ||
-        !result.initial.cardBackdrop.includes('blur') ||
+        result.initial.themePickerInGate ||
+        !result.initial.themePickerInHeader ||
+        !result.initial.headerPresent ||
+        !result.initial.cardBackdrop.includes('blur(13px)') ||
+        !result.initial.logoSrc.endsWith('/assets/logo-sahihi-transparent.png') ||
+        result.initial.logoBackground !== 'rgba(0, 0, 0, 0)' ||
         result.mediaHeaders.status !== 206 ||
         result.mediaHeaders.contentType !== 'video/mp4' ||
         result.mediaHeaders.acceptRanges !== 'bytes' ||
@@ -177,7 +176,7 @@ async function waitForServer(url, child) {
         !result.responsiveSwitch.switchedSource.endsWith(expectedAlternate) ||
         !result.responsiveSwitch.restoredSource.endsWith('/' + result.expectedSource) ||
         !result.afterEnter.gateClosed ||
-        result.afterEnter.bodyTheme !== result.targetTheme ||
+        result.afterEnter.bodyTheme !== (result.mode === 'desktop' ? 'dark' : 'light') ||
         !result.afterEnter.themeControlHiddenWithGate ||
         result.pageErrors.length > 0;
     });
