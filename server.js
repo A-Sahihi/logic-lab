@@ -19,7 +19,8 @@ const MIME_TYPES = {
 
 const server = http.createServer((req, res) => {
   const cleanUrl = decodeURIComponent((req.url || '/').split('?')[0]);
-  const filePath = path.resolve(ROOT, cleanUrl === '/' ? 'index.html' : `.\u005c\u005c${cleanUrl.replace(/^[/\\\\]+/, '')}`);
+  const relativePath = cleanUrl === '/' ? 'index.html' : cleanUrl.startsWith('/') ? cleanUrl.slice(1) : cleanUrl;
+  const filePath = path.resolve(ROOT, relativePath);
   if (filePath !== ROOT && !filePath.startsWith(ROOT + path.sep)) {
     res.writeHead(403);
     res.end('Forbidden');
@@ -40,22 +41,22 @@ const server = http.createServer((req, res) => {
     };
     const range = req.headers.range;
     if (range) {
-      const match = /^bytes=(\\d*)-(\\d*)$/.exec(range);
+      const match = /^bytes=(\d*)-(\d*)$/.exec(range);
       if (!match) {
-        res.writeHead(416, { 'Content-Range': `bytes */${stat.size}` });
+        res.writeHead(416, { 'Content-Range': \`bytes */\${stat.size}\` });
         res.end();
         return;
       }
       const start = match[1] ? Number(match[1]) : 0;
       const end = match[2] ? Math.min(Number(match[2]), stat.size - 1) : stat.size - 1;
       if (start > end || start >= stat.size) {
-        res.writeHead(416, { 'Content-Range': `bytes */${stat.size}` });
+        res.writeHead(416, { 'Content-Range': \`bytes */\${stat.size}\` });
         res.end();
         return;
       }
       res.writeHead(206, {
         ...headers,
-        'Content-Range': `bytes ${start}-${end}/${stat.size}`,
+        'Content-Range': \`bytes \${start}-\${end}/\${stat.size}\`,
         'Content-Length': end - start + 1
       });
       if (req.method === 'HEAD') return res.end();
@@ -69,5 +70,5 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(PORT, '127.0.0.1', () => {
-  console.log(`Logic Lab 3D server running at http://127.0.0.1:${PORT}`);
+  console.log(\`Logic Lab 3D server running at http://127.0.0.1:\${PORT}\`);
 });
