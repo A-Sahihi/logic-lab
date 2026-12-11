@@ -39,7 +39,7 @@ async function waitForServer(url, child) {
     });
     const results = [];
     const modes = [
-      { name: 'desktop', viewport: { width: 1440, height: 900 }, expected: 'landscape.mp4', initialTheme: 'dark', targetTheme: 'light' },
+      { name: 'desktop', viewport: { width: 1440, height: 900 }, expected: 'welcome-forest-fog.mp4', initialTheme: 'dark', targetTheme: 'light' },
       { name: 'mobile', viewport: { width: 390, height: 844 }, expected: 'short.mp4', initialTheme: 'light', targetTheme: 'dark' }
     ];
 
@@ -87,7 +87,7 @@ async function waitForServer(url, child) {
         };
       });
 
-      const mediaResponse = await page.request.get(baseUrl + '/assets/splash/' + mode.expected, {
+      const mediaResponse = await page.request.get(baseUrl + (mode.name === 'desktop' ? '/assets/welcome-forest-fog.mp4' : '/assets/splash/short.mp4'), {
         headers: { Range: 'bytes=0-1' }
       });
       const mediaHeaders = {
@@ -100,7 +100,7 @@ async function waitForServer(url, child) {
       const alternateViewport = mode.name === 'desktop'
         ? { width: 390, height: 844 }
         : { width: 1440, height: 900 };
-      const alternateSource = mode.name === 'desktop' ? 'short.mp4' : 'landscape.mp4';
+      const alternateSource = mode.name === 'desktop' ? 'short.mp4' : 'welcome-forest-fog.mp4';
       await page.setViewportSize(alternateViewport);
       await page.waitForFunction(expected =>
         document.getElementById('welcomeBackgroundVideo').currentSrc.endsWith('/' + expected),
@@ -156,7 +156,7 @@ async function waitForServer(url, child) {
 
     console.log(JSON.stringify(results, null, 2));
     const failed = results.some(result => {
-      const expectedAlternate = result.mode === 'desktop' ? '/short.mp4' : '/landscape.mp4';
+      const expectedAlternate = result.mode === 'desktop' ? '/short.mp4' : '/welcome-forest-fog.mp4';
       return !result.sourceMatches ||
         result.initial.videoReadyState < 2 ||
         result.initial.videoPaused ||
@@ -169,7 +169,7 @@ async function waitForServer(url, child) {
         !result.initial.cardBackdrop.includes('blur(7px)') ||
         result.initial.logoTransform !== 'none' ||
         result.initial.logoFilter.includes('255, 247, 224') ||
-        !result.initial.logoSrc.endsWith('/assets/logo-sahihi-transparent.png') ||
+        !result.initial.logoSrc.endsWith('/assets/welcome-logo-new.png') ||
         result.initial.logoBackground !== 'rgba(0, 0, 0, 0)' ||
         result.mediaHeaders.status !== 206 ||
         result.mediaHeaders.contentType !== 'video/mp4' ||

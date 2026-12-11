@@ -1,7 +1,7 @@
 (() => {
   const video = document.getElementById('welcomeBackgroundVideo');
   if (!video) return;
-  const sources = { desktop: 'assets/splash/landscape.mp4', mobile: 'assets/splash/short.mp4' };
+  const sources = { desktop: 'assets/welcome-forest-fog.mp4', mobile: 'assets/splash/short.mp4' };
   const mobileQuery = window.matchMedia('(max-width: 760px)');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let activeSource = '';
