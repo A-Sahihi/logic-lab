@@ -10,6 +10,7 @@
     "test:dc:stage3-4": "node tests/dc-browser-tests.cjs",
     "test:dc:stage5": "node tests/stage5-browser-tests.cjs",
     "test:splash": "node tests/splash-responsive-check.cjs",
-    "test:gate": "node tests/welcome-gate-readiness.cjs"
+    "test:gate": "node tests/welcome-gate-readiness.cjs",
+    "test:dc:info-panel": "node tests/dc-info-panel-relocation.cjs"
   }
 }

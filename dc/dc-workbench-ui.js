@@ -90,7 +90,7 @@ dock.innerHTML='<div class="dc-bottom-head"><strong>پنل اطلاعات و ت�
 const content=$(".dc-bottom-content",dock),inspector=$("#dcInspector");
 const liveGuide=document.createElement("article");liveGuide.className="dc-live-guide";liveGuide.innerHTML="<h3></h3><p></p><ol></ol>";const panels={inspector,live:liveGuide,explanation:cards[0],theory:cards[1],table:cards[2],chart:cards[3],safety:cards[4]};
 Object.entries(panels).forEach(([key,node])=>{if(node){node.dataset.dcPanelContent=key;if(key!=="inspector")node.dataset.dcEducation=key;content.append(node);}});
-if(edu)edu.replaceWith(dock);else root.append(dock);document.querySelector(".dc-selection-table-wrap")?.remove();
+if(workbenchShell){const ribbonPages=$(".dc-ribbon-pages",workbenchShell);if(ribbonPages)ribbonPages.insertAdjacentElement("afterend",dock);else workbenchShell.append(dock);}else if(edu)edu.replaceWith(dock);else root.append(dock);if(edu)edu.remove();document.querySelector(".dc-selection-table-wrap")?.remove();
 const bottomToggle=$(".dc-bottom-collapse",dock);
 const setDockOpen=open=>{dock.classList.toggle("is-collapsed",!open);bottomToggle.setAttribute("aria-expanded",String(open));bottomToggle.setAttribute("aria-label",open?"بستن پنل":"بازکردن پنل");bottomToggle.textContent=open?"⌄":"⌃";};
 const updateLiveGuide=()=>{const data=window.dcLabAPI?.getLiveGuide?.();if(!data)return;const h=$("h3",liveGuide),p=$("p",liveGuide),ol=$("ol",liveGuide);h.textContent=data.title||"راهنمای لحظه‌ای";p.textContent=data.message||"";ol.replaceChildren();(data.steps||[]).forEach(step=>{const li=document.createElement("li");li.textContent=step;ol.append(li);});};

@@ -2,7 +2,7 @@ const { chromium } = require('playwright');
 const { spawn } = require('child_process');
 const fs = require('fs');
 const path = require('path');
-const BASE = 'http://127.0.0.1:3456';
+const BASE = process.env.BASE_URL || 'http://127.0.0.1:3456';
 const CHROME = process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const results = [];
 let server = null, browser = null, context = null, page = null, consoleErrors = [];
