@@ -433,29 +433,14 @@ function initSidebarControls() {
   initCameraRails();
 }
 
+// Absolute-position pan rails: camera movement follows thumb position without accumulated drag drift.
+const RAIL_CENTER = 50; const RAIL_PAN_SPAN = 6; const railPan = { x: 0, y: 0 };
 function initCameraRails() {
-  const horizontal = document.getElementById('cameraPanHorizontal');
-  const vertical = document.getElementById('cameraPanVertical');
-  const bindRail = (rail, axis) => {
-    if (!rail) return;
-    let previous = Number(rail.value);
-    let dragging = false;
-    rail.addEventListener('pointerdown', () => { previous = Number(rail.value); dragging = true; });
-    rail.addEventListener('input', () => {
-      const current = Number(rail.value);
-      const delta = current - previous;
-      previous = current;
-      if (axis === 'horizontal') panCamera(delta * 0.075, 0);
-      else panCamera(0, -delta * 0.075);
-    });
-    const reset = () => { if (!dragging) return; dragging = false; rail.value = '50'; previous = 50; };
-    rail.addEventListener('pointerup', reset);
-    rail.addEventListener('pointercancel', reset);
-    rail.addEventListener('change', reset);
-  };
-  bindRail(horizontal, 'horizontal');
-  bindRail(vertical, 'vertical');
+ const horizontal=document.getElementById('cameraPanHorizontal'), vertical=document.getElementById('cameraPanVertical');
+ const bindRail=(rail,axis)=>{if(!rail)return;const key=axis==='horizontal'?'x':'y';rail.addEventListener('input',()=>{const next=(Number(rail.value)-RAIL_CENTER)/RAIL_CENTER;const delta=next-railPan[key];railPan[key]=next;if(Math.abs(delta)<1e-6)return;if(axis==='horizontal')panCamera(delta*RAIL_PAN_SPAN,0);else panCamera(0,delta*RAIL_PAN_SPAN);});};
+ bindRail(horizontal,'horizontal');bindRail(vertical,'vertical');
 }
+function resetCameraRails(){railPan.x=0;railPan.y=0;['cameraPanHorizontal','cameraPanVertical'].forEach(id=>{const rail=document.getElementById(id);if(rail)rail.value=String(RAIL_CENTER);});}
 
 function initRibbonCollapse() {
   const ribbon = document.querySelector('#tab-simulator .ribbon-bar');
@@ -541,19 +526,13 @@ function initViewportDrawers() {
 }
 
 function panCamera(horizontal, vertical) {
-  const distance = camera.position.distanceTo(controls.target);
-  const forward = new THREE.Vector3();
-  camera.getWorldDirection(forward);
-  const right = new THREE.Vector3().crossVectors(forward, new THREE.Vector3(0, 1, 0)).normalize();
-  if (right.lengthSq() < 0.001) right.set(1, 0, 0);
-  const screenUp = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), right).normalize();
-  const movement = right.multiplyScalar(horizontal * distance * 0.025)
-    .add(screenUp.multiplyScalar(vertical * distance * 0.025));
-  camera.position.add(movement);
-  controls.target.add(movement);
-  controls.update();
-  renderSimOnce();
-  animate();
+ const distance=camera.position.distanceTo(controls.target),forward=new THREE.Vector3();camera.getWorldDirection(forward);
+ const right=new THREE.Vector3().crossVectors(forward,new THREE.Vector3(0,1,0)).normalize();if(right.lengthSq()<0.001)right.set(1,0,0);
+ const screenUp=new THREE.Vector3().crossVectors(new THREE.Vector3(0,1,0),right).normalize();
+ const movement=right.multiplyScalar(horizontal*distance*0.025).add(screenUp.multiplyScalar(vertical*distance*0.025));
+ camera.position.add(movement);controls.target.add(movement);
+ // Direct rail movement must not inherit residual OrbitControls damping.
+ const dampingWasEnabled=controls.enableDamping;controls.enableDamping=false;controls.update();controls.enableDamping=dampingWasEnabled;renderSimOnce();
 }
 
 function zoomCamera(factor) {
@@ -570,13 +549,7 @@ function zoomCamera(factor) {
   animate();
 }
 
-function setCameraView(x, y, z) {
-  camera.position.set(x, y, z);
-  controls.target.set(0, 0, 0);
-  controls.update();
-  renderSimOnce();
-  animate();
-}
+function setCameraView(x,y,z){camera.position.set(x,y,z);controls.target.set(0,0,0);controls.update();resetCameraRails();renderSimOnce();animate();}
 
 function updatePsuDisplay() {
   document.getElementById('psuVoltageText').textContent = `${state.psuVoltage.toFixed(1)}V`;
@@ -700,10 +673,10 @@ function init3DScene() {
   scene = new THREE.Scene();
   scene.background = new THREE.Color('#090e1a');
 
-  camera = new THREE.PerspectiveCamera(42, stage.clientWidth / stage.clientHeight, 0.1, 150);
+  camera = new THREE.PerspectiveCamera(42, stage.clientWidth / stage.clientHeight, 0.5, 400);
   camera.position.set(0, 14, 15);
 
-  renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, logarithmicDepthBuffer: true });
   renderer.setSize(stage.clientWidth, stage.clientHeight);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.shadowMap.enabled = true;
@@ -716,6 +689,8 @@ function init3DScene() {
   controls.minDistance = 6;
   controls.maxDistance = 160;
   controls.screenSpacePanning = true;
+  controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: null };
+  controls.addEventListener('change', () => renderSimOnce());
   // Mouse drag rotates the scene; touch gestures are handled by OrbitControls.
   controls.touches.ONE = THREE.TOUCH.ROTATE;
   controls.touches.TWO = THREE.TOUCH.DOLLY_PAN;
@@ -727,7 +702,9 @@ function init3DScene() {
   const dirLight = new THREE.DirectionalLight(0xffffff, 1.35);
   dirLight.position.set(10, 22, 14);
   dirLight.castShadow = true;
-  dirLight.shadow.mapSize.set(1024, 1024);
+  dirLight.shadow.mapSize.set(2048, 2048);
+  dirLight.shadow.bias = -0.0008;
+  dirLight.shadow.normalBias = 0.03;
   dirLight.shadow.camera.left = -25;
   dirLight.shadow.camera.right = 25;
   dirLight.shadow.camera.top = 15;
@@ -752,10 +729,11 @@ function init3DScene() {
   benchWood.colorSpace = THREE.SRGBColorSpace;
   benchWood.wrapS = benchWood.wrapT = THREE.RepeatWrapping;
   benchWood.repeat.set(2, 1);
+  benchWood.anisotropy = renderer.capabilities.getMaxAnisotropy();
   const benchGeo = new RoundedBoxGeometry(84, .9, 68, 6, .32);
   const benchMat = new THREE.MeshStandardMaterial({ color: 0xb58a61, map: benchWood, roughness: .48, metalness: .015 });
   const bench = new THREE.Mesh(benchGeo, benchMat);
-  bench.position.y = -.45;
+  bench.position.y = -.5;
   bench.castShadow = true;
   bench.receiveShadow = true;
   scene.add(bench);
@@ -903,7 +881,7 @@ function build3DBreadboard() {
         new THREE.BoxGeometry(boardWidth - 1.2, 0.02, 0.08),
         new THREE.MeshBasicMaterial({ color: colorHex })
       );
-      stripe.position.set(0, 0.005, z);
+      stripe.position.set(0, 0.02, z);
       boardGroup.add(stripe);
     };
 
@@ -955,6 +933,9 @@ function build3DBreadboard() {
 
   // 3D Lab Power Supply Unit sitting behind the breadboard
   build3DPowerSupply(boardDepth);
+
+  // Disable dense board self-shadowing to avoid crawling shadow acne during pans.
+  boardGroup.traverse((object) => { if (object.isMesh) { object.castShadow = false; object.receiveShadow = false; } });
 
   // Scale the initial camera distance for both compact and extra-wide boards.
   const verticalHalfFov = THREE.MathUtils.degToRad(camera.fov / 2);
