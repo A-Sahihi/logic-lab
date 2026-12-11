@@ -650,7 +650,7 @@ import { createDCView3D } from "./dc-view3d.js";
       const p={x:selected.x,y:selected.y+labelOffset};
       textEl(g,p.x,p.y,selected.id,{class:"dc-label",fill:"#fff","font-size":13,"text-anchor":"middle",stroke:"#201710","stroke-width":3,"paint-order":"stroke"});
     }
-    $("dcZoomLabel").textContent=Math.round(state.zoom*100)+"%";
+    const zoomLabel=$("dcZoomLabel");if(zoomLabel)zoomLabel.textContent=Math.round(state.zoom*100)+"%";
     $("dcComponentCount").textContent=String(state.components.length);
     $("dcWireCount").textContent=String(state.wires.length);
     renderMeterStatus();

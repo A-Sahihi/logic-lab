@@ -6,6 +6,14 @@
   const $$ = (s, scope = root) => [...scope.querySelectorAll(s)];
   const slot = (selector, name) => { const n=$(selector), target=$('[data-dc-slot="' + name + '"]'); if(n&&target)target.append(n); return n; };
   const toolbar = $(".dc-toolbar");
+  const workbenchShell = $(".dc-workbench-shell");
+  if (workbenchShell && !workbenchShell.querySelector('.dc-workbench-collapse')) {
+    const toggle = document.createElement('button'); toggle.type = 'button'; toggle.className = 'dc-workbench-collapse';
+    toggle.setAttribute('aria-expanded', 'true'); toggle.setAttribute('aria-label', 'Collapse toolbar'); toggle.title = toggle.getAttribute('aria-label'); toggle.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 10l5-5 5 5"/></svg>';
+    workbenchShell.prepend(toggle); let open = true; try { open = localStorage.getItem('dcWorkbenchRibbonOpen') !== 'false'; } catch (_) {}
+    const sync = () => { workbenchShell.classList.toggle('is-collapsed', !open); toggle.setAttribute('aria-expanded', String(open)); toggle.setAttribute('aria-label', open ? 'Collapse toolbar' : 'Expand toolbar'); toggle.title = toggle.getAttribute('aria-label'); toggle.querySelector('svg').style.transform = open ? 'none' : 'rotate(180deg)'; };
+    sync(); toggle.addEventListener('click', () => { open = !open; try { localStorage.setItem('dcWorkbenchRibbonOpen', String(open)); } catch (_) {} sync(); });
+  }
   ["dcUndo","dcRedo","dcSave","dcLoad"].forEach(id=>slot("#"+id,"quick"));
   ["dcRotate","dcDelete"].forEach(id=>slot("#"+id,"edit"));
   ["dcExport","dcImportButton","dcImportFile"].forEach(id=>slot("#"+id,"files"));slot("#dcClear","edit");
@@ -92,11 +100,11 @@ $$("[data-dc-bottom-tab]").forEach(t=>t.addEventListener("click",()=>showBottom(
 bottomToggle.addEventListener("click",()=>setDockOpen(dock.classList.contains("is-collapsed")));
 showBottom("inspector",false);
    window.addEventListener("dc:state-change",updateLiveGuide);window.addEventListener("dc:status-change",updateLiveGuide);document.addEventListener("click",event=>{if(event.target.closest("#tab-dc"))requestAnimationFrame(updateLiveGuide);},true);document.addEventListener("change",event=>{if(event.target.closest("#tab-dc"))requestAnimationFrame(updateLiveGuide);},true);updateLiveGuide();
-   const syncZoom=value=>{if(value!=null)$("#dcZoomLabel").textContent=Math.round(value)+"%";};
+   const syncZoom=value=>{if(value!=null){const label=$("#dcZoomLabel");if(label)label.textContent=Math.round(value)+"%";}};
    const bindViewControls=()=>{const view=window.dc3dViewAPI;if(!view)return;const grid=$("#dcGridToggle"),labels=$("#dcLabelsToggle"),quality=$("#dcQuality");if(grid){grid.checked=false;grid.addEventListener("change",()=>view.setGridVisible(grid.checked));view.setGridVisible(false);}if(labels){labels.checked=true;labels.addEventListener("change",()=>view.setLabelsVisible(labels.checked));view.setLabelsVisible(true);}if(quality){quality.value="auto";quality.addEventListener("change",()=>view.setQuality(quality.value));view.setQuality("auto");}syncZoom(view.getZoom());};
    window.addEventListener("dc:view-ready",bindViewControls);if(window.dc3dViewAPI)bindViewControls();
    window.addEventListener("dc:camera-change",e=>syncZoom(e.detail?.zoom));
-   const bindPanRail=(id,axis)=>{const rail=$("#"+id);if(!rail)return;let previous=50;const reset=()=>{rail.value="50";previous=50;};rail.addEventListener("input",()=>{const current=Number(rail.value),delta=current-previous;previous=current;window.dc3dViewAPI?.panBy(axis==="horizontal"?delta*.075:0,axis==="vertical"?-delta*.075:0);});rail.addEventListener("pointerup",reset);rail.addEventListener("change",reset);};bindPanRail("dcCameraPanHorizontal","horizontal");bindPanRail("dcCameraPanVertical","vertical");
+   const bindPanRail=(id,axis)=>{const rail=$("#"+id);if(!rail)return;let previous=Number(rail.value)||50;let active=false;const reset=()=>{rail.value="50";previous=50;active=false;};rail.addEventListener("pointerdown",()=>{previous=Number(rail.value)||50;active=true;});rail.addEventListener("input",()=>{const current=Number(rail.value),delta=current-previous;previous=current;if(delta)window.dc3dViewAPI?.panBy(axis==="horizontal"?delta*.025:0,axis==="vertical"?-delta*.025:0);});rail.addEventListener("pointerup",reset);rail.addEventListener("pointercancel",reset);rail.addEventListener("change",()=>{if(active)reset();});};bindPanRail("dcCameraPanHorizontal","horizontal");bindPanRail("dcCameraPanVertical","vertical");
   const contextTab=$(".dc-context-tab");
   if(inspector&&contextTab){const observer=new MutationObserver(()=>{const selected=!$(".dc-inspector-empty",inspector);contextTab.hidden=!selected;const target=$('[data-dc-slot="context"]');if(selected&&target){const summary=inspector.textContent.replace(/جمع‌کردن/g,"").trim();contextTab.textContent=summary.includes("مولتی‌متر")?"ابزار مولتی‌متر":summary.includes("منبع")?"ابزار منبع تغذیه":"ابزار مقاومت";target.textContent=summary;if(activeBottomKey==="inspector"||dock.classList.contains("is-collapsed"))showBottom("inspector",true);}else{target?.replaceChildren();if($('[data-dc-ribbon-tab="context"]').classList.contains("is-active"))activateRibbon("home");}});observer.observe(inspector,{childList:true,subtree:true,characterData:true});}
   const active=()=>!document.getElementById("tab-dc")?.hidden&&document.getElementById("tab-dc")?.classList.contains("active")&&root.contains(document.activeElement);

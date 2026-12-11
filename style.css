@@ -2647,3 +2647,17 @@ body {
 /* Root theme tokens are set in the document head, before the first paint. */
 :root[data-site-theme="dark"] { color-scheme:dark; --site-bg:#111315; --site-surface:#1a1d20; --site-surface-2:#23272b; --site-text:#e7e9eb; --site-muted:#a2a8ae; --site-border:#343a40; --site-accent:#c7a66a; }
 :root[data-site-theme="light"] { color-scheme:light; --site-bg:#f4f3ef; --site-surface:#fffefa; --site-surface-2:#eeede8; --site-text:#25282b; --site-muted:#6e7479; --site-border:#deded8; --site-accent:#a98243; }
+/* Collapsible toolbar handles */
+#tab-simulator .ribbon-bar { position:relative; display:flex; flex-wrap:wrap; align-items:flex-start; }
+#tab-simulator .ribbon-collapse-toggle, #tab-dc .dc-workbench-collapse { position:relative; z-index:4; flex:0 0 26px; width:26px; height:26px; display:grid; place-items:center; padding:0; margin:2px 6px 2px 0; border:1px solid var(--site-border,#64748b); border-radius:7px; background:var(--site-surface-2,#e8edf3); color:var(--site-text,#263445); cursor:pointer; box-shadow:0 1px 3px #0002; }
+#tab-simulator .ribbon-collapse-toggle svg, #tab-dc .dc-workbench-collapse svg { width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; transition:transform .18s ease; }
+#tab-simulator .ribbon-collapse-content { display:flex; flex:1 1 calc(100% - 40px); min-width:0; flex-wrap:wrap; align-items:stretch; gap:inherit; }
+#tab-simulator .ribbon-bar.is-collapsed { min-height:34px; height:38px; overflow:hidden; align-items:center; }
+#tab-simulator .ribbon-bar.is-collapsed .ribbon-collapse-content { display:none; }
+#tab-dc .dc-workbench-shell { position:relative; }
+#tab-dc .dc-workbench-shell > .dc-workbench-collapse { position:absolute; top:8px; left:8px; margin:0; }
+#tab-dc .dc-workbench-shell.is-collapsed { min-height:42px; height:42px; }
+#tab-dc .dc-workbench-shell.is-collapsed > :not(.dc-workbench-collapse) { display:none !important; }
+@media(max-width:700px) { #tab-simulator .ribbon-bar.is-collapsed { height:36px; min-height:36px; } #tab-dc .dc-workbench-shell > .dc-workbench-collapse { top:7px; left:7px; } }
+#tab-simulator #toolDrawer .viewport-drawer-toggle { width:26px; min-width:26px; height:32px; min-height:32px; padding:0; margin:0; align-self:flex-start; flex:0 0 26px; border-radius:0 6px 6px 0; border-left:0; box-shadow:none; transform:none; filter:none; perspective:none; }
+#tab-simulator #toolDrawer.is-collapsed .viewport-drawer-toggle { width:22px; min-width:22px; min-height:46px; flex-basis:22px; border-radius:0 6px 6px 0; }
