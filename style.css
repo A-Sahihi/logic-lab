@@ -2689,3 +2689,7 @@ body {
 #tab-simulator .ribbon-collapse-content { order: 1; }
 #tab-simulator .ribbon-collapse-content { flex-basis: calc(100% - 60px); }
 #tab-simulator .ribbon-bar.is-collapsed .ribbon-collapse-toggle { margin-inline-start: auto; }
+
+/* Keep the contextual wire/LED color panel clear of the left tool drawer. */
+#tab-simulator #logicWirePanel { inset-inline-start:auto; inset-inline-end:238px; width:min(330px,calc(100% - 250px)); }
+@media(max-width:600px){#tab-simulator #logicWirePanel { inset-inline-start:auto; inset-inline-end:234px; width:calc(100% - 246px); }}

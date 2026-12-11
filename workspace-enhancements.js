@@ -47,8 +47,20 @@
       const addRailButton=(id,label,symbol,panel)=>{const b=document.createElement('button');b.type='button';b.className='tool-btn logic-rail-action';b.id=id;b.title=label;b.setAttribute('aria-label',label);b.innerHTML='<span class="tool-symbol">'+symbol+'</span>';palette.prepend(b);b.addEventListener('click',()=>{const willOpen=panel.hidden;[bbPanel,psuPanel,wirePanel,statusPanel].forEach(p=>p.hidden=true);panel.hidden=!willOpen;$$('.logic-rail-action',palette).forEach(x=>x.classList.remove('active'));if(willOpen)b.classList.add('active');});};
       addRailButton('logicBreadboardBtn','انتخاب بردبورد','▦',bbPanel);
       addRailButton('logicPowerBtn','انتخاب منبع تغذیه','⏚',psuPanel);
-      addRailButton('logicWireColorBtn','انتخاب رنگ سیم','◉',wirePanel);
       const clear=$('#clearBoardBtn');
+      // Wire and LED colors now open from their own tool buttons; no separate color button is needed.
+      palette.addEventListener('click',e=>{
+        const toolButton=e.target.closest('.tool-btn[data-tool]');
+        if(!toolButton)return;
+        const tool=toolButton.dataset.tool;
+        [bbPanel,psuPanel,wirePanel,statusPanel].forEach(panel=>panel.hidden=true);
+        $$('.logic-rail-action',palette).forEach(button=>button.classList.remove('active'));
+        if(tool==='wire'||tool==='led'){
+          const heading=wirePanel.querySelector('h3');
+          if(heading)heading.textContent=tool==='led'?'انتخاب رنگ LED':'انتخاب رنگ سیم رابط';
+          wirePanel.hidden=false;
+        }
+      });
       if(clear){const hint=document.createElement('button');hint.type='button';hint.id='instantGuideBtn';hint.className='instant-guide-btn';hint.textContent='✦ راهنمای لحظه‌ای';hint.title='راهنمای سریع وضعیت فعلی';clear.parentElement.append(hint);hint.style.setProperty('--guide-glow-hue',String(Math.floor(Math.random()*360))+'deg');hint.addEventListener('click',()=>{const willOpen=statusPanel.hidden;[bbPanel,psuPanel,wirePanel,statusPanel].forEach(p=>p.hidden=true);statusPanel.hidden=!willOpen;});}
       const toolDrawer=document.querySelector('#toolDrawer'),cameraControls=document.querySelector('#cameraControls');
       if(toolDrawer&&cameraControls){const separator=document.createElement('div');separator.className='drawer-separator';toolDrawer.insertBefore(separator,cameraControls);}
