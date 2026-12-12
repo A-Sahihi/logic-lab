@@ -866,3 +866,9 @@ body[data-site-theme=dark] #tab-dc .dc-live-guide li::marker{color:#63c1e8}
 #tab-dc .dc-tool-panel-body .dc-chart-head { flex-direction:column; align-items:stretch; }
 #tab-dc .dc-tool-panel-body .dc-chart-head select { max-width:none; width:100%; }
 #tab-dc .dc-tool-panel #dcComponentDrawerToggle { min-height:36px; border:1px solid var(--site-border,#526477); border-radius:8px; background:transparent; color:inherit; font:inherit; }
+#tab-dc .dc-tool-panel-body .dc-view-block { display:flex; flex-direction:column; gap:4px; padding:8px 0 10px; border-top:1px solid color-mix(in srgb,var(--site-text,#1e2a36) 10%,transparent); }
+#tab-dc .dc-tool-panel-body .dc-view-block h4 { margin:0 2px 4px; font-size:.7rem; font-weight:600; color:var(--site-muted,#667085); }
+#tab-dc .dc-tool-panel-body .dc-view-block .dc-view-toggle { min-height:30px; }
+#tab-dc .dc-tool-panel-body .dc-chart-count { margin:6px 0 0; font-size:.7rem; color:var(--site-muted,#667085); }
+#tab-dc .dc-tool-panel-body .dc-edu-card ol { list-style-position:inside; padding-inline-start:0; margin-inline:0; }
+#tab-dc .dc-tool-panel-body .dc-edu-card li { padding-inline-start:2px; }

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T11:01:56.488Z",
+  "generatedAt": "2026-12-12T08:59:51.167Z",
   "results": [
     {
       "name": "ایزوله‌سازی کامل سه تب در ۹ حالت اندازه/تب",
@@ -8,48 +8,48 @@
     },
     {
       "name": "WebGL سه‌بعدی، Canvas غیرخالی و زاویه دوربین",
-      "result": "PASS",
-      "evidence": "{\"before\":{\"width\":850,\"height\":558,\"nonzero\":64},\"framesAfterOrbit\":70,\"imageChanged\":true}"
+      "result": "FAIL",
+      "evidence": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-dc-ribbon-tab=\"view\"]')\u001b[22m\n"
     },
     {
       "name": "تعامل سه‌بعدی: افزودن، چرخش قطعه، ولوم و سلکتور",
-      "result": "PASS",
-      "evidence": "PSU knob drag changed voltage; R rotated PSU; meter selector drag advanced to DCA; focus/reset presets responded"
+      "result": "FAIL",
+      "evidence": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#dcComponentDrawerToggle')\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"button\" aria-expanded=\"false\" id=\"dcComponentDrawerToggle\" title=\"بازکردن کتابخانه قطعات\" aria-controls=\"dcComponentDrawer\" class=\"dc-drawer-toggle dc-drawer-library\">قطعات</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    58 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not visible\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n"
     },
     {
       "name": "سیم‌کشی و حذف سیم از روی مدل سه‌بعدی",
-      "result": "PASS",
-      "evidence": "one raycast connection created and removed by context menu or select+Delete"
+      "result": "FAIL",
+      "evidence": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-dc-ribbon-tab=\"home\"]')\u001b[22m\n"
     },
     {
       "name": "توقف کامل فریم DC هنگام مخفی بودن تب",
       "result": "PASS",
-      "evidence": "hidden=268→268; resumed=270"
+      "evidence": "hidden=8→8; resumed=10"
     },
     {
       "name": "مودال راهنما: بستن با ×، Escape، پس‌زمینه و بازگشت فوکوس",
-      "result": "PASS",
-      "evidence": "×, Escape, backdrop, focus restore; no catalog help"
+      "result": "FAIL",
+      "evidence": "locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-help-open=dc]')\u001b[22m\n"
     },
     {
       "name": "راهنمای موبایل تمام‌صفحه و بدون اسکرول افقی",
-      "result": "PASS",
-      "evidence": "{\"w\":390,\"h\":844,\"iw\":390,\"ih\":844,\"scroll\":390}"
+      "result": "FAIL",
+      "evidence": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-help-open=dc]')\u001b[22m\n"
     },
     {
       "name": "لمس موبایل: چرخش دوربین و افزودن قطعه",
-      "result": "PASS",
-      "evidence": "one-finger orbit frames 2→5; two-finger pinch changed camera distance; touch tap placed one resistor"
+      "result": "FAIL",
+      "evidence": "locator.tap: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#dcComponentDrawerToggle')\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"button\" aria-expanded=\"false\" id=\"dcComponentDrawerToggle\" title=\"بازکردن کتابخانه قطعات\" aria-controls=\"dcComponentDrawer\" class=\"dc-drawer-toggle dc-drawer-library\">قطعات</button>\u001b[22m\n\u001b[2m  - attempting tap action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying tap action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying tap action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    58 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not visible\u001b[22m\n\u001b[2m     - retrying tap action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n"
     },
     {
       "name": "سازگاری فایل دوبعدی قدیمی و ماندگاری مختصات/چرخش سه‌بعدی",
-      "result": "PASS",
-      "evidence": "legacy x/y migrated; saved x/y and 90° rotation restored"
+      "result": "FAIL",
+      "evidence": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-dc-ribbon-tab=\"home\"]')\u001b[22m\n"
     },
     {
       "name": "کارایی صحنه با ۳۰ قطعه و ۶۰ سیم",
-      "result": "PASS",
-      "evidence": "{\"ms\":969,\"components\":30,\"wires\":60}"
+      "result": "FAIL",
+      "evidence": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#dcClear')\u001b[22m\n\u001b[2m    - locator resolved to <button id=\"dcClear\" title=\"پاک کردن میز\" class=\"dc-btn dc-danger dc-office-command\">…</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    58 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not visible\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n"
     },
     {
       "name": "تعویض تب و بازگشت عملکرد شبیه‌ساز",
@@ -57,5 +57,7 @@
       "evidence": "simulator canvas=1; one visible panel after each switch"
     }
   ],
-  "consoleErrors": []
+  "consoleErrors": [
+    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+  ]
 }

@@ -37,7 +37,7 @@
   const library=$(".dc-palette-panel");
   const dcLayout=$(".dc-layout");
   const toolDrawer=document.createElement("aside");toolDrawer.className="dc-tool-drawer is-collapsed";toolDrawer.setAttribute("aria-label","\u06a9\u0634\u0648\u06cc \u06cc\u06a9\u067e\u0627\u0631\u0686\u0647 \u0627\u0628\u0632\u0627\u0631\u0647\u0627\u06cc \u0622\u0632\u0645\u0627\u06cc\u0634\u06af\u0627\u0647 DC");
-  const toolGroups=[["view3d","3D","نمای سه‌بعدی",[["view","دوربین و نما"]]],["construction","P","ساخت مدار",[["parts","قطعات"],["wiring","اتصالات"]]],["properties","i","مشخصات",[["inspector","مشخصات و تنظیمات"]]],["testing","V","ابزار آزمایش",[["measurement","اندازه‌گیری"],["experiments","آزمایش‌ها و راهنما"]]],["analysis","A","تحلیل و نتایج",[["analysis","تحلیل"]]],["project","M","مدیریت پروژه",[["project","پروژه"]]]];
+  const toolGroups=[["view3d","3D","نمای سه‌بعدی",[["view","دوربین و نما"]]],["construction","P","ساخت مدار",[["parts","قطعات"],["wiring","اتصالات"]]],["properties","i","مشخصات",[["inspector","مشخصات و تنظیمات"]]],["testing","V","ابزار آزمایش",[["measurement","اندازه‌گیری"],["experiments","آزمایش‌ها و راهنما"]]],["analysis","A","تحلیل و نتایج",[["analysis","تحلیل"]]]];
   const rail=document.createElement("div");rail.className="dc-tool-rail";rail.setAttribute("role","toolbar");rail.setAttribute("aria-label","\u062f\u0633\u062a\u0647\u200c\u0628\u0646\u062f\u06cc \u0627\u0628\u0632\u0627\u0631\u0647\u0627");
   const toolToggle=document.createElement("button");toolToggle.type="button";toolToggle.className="dc-tool-drawer-toggle";toolToggle.setAttribute("aria-expanded","false");toolToggle.setAttribute("aria-label","\u0628\u0627\u0632 \u06a9\u0631\u062f\u0646 \u06a9\u0634\u0648\u06cc \u0627\u0628\u0632\u0627\u0631\u0647\u0627");toolToggle.textContent="\u2039";rail.append(toolToggle);
   const toolPanels=document.createElement("div");toolPanels.className="dc-tool-panels";
@@ -178,9 +178,28 @@ showBottom("inspector",false);
     }
   };
   root.addEventListener('click',event=>{const button=event.target.closest('[data-dc-bottom-tab]');if(!button)return;event.preventDefault();event.stopImmediatePropagation();const key=button.dataset.dcBottomTab;const category=key==='explanation'?'experiments':'analysis';showToolCategory(category);const target=key==='explanation'?cards[0]:({theory:cards[1],table:cards[2],chart:cards[3]})[key];if(target){target.hidden=false;target.scrollIntoView({block:'nearest',behavior:'smooth'});}},true);
-  // 3D section: zoom controls on top, empty headers and placeholders removed, camera rails live in the stage.
+  // 3D section: ordered by how often a user reaches for each control while working in the scene.
   const viewBody=$('.dc-tool-panel-body[data-dc-tool-slot="view"]');
-  if(viewBody){const zoomRow=document.createElement("div");zoomRow.className="dc-zoom-row";["dcZoomOut","dcZoomReset","dcZoomIn"].forEach(id=>{const n=$("#"+id);if(n)zoomRow.append(n);});viewBody.prepend(zoomRow);viewBody.querySelectorAll(":scope > .dc-ribbon-group").forEach(g=>{const b=g.querySelector(".dc-ribbon-group-body");if(!b||!b.children.length)g.remove();});viewBody.querySelectorAll(".dc-camera-presets").forEach(n=>{if(!n.children.length)n.remove();});}
+  if(viewBody){
+    const pick=id=>$("#"+id);
+    const toggle=id=>pick(id)?.closest(".dc-view-toggle")||pick(id);
+    const grid=pick("dcGridToggle");if(grid){grid.checked=false;grid.dispatchEvent(new Event("change"));(grid.closest("label,.dc-view-toggle")||grid).style.setProperty("display","none");}
+    const counters=[...viewBody.children].filter(n=>n.tagName==="SPAN");
+    const zoomRow=document.createElement("div");zoomRow.className="dc-zoom-row";["dcZoomOut","dcZoomReset","dcZoomIn"].forEach(id=>{const n=pick(id);if(n)zoomRow.append(n);});
+    const block=(title,nodes)=>{const d=document.createElement("div");d.className="dc-view-block";const h=document.createElement("h4");h.textContent=title;d.append(h);nodes.filter(Boolean).forEach(n=>d.append(n));viewBody.append(d);};
+    block("دوربین",["dcViewTop","dcViewPerspective","dcViewFocus","dcViewReset"].map(pick));
+    block("قطعهٔ انتخاب‌شده",["dcRotate","dcDelete"].map(pick));
+    const withText=(control,text)=>{if(!control)return null;const l=document.createElement("label");l.className="dc-view-toggle";const t=document.createElement("span");t.textContent=text;l.append(t,control);return l;};
+    block("نمایش",[withText(pick("dcLabelsToggle"),"برچسب‌ها"),withText(pick("dcQuality"),"کیفیت")]);
+    block("تاریخچه",["dcUndo","dcRedo"].map(pick));
+    block("فایل و میز",["dcSave","dcLoad","dcExport","dcImportButton","dcImportFile","dcClear"].map(pick));
+    viewBody.querySelectorAll(":scope > .dc-ribbon-group,:scope > .dc-camera-presets").forEach(n=>n.remove());
+    viewBody.querySelectorAll(":scope > input,:scope > select,:scope > label").forEach(n=>n.remove());
+    viewBody.prepend(zoomRow);
+    counters.forEach(n=>viewBody.append(n));
+  }
+  // The help button and the grid toggle are not part of the drawer.
+  $$('[data-help-open="dc"]').forEach(n=>{if(n.closest(".dc-tool-drawer"))n.remove();});
   const dcRails=$(".dc-camera-rails"),dcStage=$("#dcStageWrap");if(dcRails&&dcStage)dcStage.append(dcRails);
   // Put each view control inside its own label so the text and the control read together.
   const viewToggles=$$(".dc-view-toggle");[["#dcGridToggle",0],["#dcLabelsToggle",1],["#dcQuality",2]].forEach(([sel,i])=>{const control=$(sel),label=viewToggles[i];if(control&&label)label.prepend(control);});

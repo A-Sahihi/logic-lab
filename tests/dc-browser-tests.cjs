@@ -30,19 +30,19 @@ async function openApp(viewport={width:1440,height:1000}) {
   await page.locator('.tab-btn[data-tab="dc"]').click();
   await page.locator('.dc-tool-drawer').waitFor({state:'attached',timeout:10000});
   await page.waitForTimeout(250);
-  await page.locator('[data-dc-tool-category="parts"]').click();
+  await page.locator('[data-dc-tool-category="construction"]').click();
   await page.locator('#dcComponentDrawerToggle').click();
   await page.locator('#dcCanvas3d').waitFor();
   await page.waitForFunction(()=>window.dc3dTestAPI&&window.dc3dTestAPI.getFrameCount()>0);
 }
 async function add(type, options={}) {
-  await page.locator('[data-dc-tool-category="parts"]').click();
+  await page.locator('[data-dc-tool-category="construction"]').click();
   if(!await page.locator('#dcComponentDrawer').evaluate(e=>e.classList.contains('is-open'))) await page.locator('#dcComponentDrawerToggle').click();
   if(options.resistance) {
-    await page.locator('[data-dc-tool-category="parts"]').click();
+    await page.locator('[data-dc-tool-category="construction"]').click();
     await page.locator('#dcPlacementResistance').selectOption(String(options.resistance));
   }
-  await page.locator('[data-dc-tool-category="parts"]').click();
+  await page.locator('[data-dc-tool-category="construction"]').click();
   const before=Number(await page.locator('#dcComponentCount').innerText());
   const drawer=page.locator('#dcComponentDrawer');
   if(!await drawer.evaluate(e=>e.classList.contains('is-open'))) await page.locator('#dcComponentDrawerToggle').click();
@@ -98,8 +98,8 @@ async function setPsu(id,{voltage=4,currentLimit=1,output=true,tracking}={}) {
   if(output) { const out=page.locator('#dcOutput'); if(!(await out.isChecked())) await out.check(); }
 }
 async function lcd(id) { return page.evaluate(id=>{const c=window.dcLabAPI.state.components.find(x=>x.id===id);return window.dcLabAPI.meterDisplay(c).display;},id); }
-async function resetBench() { await page.locator('[data-dc-tool-category="project"]').click(); await page.locator('#dcClear').click(); await sleep(100); }
-async function clickProjectControl(selector) { await page.locator('[data-dc-tool-category="project"]').click(); await page.locator(selector).click(); }
+async function resetBench() { await page.locator('[data-dc-tool-category="view3d"]').click(); await page.locator('#dcClear').click(); await sleep(100); }
+async function clickProjectControl(selector) { await page.locator('[data-dc-tool-category="view3d"]').click(); await page.locator(selector).click(); }
 
 (async()=>{
   fs.mkdirSync(path.join(__dirname,'screenshots'),{recursive:true});
@@ -161,7 +161,7 @@ async function clickProjectControl(selector) { await page.locator('[data-dc-tool
   });
   await test('خروجی و ورودی JSON',async()=>{
     const before=Number(await page.locator('#dcComponentCount').innerText());
-    await page.locator('[data-dc-tool-category="project"]').click();
+    await page.locator('[data-dc-tool-category="view3d"]').click();
     const [download]=await Promise.all([page.waitForEvent('download'),clickProjectControl('#dcExport')]);
     const file=path.join(__dirname,'screenshots','roundtrip.json');await download.saveAs(file);
     await resetBench();await page.locator('#dcImportFile').setInputFiles(file);await sleep(250);
@@ -183,7 +183,7 @@ async function clickProjectControl(selector) { await page.locator('[data-dc-tool
     await page.setViewportSize({width:1440,height:1000});return JSON.stringify(evidence);
   });
   await test('تعامل لمسی شبیه‌سازی‌شده',async()=>{
-    const touch=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const p=await touch.newPage();await p.goto(BASE);await p.locator('#welcomeEnter').tap();await p.waitForTimeout(550);await p.locator('.tab-btn[data-tab="dc"]').tap();await p.locator('.dc-tool-drawer').waitFor({state:'attached'});await p.locator('[data-dc-tool-category="parts"]').tap();await p.locator('#dcComponentDrawerToggle').tap();await p.locator('[data-add-component="resistor"]').tap();const n=await p.locator('#dcComponentCount').innerText();await touch.close();if(n!=='1')throw new Error('touch add count='+n);return 'touch tap added one resistor';
+    const touch=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const p=await touch.newPage();await p.goto(BASE);await p.locator('#welcomeEnter').tap();await p.waitForTimeout(550);await p.locator('.tab-btn[data-tab="dc"]').tap();await p.locator('.dc-tool-drawer').waitFor({state:'attached'});await p.locator('[data-dc-tool-category="construction"]').tap();await p.locator('#dcComponentDrawerToggle').tap();await p.locator('[data-add-component="resistor"]').tap();const n=await p.locator('#dcComponentCount').innerText();await touch.close();if(n!=='1')throw new Error('touch add count='+n);return 'touch tap added one resistor';
   });
 
   await test('آزمون‌های پایهٔ حل‌گر DC',async()=>{

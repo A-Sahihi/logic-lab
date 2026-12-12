@@ -47,6 +47,8 @@
       const addRailButton=(id,label,symbol,panel)=>{const b=document.createElement('button');b.type='button';b.className='tool-btn logic-rail-action';b.id=id;b.title=label;b.setAttribute('aria-label',label);b.innerHTML='<span class="tool-symbol">'+symbol+'</span>';palette.prepend(b);b.addEventListener('click',()=>{const willOpen=panel.hidden;[bbPanel,psuPanel,wirePanel,statusPanel].forEach(p=>p.hidden=true);panel.hidden=!willOpen;$$('.logic-rail-action',palette).forEach(x=>x.classList.remove('active'));if(willOpen)b.classList.add('active');});};
       addRailButton('logicBreadboardBtn','انتخاب بردبورد','▦',bbPanel);
       addRailButton('logicPowerBtn','انتخاب منبع تغذیه','⏚',psuPanel);
+      [['logicBreadboardBtn',bbPanel],['logicPowerBtn',psuPanel]].forEach(([id,panel])=>{const b=document.getElementById(id);b?.addEventListener('click',()=>{if(!panel.hidden)anchorPanel(panel,b);});});
+      const anchorPanel=(panel,anchor)=>{const s=stage.getBoundingClientRect(),a=anchor.getBoundingClientRect();const pw=panel.offsetWidth||300,ph=panel.offsetHeight||200;let left=a.right-s.left+10;if(left+pw>s.width-8)left=a.left-s.left-pw-10;left=Math.max(8,left);let top=a.top-s.top-6;top=Math.max(8,Math.min(top,s.height-ph-8));panel.style.left=left+'px';panel.style.right='auto';panel.style.top=top+'px';};
       const clear=$('#clearBoardBtn');
       // Wire and LED colors now open from their own tool buttons; no separate color button is needed.
       palette.addEventListener('click',e=>{
@@ -58,12 +60,12 @@
         if(tool==='wire'||tool==='led'){
           const heading=wirePanel.querySelector('h3');
           if(heading)heading.textContent=tool==='led'?'انتخاب رنگ LED':'انتخاب رنگ سیم رابط';
-          wirePanel.hidden=false;
+          wirePanel.hidden=false;anchorPanel(wirePanel,toolButton);
         }
         if(tool==='ic'||tool==='resistor'){
           const heading=wirePanel.querySelector('h3');
           if(heading)heading.textContent=tool==='ic'?'انتخاب آی‌سی (سری 74xx)':'مقدار مقاومت';
-          wirePanel.hidden=false;
+          wirePanel.hidden=false;anchorPanel(wirePanel,toolButton);
         }
       });
       if(clear){const hint=document.createElement('button');hint.type='button';hint.id='instantGuideBtn';hint.className='instant-guide-btn';hint.textContent='✦ راهنمای لحظه‌ای';hint.title='راهنمای سریع وضعیت فعلی';clear.parentElement.append(hint);hint.style.setProperty('--guide-glow-hue',String(Math.floor(Math.random()*360))+'deg');hint.addEventListener('click',()=>{const willOpen=statusPanel.hidden;[bbPanel,psuPanel,wirePanel,statusPanel].forEach(p=>p.hidden=true);statusPanel.hidden=!willOpen;});}

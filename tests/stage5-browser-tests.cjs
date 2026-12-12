@@ -1,6 +1,6 @@
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
 (async()=>{
-const b=await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',args:['--no-sandbox','--use-gl=swiftshader','--enable-unsafe-swiftshader']});
+const b=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe',args:['--no-sandbox','--use-gl=swiftshader','--enable-unsafe-swiftshader']});
 const ctx=await b.newContext({viewport:{width:1440,height:1100},acceptDownloads:true}),p=await ctx.newPage(),errors=[];
 p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
 await p.goto('http://127.0.0.1:3456/',{waitUntil:'networkidle'});await p.locator('#welcomeEnter').click();await p.waitForTimeout(550);await p.locator('.tab-btn[data-tab="dc"]').click();await p.locator('[data-dc-ribbon-tab="experiments"]').click();await p.locator('#dcExperiments').waitFor();
