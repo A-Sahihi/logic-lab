@@ -2850,3 +2850,157 @@ svg, .dc-icon { shape-rendering: geometricPrecision; }
   background: linear-gradient(180deg, #596773, #35414b);
   border-color: #b4c0c8;
 }
+
+
+/* ===== Quick UI polish (CSS-only): button states, tabs, form controls, micro-motion ===== */
+:root {
+  --ll-quick-ease: cubic-bezier(.2, .7, .3, 1);
+  --ll-quick-fast: 130ms;
+  --ll-quick-base: 170ms;
+  --ll-quick-lift: 0 1px 2px color-mix(in srgb, var(--site-text) 10%, transparent), 0 4px 10px -6px color-mix(in srgb, var(--site-text) 22%, transparent);
+  --ll-quick-press: inset 0 1px 2px color-mix(in srgb, var(--site-text) 14%, transparent);
+}
+
+/* 1. Buttons: hover, pressed, focus-visible, disabled, selected */
+.btn,
+.btn-sm,
+.btn-danger-outline,
+.dc-btn,
+.dc-ribbon-command,
+.dc-part-card,
+.dc-ribbon-tab,
+.header-help-btn,
+.theme-picker-trigger,
+.logic-rail-action,
+.dc-tool-category,
+.dc-tool-drawer-toggle,
+.dc-workbench-collapse,
+.ribbon-collapse-toggle {
+  transition: background-color var(--ll-quick-base) var(--ll-quick-ease), border-color var(--ll-quick-base) var(--ll-quick-ease), color var(--ll-quick-base) var(--ll-quick-ease), box-shadow var(--ll-quick-base) var(--ll-quick-ease), transform var(--ll-quick-fast) var(--ll-quick-ease);
+}
+.btn:hover:not(:disabled),
+.btn-sm:hover:not(:disabled),
+.dc-btn:hover:not(:disabled),
+.dc-ribbon-command:hover:not(:disabled),
+.dc-part-card:hover,
+.dc-ribbon-tab:hover,
+.logic-rail-action:hover:not(:disabled),
+.dc-tool-category:hover {
+  box-shadow: var(--ll-quick-lift);
+}
+.btn:active:not(:disabled),
+.btn-sm:active:not(:disabled),
+.dc-btn:active:not(:disabled),
+.dc-ribbon-command:active:not(:disabled),
+.logic-rail-action:active:not(:disabled),
+.dc-tool-category:active,
+.dc-part-card:active {
+  transform: translateY(1px);
+  box-shadow: var(--ll-quick-press);
+}
+:is(button, [role="button"], .dc-tool-category, .dc-ribbon-tab, .tab-btn, .filter-chip):focus-visible {
+  outline: none;
+  box-shadow: var(--ll-focus-ring);
+  border-color: var(--ll-focus);
+}
+:is(button, .btn, .dc-btn):disabled,
+:is(button, .btn, .dc-btn)[aria-disabled="true"] {
+  opacity: .5;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+.btn[aria-pressed="true"],
+.dc-btn[aria-pressed="true"],
+.dc-tool-category[aria-pressed="true"],
+.dc-tool-category.is-active,
+.logic-rail-action.active,
+.logic-rail-action[aria-pressed="true"] {
+  background: var(--ll-surface-active);
+  border-color: color-mix(in srgb, var(--site-accent) 45%, var(--site-border));
+  color: var(--site-text);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--site-accent) 22%, transparent);
+}
+
+/* 2. Tabs and navigation: clear selected state */
+.tab-btn,
+.filter-chip,
+.catalog-lab-switch .filter-chip,
+.dc-ribbon-tab {
+  transition: background-color var(--ll-quick-base) var(--ll-quick-ease), color var(--ll-quick-base) var(--ll-quick-ease), border-color var(--ll-quick-base) var(--ll-quick-ease), box-shadow var(--ll-quick-base) var(--ll-quick-ease);
+}
+.tab-btn:active,
+.filter-chip:active {
+  transform: translateY(1px);
+}
+.tab-btn.active[aria-selected="true"],
+.filter-chip.active,
+.dc-ribbon-tab.is-active {
+  background: var(--ll-surface-active);
+  border-color: color-mix(in srgb, var(--site-accent) 45%, var(--site-border));
+  color: var(--site-text);
+  font-weight: 600;
+}
+
+/* 3. Form controls: consistent focus, hover, disabled */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+select,
+textarea {
+  transition: border-color var(--ll-quick-base) var(--ll-quick-ease), box-shadow var(--ll-quick-base) var(--ll-quick-ease), background-color var(--ll-quick-base) var(--ll-quick-ease);
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):hover:not(:disabled),
+select:hover:not(:disabled),
+textarea:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--site-accent) 40%, var(--site-border));
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: none;
+  border-color: var(--ll-focus);
+  box-shadow: var(--ll-focus-ring);
+}
+input:disabled,
+select:disabled,
+textarea:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--site-accent);
+  cursor: pointer;
+}
+input[type="checkbox"]:focus-visible,
+input[type="radio"]:focus-visible {
+  outline: none;
+  box-shadow: var(--ll-focus-ring);
+  border-radius: 4px;
+}
+input[type="checkbox"]:disabled,
+input[type="radio"]:disabled {
+  cursor: not-allowed;
+  opacity: .5;
+}
+
+/* 4. Micro-motion: short transitions, no large scaling, respects reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+  .btn:active:not(:disabled),
+  .btn-sm:active:not(:disabled),
+  .dc-btn:active:not(:disabled),
+  .dc-ribbon-command:active:not(:disabled),
+  .logic-rail-action:active:not(:disabled),
+  .dc-tool-category:active,
+  .dc-part-card:active,
+  .tab-btn:active,
+  .filter-chip:active {
+    transform: none;
+  }
+}
