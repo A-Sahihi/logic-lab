@@ -62,28 +62,7 @@
   <main class="app-shell">
     <!-- TAB 1: INTERACTIVE SIMULATOR -->
     <section id="tab-simulator" class="tab-panel active dock-top" role="tabpanel" aria-labelledby="tab-trigger-simulator">
-<div class="ribbon-bar" role="toolbar" aria-label="فرمان‌های اصلی آزمایشگاه">
-    <div class="ribbon-group">
-      <span class="ribbon-group-title">مدارهای آماده</span>
-      <div class="topbar-actions">
-        <select id="presetSelect" class="select-control" title="مدارهای آماده">
-          <option value="">-- بارگذاری مدار نمونه --</option>
-          <option value="and_gate">آزمایش گیت AND (آی‌سی 7408)</option>
-          <option value="not_gate">آزمایش گیت NOT (آی‌سی 7404)</option>
-          <option value="nand_gate">آزمایش گیت NAND (آی‌سی 7400)</option>
-        </select>
-      </div>
-    </div>
-    <div class="ribbon-group">
-      <span class="ribbon-group-title">مدیریت برد</span>
-      <div class="topbar-actions">
-        <button id="clearBoardBtn" class="btn btn-danger-outline">پاک کردن برد</button>
-      </div>
-    </div>
-  </div>
-
-
-      <aside class="sidebar">
+<aside class="sidebar">
         <div class="panel-card">
           <div class="panel-header">
             <h2>۱. منبع تغذیه و بردبرد</h2>
@@ -186,6 +165,16 @@
             </div>
             <div class="drawer-section-label">نمای دوربین</div>
 <div class="camera-controls" id="cameraControls" aria-label="حالت‌های دوربین"><button class="btn btn-sm" id="camIsoBtn" title="نمای سه‌بعدی">3D</button><button class="btn btn-sm" id="camTopBtn" title="نمای بالا">بالا</button><button class="btn btn-sm" id="camSideBtn" title="نمای زاویه‌دار">زاویه</button><button class="btn btn-sm" id="camZoomInBtn" title="بزرگ‌نمایی" aria-label="بزرگ‌نمایی">＋</button><button class="btn btn-sm" id="camZoomOutBtn" title="کوچک‌نمایی" aria-label="کوچک‌نمایی">－</button></div>
+            <div class="drawer-board-label">مدارهای آماده و برد</div>
+            <div class="drawer-board-actions">
+              <select id="presetSelect" class="select-control" title="مدارهای آماده" aria-label="مدارهای آماده">
+          <option value="">-- بارگذاری مدار نمونه --</option>
+          <option value="and_gate">آزمایش گیت AND (آی‌سی 7408)</option>
+          <option value="not_gate">آزمایش گیت NOT (آی‌سی 7404)</option>
+          <option value="nand_gate">آزمایش گیت NAND (آی‌سی 7400)</option>
+        </select>
+              <button id="clearBoardBtn" class="btn btn-danger-outline" title="پاک کردن برد">پاک کردن برد</button>
+            </div>
           </div>
           <div class="camera-rails" aria-label="کشوهای جابه‌جایی نمای سه‌بعدی">
             <input id="cameraPanHorizontal" class="camera-rail camera-rail-horizontal" type="range" min="0" max="100" value="50" aria-label="کشیدن دوربین به چپ و راست" title="برای جابه‌جایی چپ و راست بکشید">

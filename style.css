@@ -2694,3 +2694,9 @@ body {
 /* Keep the contextual wire/LED color panel clear of the left tool drawer. */
 #tab-simulator #logicWirePanel { inset-inline-start:auto; inset-inline-end:238px; width:min(330px,calc(100% - 250px)); }
 @media(max-width:600px){#tab-simulator #logicWirePanel { inset-inline-start:auto; inset-inline-end:234px; width:calc(100% - 246px); }}
+
+/* Logic 3D drawer: preset and board actions live inside the flush-left tool drawer (ribbon removed). */
+#tab-simulator #toolDrawer > .drawer-board-label{grid-column:2!important;grid-row:5!important;padding:8px 12px 0!important;color:var(--site-muted);font-size:.78rem;font-weight:700}
+#tab-simulator #toolDrawer > .drawer-board-actions{grid-column:2!important;grid-row:6!important;display:grid!important;direction:rtl!important;gap:6px!important;padding:8px 10px 12px!important;margin:0!important}
+#tab-simulator #toolDrawer > .drawer-board-actions .select-control{width:100%!important;min-width:0!important;max-width:none!important}
+#tab-simulator #toolDrawer > .drawer-board-actions .btn{width:100%!important;min-width:0!important;justify-content:center}

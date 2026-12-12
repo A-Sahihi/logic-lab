@@ -799,3 +799,15 @@ body[data-site-theme=dark] #tab-dc .dc-live-guide li::marker{color:#63c1e8}
   #tab-dc .dc-layout.dc-has-tool-drawer:has(> .dc-tool-drawer:not(.is-collapsed)) { grid-template-columns:295px minmax(0,1fr)!important; }
   #tab-dc .dc-layout.dc-has-tool-drawer > .dc-tool-drawer:not(.is-collapsed) { width:285px!important; max-width:285px!important; }
 }
+
+/* DC tool drawer: flush-left, full-height inside the 3D stage (same placement as the logic lab drawer). */
+#tab-dc .dc-layout { display:grid!important; grid-template-columns:minmax(0,1fr)!important; }
+#tab-dc #dcStageWrap > .dc-tool-drawer { position:absolute!important; top:0!important; bottom:0!important; left:0!important; right:auto!important; z-index:30!important; display:flex!important; flex-direction:row!important; align-items:stretch!important; direction:ltr!important; width:54px!important; min-width:54px!important; max-width:54px!important; height:auto!important; min-height:0!important; margin:0!important; padding:0!important; border:0!important; border-inline-end:1px solid var(--site-border,#526477)!important; border-radius:0!important; background:var(--site-surface,#1b2633)!important; box-shadow:none!important; overflow:hidden!important; transform:none!important; transition:width .18s ease!important; }
+#tab-dc #dcStageWrap > .dc-tool-drawer:not(.is-collapsed) { width:min(300px,88%)!important; min-width:0!important; max-width:min(300px,88%)!important; }
+#tab-dc #dcStageWrap > .dc-tool-drawer .dc-tool-rail,#tab-dc #dcStageWrap > .dc-tool-drawer .dc-tool-panel { direction:rtl; }
+#tab-dc #dcStageWrap > .dc-tool-drawer .dc-tool-panels { direction:rtl; }
+#tab-dc #dcStageWrap > .dc-tool-drawer .dc-tool-rail { flex:0 0 54px!important; width:54px; height:100%; box-sizing:border-box; border-inline-end:1px solid var(--site-border,#526477); background:transparent; }
+#tab-dc #dcStageWrap > .dc-tool-drawer .dc-tool-drawer-toggle { width:100%; box-sizing:border-box; }
+#tab-dc #dcStageWrap > .dc-tool-drawer.is-collapsed .dc-tool-panels { display:none!important; }
+#tab-dc .dc-tool-panel-body .dc-view-toggle { display:flex; align-items:center; gap:6px; min-height:30px; color:inherit; font-size:.74rem; }
+#tab-dc .dc-tool-panel-body .dc-view-toggle select { min-height:30px; }
