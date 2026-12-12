@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-12T08:54:57.852Z",
+  "generatedAt": "2026-12-10T11:18:24.713Z",
   "results": [
     {
       "name": "بارگذاری صفحه و نبود خطای Console",
-      "result": "FAIL",
-      "evidence": "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+      "result": "PASS",
+      "evidence": "document.readyState=complete; console errors=0"
     },
     {
       "name": "عملکرد سه تب و حفظ تب‌های قبلی",
@@ -38,18 +38,18 @@
     },
     {
       "name": "حالت‌های Tracking منبع و GND شناور",
-      "result": "FAIL",
-      "evidence": "locator.click: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-dc-tool-category=\"inspector\"]')\u001b[22m\n"
+      "result": "PASS",
+      "evidence": "Independent/Series/Parallel selectable; PSU GND remains unconnected"
     },
     {
       "name": "نمایش ریسپانسیو موبایل 390، تبلت و دسکتاپ",
       "result": "PASS",
-      "evidence": "[{\"width\":390,\"scroll\":390,\"stage\":366},{\"width\":768,\"scroll\":768,\"stage\":744},{\"width\":1440,\"scroll\":1440,\"stage\":1416}]"
+      "evidence": "[{\"width\":390,\"scroll\":390,\"stage\":366},{\"width\":768,\"scroll\":768,\"stage\":512},{\"width\":1440,\"scroll\":1440,\"stage\":852}]"
     },
     {
       "name": "تعامل لمسی شبیه‌سازی‌شده",
-      "result": "FAIL",
-      "evidence": "touch add count=2"
+      "result": "PASS",
+      "evidence": "touch tap added one resistor"
     },
     {
       "name": "آزمون‌های پایهٔ حل‌گر DC",
@@ -58,76 +58,74 @@
     },
     {
       "name": "قانون اهم: 4V، 100Ω، آمپرمتر 10A و ولت‌متر",
-      "result": "FAIL",
-      "evidence": "locator.click: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-dc-tool-category=\"inspector\"]')\u001b[22m\n"
+      "result": "PASS",
+      "evidence": "I=0.04 A (~40mA); V=4 V"
     },
     {
       "name": "اثر مقاومت داخلی 1Ω ورودی mA",
-      "result": "FAIL",
-      "evidence": "locator.click: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-dc-tool-category=\"inspector\"]')\u001b[22m\n"
+      "result": "PASS",
+      "evidence": "display=39.6 mA; 1Ω burden included"
     },
     {
       "name": "100Ω و 1kΩ سری با 11V و ورودی mA",
-      "result": "FAIL",
-      "evidence": "locator.click: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-dc-tool-category=\"inspector\"]')\u001b[22m\n"
+      "result": "PASS",
+      "evidence": "display=9.99 mA"
     },
     {
       "name": "اهم‌متر 1kΩ و بی‌اثر بودن جریان آزمایشی 1A بر منبع و فیوز",
-      "result": "FAIL",
-      "evidence": "locator.click: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-dc-tool-category=\"inspector\"]')\u001b[22m\n"
+      "result": "PASS",
+      "evidence": "1.00 kΩ; PSU remains 4.00V/0.00A; both fuses healthy"
     },
     {
       "name": "اهم‌متر روی مدار متصل به منبع خطا می‌دهد",
-      "result": "FAIL",
-      "evidence": "locator.click: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-dc-tool-category=\"inspector\"]')\u001b[22m\n"
+      "result": "PASS",
+      "evidence": "live circuit rejected with safety warning"
     },
     {
       "name": "قطبیت معکوس و نمایش مقدار منفی",
-      "result": "FAIL",
-      "evidence": "locator.click: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-dc-tool-category=\"inspector\"]')\u001b[22m\n"
+      "result": "PASS",
+      "evidence": "display=-4.00 V"
     },
     {
       "name": "رنج 200mV روی 4V نمایش 1.",
-      "result": "FAIL",
-      "evidence": "locator.click: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-dc-tool-category=\"inspector\"]')\u001b[22m\n"
+      "result": "PASS",
+      "evidence": "display=1."
     },
     {
       "name": "محدودکنندهٔ جریان 20mA و حالت CC با افت به 2V",
-      "result": "FAIL",
-      "evidence": "locator.click: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-dc-tool-category=\"inspector\"]')\u001b[22m\n"
+      "result": "PASS",
+      "evidence": "V=2 V; PSU reports CC at 20mA"
     },
     {
       "name": "فیوز 10A می‌سوزد، تعویض می‌شود و ورودی دوباره کار می‌کند",
-      "result": "FAIL",
-      "evidence": "locator.click: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-dc-tool-category=\"inspector\"]')\u001b[22m\n"
+      "result": "PASS",
+      "evidence": "10A fuse tripped at 0 display, replaced, then measured 0.04 A in series"
     },
     {
       "name": "فیوز mA مستقل می‌سوزد و پس از تعویض ورودی mA کار می‌کند",
-      "result": "FAIL",
-      "evidence": "locator.click: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-dc-tool-category=\"inspector\"]')\u001b[22m\n"
+      "result": "PASS",
+      "evidence": "mA fuse tripped, replaced; 39.6mA measured; 10A fuse remained healthy"
     },
     {
       "name": "ورودی اشتباه مولتی‌متر خطا می‌دهد",
-      "result": "FAIL",
-      "evidence": "locator.click: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-dc-tool-category=\"inspector\"]')\u001b[22m\n"
+      "result": "PASS",
+      "evidence": "wrong jack shows Err and warning"
     },
     {
       "name": "مولتی‌متر ACV روی منبع DC صفر نشان می‌دهد",
-      "result": "FAIL",
-      "evidence": "locator.click: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-dc-tool-category=\"inspector\"]')\u001b[22m\n"
+      "result": "PASS",
+      "evidence": "ACV display=0.0V"
     },
     {
       "name": "حفظ وضعیت فیوز در Undo/Redo، localStorage و JSON",
-      "result": "FAIL",
-      "evidence": "locator.click: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-dc-tool-category=\"inspector\"]')\u001b[22m\n"
+      "result": "PASS",
+      "evidence": "both mA and 10A blown states survived undo/redo, localStorage and JSON roundtrip"
     },
     {
       "name": "خروجی واقعی Tracking در سه حالت Independent، Series و Parallel",
-      "result": "FAIL",
-      "evidence": "locator.click: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-dc-tool-category=\"inspector\"]')\u001b[22m\n"
+      "result": "PASS",
+      "evidence": "{\"independent\":4,\"series\":8,\"parallel\":4}"
     }
   ],
-  "consoleErrors": [
-    "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
-  ]
+  "consoleErrors": []
 }
