@@ -462,7 +462,6 @@ function initCameraRails() {
  const bindRail=(rail,axis)=>{if(!rail)return;const key=axis==='horizontal'?'x':'y';rail.addEventListener('input',()=>{const next=(Number(rail.value)-RAIL_CENTER)/RAIL_CENTER;const delta=next-railPan[key];railPan[key]=next;if(Math.abs(delta)<1e-6)return;if(axis==='horizontal')panCamera(delta*RAIL_PAN_SPAN,0);else panCamera(0,delta*RAIL_PAN_SPAN);});};
  bindRail(horizontal,'horizontal');bindRail(vertical,'vertical');
 }
-function resetCameraRails(){railPan.x=0;railPan.y=0;['cameraPanHorizontal','cameraPanVertical'].forEach(id=>{const rail=document.getElementById(id);if(rail)rail.value=String(RAIL_CENTER);});}
 
 function initRibbonCollapse() {
   const ribbon = document.querySelector('#tab-simulator .ribbon-bar');
