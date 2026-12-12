@@ -742,7 +742,7 @@ function init3DScene() {
   benchWood.repeat.set(4667, 5867);
   benchWood.anisotropy = renderer.capabilities.getMaxAnisotropy();
   const benchGeo = new THREE.PlaneGeometry(400000, 400000);
-  const benchMat = new THREE.MeshStandardMaterial({ color: 0xb58a61, map: benchWood, roughness: .48, metalness: .015 });
+  const benchMat = new THREE.MeshStandardMaterial({ color: 0xb58a61, map: benchWood, roughness: .48, metalness: .015, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
   const bench = new THREE.Mesh(benchGeo, benchMat);
   bench.rotation.x = -Math.PI / 2;
   bench.position.y = -0.002;
