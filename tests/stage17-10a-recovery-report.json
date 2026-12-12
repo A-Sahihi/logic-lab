@@ -1,0 +1,11 @@
+{
+  "generatedAt": "2026-12-12T18:36:23.024Z",
+  "results": [
+    {
+      "name": "فیوز 10A می‌سوزد، تعویض می‌شود و ورودی دوباره کار می‌کند",
+      "result": "PASS",
+      "evidence": "10A fuse tripped; LCD=0.00 A; fuse replaced; three wires reconnected; final current=0.03999600040396345 A; LCD=0.04 A; solverResult.ok=true; consoleErrors=0"
+    }
+  ],
+  "consoleErrors": []
+}

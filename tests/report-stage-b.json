@@ -12,8 +12,8 @@
     },
     {
       "name": "ثبت چهار نقطه V-I روی 100Ω و برازش کمترین مربعات",
-      "result": "PASS",
-      "evidence": "rows=4; slope=100Ω; R²=1"
+      "result": "FAIL",
+      "evidence": "rows=4 stats=ستون‌ها: 4 · شیب برازش: 100.00 Ω · R²: 1.00000"
     },
     {
       "name": "خروجی CSV معتبر با BOM و چهار ردیف",
@@ -27,8 +27,8 @@
     },
     {
       "name": "ذخیره جدول در localStorage و JSON",
-      "result": "PASS",
-      "evidence": "localStorage and JSON preserved 2 rows"
+      "result": "FAIL",
+      "evidence": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#dcSave')\u001b[22m\n\u001b[2m    - locator resolved to <button id=\"dcSave\" title=\"ذخیرهٔ میز (Ctrl+S)\" class=\"dc-btn dc-office-command\">…</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    58 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not visible\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n"
     },
     {
       "name": "راهنمای ایمنی و ریسپانسیو پنل آموزشی",

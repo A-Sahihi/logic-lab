@@ -1,0 +1,92 @@
+{
+  "generatedAt": "2026-12-12T18:47:06.093Z",
+  "scope": "Logic Circuit Lab 3D regression only; separate from the preserved 25-case DC regression report.",
+  "environment": {
+    "base": "http://127.0.0.1:3459/",
+    "browser": "Chrome headless",
+    "viewportRuns": [
+      1440,
+      768,
+      390,
+      360
+    ],
+    "webgl": "WebGL2/SwiftShader"
+  },
+  "summary": {
+    "total": 12,
+    "pass": 7,
+    "fail": 4,
+    "notImplemented": 1,
+    "consoleErrors": 0
+  },
+  "results": [
+    {
+      "name": "Logic 3D load, WebGL2 and initial frame",
+      "result": "PASS",
+      "evidence": "{\"canvas\":[1402,638],\"rect\":[1402,638],\"webgl\":true,\"version\":\"WebGL 2.0 (OpenGL ES 3.0 Chromium)\",\"board\":\"سوراخ‌ها: 830 | قطعات: 0 | سیم‌ها: 0\",\"tools\":[\"wire\",\"switch\",\"led\",\"resistor\",\"ic\",\"delete\"]}"
+    },
+    {
+      "name": "Camera presets: isometric, top, side, zoom in/out",
+      "result": "PASS",
+      "evidence": "top/side/isometric/zoom-in/zoom-out each produced a distinct canvas image"
+    },
+    {
+      "name": "Camera orbit drag and pan rails",
+      "result": "FAIL",
+      "evidence": "locator.screenshot: Timeout 2364.9040000000023ms exceeded.\nCall log:\n\u001b[2m  - taking element screenshot\u001b[22m\n\u001b[2m    - disabled all CSS animations\u001b[22m\n\u001b[2m  - waiting for fonts to load...\u001b[22m\n\u001b[2m  - fonts loaded\u001b[22m\n\u001b[2m  - attempting scroll into view action\u001b[22m\n\u001b[2m    - waiting for element to be stable\u001b[22m\n\n    at canvasShot (C:\\Users\\MY -PC\\logic-lab\\tests\\stage17-logic3d-regression.cjs:83:36)\n    at C:\\Users\\MY -PC\\logic-lab\\tests\\stage17-logic3d-regression.cjs:156:25\n    at async test (C:\\Users\\MY -PC\\logic-lab\\tests\\stage17-logic3d-regression.cjs:18:22)\n    at async C:\\Users\\MY -PC\\logic-lab\\tests\\stage17-logic3d-regression.cjs:145:3"
+    },
+    {
+      "name": "Responsive Logic canvas at 1440/768/390/360 widths",
+      "result": "PASS",
+      "evidence": "[{\"width\":1440,\"pageWidth\":1440,\"canvas\":[1402,638]},{\"width\":768,\"pageWidth\":768,\"canvas\":[746,638]},{\"width\":390,\"pageWidth\":390,\"canvas\":[372,521]},{\"width\":360,\"pageWidth\":360,\"canvas\":[342,521]}]"
+    },
+    {
+      "name": "Real 3D wire placement and deletion by the delete tool",
+      "result": "FAIL",
+      "evidence": "Error: first terminal was not selected: ابزار «سیم رابط» فعال است. دو سوراخ روی بردبرد سه‌بعدی را کلیک کنید تا سیم خمیده نصب شود.\n    at C:\\Users\\MY -PC\\logic-lab\\tests\\stage17-logic3d-regression.cjs:201:39\n    at async test (C:\\Users\\MY -PC\\logic-lab\\tests\\stage17-logic3d-regression.cjs:18:22)\n    at async C:\\Users\\MY -PC\\logic-lab\\tests\\stage17-logic3d-regression.cjs:196:3"
+    },
+    {
+      "name": "Resistor and LED placement through the 3D hole raycaster",
+      "result": "PASS",
+      "evidence": "resistor C10-C12 and LED B10-B12 added; component count=2"
+    },
+    {
+      "name": "Switch placement, toggle and delete",
+      "result": "PASS",
+      "evidence": "switch at F10 added, toggled visibly, and deleted"
+    },
+    {
+      "name": "IC selection, preset load and clear-board recovery",
+      "result": "FAIL",
+      "evidence": "Error: 7408 not installed on E10: ابزار «آی‌سی» فعال است. روی سوراخ ردیف E یا F کلیک کنید تا آی‌سی ۱۴ پایه روی شیار میانی نصب شود.\n    at C:\\Users\\MY -PC\\logic-lab\\tests\\stage17-logic3d-regression.cjs:267:41\n    at async test (C:\\Users\\MY -PC\\logic-lab\\tests\\stage17-logic3d-regression.cjs:18:22)\n    at async C:\\Users\\MY -PC\\logic-lab\\tests\\stage17-logic3d-regression.cjs:261:3"
+    },
+    {
+      "name": "PSU power toggle and breadboard model selector",
+      "result": "FAIL",
+      "evidence": "locator.click: Timeout 7000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#psuPowerToggle')\u001b[22m\n\u001b[2m    - locator resolved to <button class=\"btn btn-sm\" id=\"psuPowerToggle\">خاموش/روشن</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    13 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not visible\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\n    at C:\\Users\\MY -PC\\logic-lab\\tests\\stage17-logic3d-regression.cjs:284:40\n    at async test (C:\\Users\\MY -PC\\logic-lab\\tests\\stage17-logic3d-regression.cjs:18:22)\n    at async C:\\Users\\MY -PC\\logic-lab\\tests\\stage17-logic3d-regression.cjs:281:3"
+    },
+    {
+      "name": "Undo/Redo availability in Logic lab",
+      "result": "NOT_IMPLEMENTED",
+      "evidence": "No Undo/Redo control or handler exists in the Logic lab UI/source; Undo/Redo is present in DC lab only."
+    },
+    {
+      "name": "Undo/Redo availability in Logic lab",
+      "result": "PASS",
+      "evidence": "null"
+    },
+    {
+      "name": "Mobile touch orbit and tap-to-place component",
+      "result": "PASS",
+      "evidence": "touch orbit changed canvas; mobile canvas={\"w\":372,\"h\":521,\"pageWidth\":390,\"viewport\":390}"
+    }
+  ],
+  "consoleErrors": [],
+  "artifacts": [
+    "tests/screenshots/stage17-logic-initial.png",
+    "tests/screenshots/stage17-logic-wire-delete.png",
+    "tests/screenshots/stage17-logic-passives-led.png",
+    "tests/screenshots/stage17-logic-and-preset.png",
+    "tests/screenshots/stage17-logic-mobile-touch.png"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "generatedAt": "2026-12-12T18:36:23.024Z",
+  "results": [
+    {
+      "name": "اثر مقاومت داخلی 1Ω ورودی mA",
+      "result": "PASS",
+      "evidence": "display=39.6 mA; 1-ohm burden included; rerun output verified"
+    },
+    {
+      "name": "100Ω و 1kΩ سری با 11V و ورودی mA",
+      "result": "PASS",
+      "evidence": "display=9.99 mA; rerun output verified"
+    }
+  ],
+  "consoleErrors": []
+}

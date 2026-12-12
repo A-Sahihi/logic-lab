@@ -1,0 +1,371 @@
+{
+  "generatedAt": "2026-12-12T16:57:57.223Z",
+  "ids": {
+    "psu": "PSU1",
+    "meter": "DMM2",
+    "resistor": "R5"
+  },
+  "stages": [
+    {
+      "label": "after_direct_short_trip",
+      "power": true,
+      "output": true,
+      "components": [
+        {
+          "id": "PSU1",
+          "type": "psu",
+          "terminals": {
+            "ch2n": "PSU1:ch2n",
+            "ch2p": "PSU1:ch2p",
+            "gnd": "PSU1:gnd",
+            "ch1n": "PSU1:ch1n",
+            "ch1p": "PSU1:ch1p"
+          }
+        },
+        {
+          "id": "DMM2",
+          "type": "meterG",
+          "terminals": {
+            "com": "DMM2:com",
+            "v": "DMM2:v",
+            "ma": "DMM2:ma",
+            "a10": "DMM2:a10"
+          },
+          "fuse10A": false,
+          "fuseMA": true
+        }
+      ],
+      "wires": [
+        {
+          "from": "PSU1:ch1p",
+          "to": "DMM2:a10"
+        },
+        {
+          "from": "DMM2:com",
+          "to": "PSU1:ch1n"
+        }
+      ],
+      "meter": {
+        "id": "DMM2",
+        "mode": "DCA",
+        "range": "10A",
+        "fuse10A": false,
+        "status": "اتصال موازی آمپرمتر به منبع؛ فیوز 10A سوخت.",
+        "reading": {
+          "value": 0,
+          "error": "fuse",
+          "status": "اتصال موازی آمپرمتر به منبع؛ فیوز 10A سوخت."
+        },
+        "display": {
+          "display": "0.00",
+          "unit": "A",
+          "overrange": false
+        }
+      },
+      "solverResult": {
+        "ok": true,
+        "nodes": {
+          "PSU1:ch2n": 0,
+          "PSU1:ch2p": 4,
+          "PSU1:gnd": 0,
+          "DMM2:com": 0,
+          "PSU1:ch1p": 4,
+          "DMM2:v": 0,
+          "DMM2:ma": 0
+        },
+        "elements": {
+          "PSU1_CH2": {
+            "enabled": true,
+            "voltage": 4,
+            "current": -4e-12,
+            "power": -1.6e-11,
+            "currentLimited": false
+          },
+          "PSU1_CH1": {
+            "enabled": true,
+            "voltage": 4,
+            "current": -4e-12,
+            "power": -1.6e-11,
+            "currentLimited": false
+          }
+        }
+      }
+    },
+    {
+      "label": "after_fuse_replacement_no_wires",
+      "power": true,
+      "output": false,
+      "components": [
+        {
+          "id": "PSU1",
+          "type": "psu",
+          "terminals": {
+            "ch2n": "PSU1:ch2n",
+            "ch2p": "PSU1:ch2p",
+            "gnd": "PSU1:gnd",
+            "ch1n": "PSU1:ch1n",
+            "ch1p": "PSU1:ch1p"
+          }
+        },
+        {
+          "id": "DMM2",
+          "type": "meterG",
+          "terminals": {
+            "com": "DMM2:com",
+            "v": "DMM2:v",
+            "ma": "DMM2:ma",
+            "a10": "DMM2:a10"
+          },
+          "fuse10A": true,
+          "fuseMA": true
+        }
+      ],
+      "wires": [],
+      "meter": {
+        "id": "DMM2",
+        "mode": "DCA",
+        "range": "10A",
+        "fuse10A": true,
+        "status": "پروب جریان را به COM و ورودی 10A وصل کنید.",
+        "reading": {
+          "value": null,
+          "error": "wrong-jack",
+          "status": "پروب جریان را به COM و ورودی 10A وصل کنید."
+        },
+        "display": {
+          "display": "Err",
+          "unit": ""
+        }
+      },
+      "solverResult": {
+        "ok": true,
+        "nodes": {
+          "PSU1:ch2n": 0,
+          "PSU1:ch2p": 0,
+          "PSU1:gnd": 0,
+          "PSU1:ch1n": 0,
+          "PSU1:ch1p": 0,
+          "DMM2:com": 0,
+          "DMM2:v": 0,
+          "DMM2:ma": 0,
+          "DMM2:a10": 0
+        },
+        "elements": {}
+      }
+    },
+    {
+      "label": "series_wired_output_off",
+      "power": true,
+      "output": false,
+      "components": [
+        {
+          "id": "PSU1",
+          "type": "psu",
+          "terminals": {
+            "ch2n": "PSU1:ch2n",
+            "ch2p": "PSU1:ch2p",
+            "gnd": "PSU1:gnd",
+            "ch1n": "PSU1:ch1n",
+            "ch1p": "PSU1:ch1p"
+          }
+        },
+        {
+          "id": "DMM2",
+          "type": "meterG",
+          "terminals": {
+            "com": "DMM2:com",
+            "v": "DMM2:v",
+            "ma": "DMM2:ma",
+            "a10": "DMM2:a10"
+          },
+          "fuse10A": true,
+          "fuseMA": true
+        },
+        {
+          "id": "R5",
+          "type": "resistor",
+          "terminals": {
+            "a": "R5:a",
+            "b": "R5:b"
+          }
+        }
+      ],
+      "wires": [
+        {
+          "from": "PSU1:ch1p",
+          "to": "DMM2:a10"
+        },
+        {
+          "from": "DMM2:com",
+          "to": "R5:a"
+        }
+      ],
+      "meter": {
+        "id": "DMM2",
+        "mode": "DCA",
+        "range": "10A",
+        "fuse10A": true,
+        "status": "اندازه‌گیری انجام شد.",
+        "reading": {
+          "value": 0,
+          "error": null,
+          "status": "اندازه‌گیری انجام شد."
+        },
+        "display": {
+          "display": "0.00",
+          "unit": "A",
+          "overrange": false
+        }
+      },
+      "solverResult": {
+        "ok": true,
+        "nodes": {
+          "PSU1:ch2n": 0,
+          "PSU1:ch2p": 0,
+          "PSU1:gnd": 0,
+          "PSU1:ch1n": 0,
+          "DMM2:com": 0,
+          "PSU1:ch1p": 0,
+          "R5:b": 0,
+          "DMM2:v": 0,
+          "DMM2:ma": 0
+        },
+        "elements": {
+          "R5": {
+            "enabled": true,
+            "voltage": 0,
+            "current": 0,
+            "power": 0,
+            "currentLimited": false
+          },
+          "DMM2_AM": {
+            "enabled": true,
+            "voltage": 0,
+            "current": 0,
+            "power": 0,
+            "currentLimited": false
+          }
+        }
+      }
+    },
+    {
+      "label": "after_output_on",
+      "power": true,
+      "output": true,
+      "components": [
+        {
+          "id": "PSU1",
+          "type": "psu",
+          "terminals": {
+            "ch2n": "PSU1:ch2n",
+            "ch2p": "PSU1:ch2p",
+            "gnd": "PSU1:gnd",
+            "ch1n": "PSU1:ch1n",
+            "ch1p": "PSU1:ch1p"
+          }
+        },
+        {
+          "id": "DMM2",
+          "type": "meterG",
+          "terminals": {
+            "com": "DMM2:com",
+            "v": "DMM2:v",
+            "ma": "DMM2:ma",
+            "a10": "DMM2:a10"
+          },
+          "fuse10A": true,
+          "fuseMA": true
+        },
+        {
+          "id": "R5",
+          "type": "resistor",
+          "terminals": {
+            "a": "R5:a",
+            "b": "R5:b"
+          }
+        }
+      ],
+      "wires": [
+        {
+          "from": "PSU1:ch1p",
+          "to": "DMM2:a10"
+        },
+        {
+          "from": "DMM2:com",
+          "to": "R5:a"
+        }
+      ],
+      "meter": {
+        "id": "DMM2",
+        "mode": "DCA",
+        "range": "10A",
+        "fuse10A": true,
+        "status": "اندازه‌گیری انجام شد.",
+        "reading": {
+          "value": 8.038014698286133e-12,
+          "error": null,
+          "status": "اندازه‌گیری انجام شد."
+        },
+        "display": {
+          "display": "0.00",
+          "unit": "A",
+          "overrange": false
+        }
+      },
+      "solverResult": {
+        "ok": true,
+        "nodes": {
+          "PSU1:ch2n": 0,
+          "PSU1:ch2p": 4,
+          "PSU1:gnd": 0,
+          "PSU1:ch1n": 0,
+          "PSU1:ch1p": 4,
+          "DMM2:com": 3.9999999999999196,
+          "R5:b": 3.999999999599919,
+          "DMM2:v": 0,
+          "DMM2:ma": 0
+        },
+        "elements": {
+          "PSU1_CH2": {
+            "enabled": true,
+            "voltage": 4,
+            "current": -4e-12,
+            "power": -1.6e-11,
+            "currentLimited": false
+          },
+          "R5": {
+            "enabled": true,
+            "voltage": 4.0000047718535825e-10,
+            "current": 4.000004771853582e-12,
+            "power": 1.6000038174851428e-21,
+            "currentLimited": false
+          },
+          "PSU1_CH1": {
+            "enabled": true,
+            "voltage": 4,
+            "current": -1.197854315737577e-11,
+            "power": -4.791417262950308e-11,
+            "currentLimited": false
+          },
+          "DMM2_AM": {
+            "enabled": true,
+            "voltage": 8.038014698286133e-14,
+            "current": 8.038014698286133e-12,
+            "power": 6.460968028986392e-25,
+            "currentLimited": false
+          }
+        }
+      }
+    }
+  ],
+  "lcd": {
+    "display": "0.00",
+    "unit": "A",
+    "overrange": false
+  },
+  "dom": {
+    "meterStatus": "مولتی‌مترها آماده‌اند. برای ولتاژ از COM و VΩ، و برای جریان از COM و ورودی متناسب با رنج استفاده کنید.",
+    "componentCount": "3",
+    "wireCount": "2"
+  }
+}

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T11:18:24.713Z",
+  "generatedAt": "2026-12-12T03:38:36.360Z",
   "results": [
     {
       "name": "بارگذاری صفحه و نبود خطای Console",
@@ -44,7 +44,7 @@
     {
       "name": "نمایش ریسپانسیو موبایل 390، تبلت و دسکتاپ",
       "result": "PASS",
-      "evidence": "[{\"width\":390,\"scroll\":390,\"stage\":366},{\"width\":768,\"scroll\":768,\"stage\":512},{\"width\":1440,\"scroll\":1440,\"stage\":852}]"
+      "evidence": "[{\"width\":390,\"scroll\":390,\"stage\":366},{\"width\":768,\"scroll\":768,\"stage\":744},{\"width\":1440,\"scroll\":1440,\"stage\":1416}]"
     },
     {
       "name": "تعامل لمسی شبیه‌سازی‌شده",
@@ -99,7 +99,7 @@
     {
       "name": "فیوز 10A می‌سوزد، تعویض می‌شود و ورودی دوباره کار می‌کند",
       "result": "PASS",
-      "evidence": "10A fuse tripped at 0 display, replaced, then measured 0.04 A in series"
+      "evidence": "10A fuse tripped at 0 display, replaced, then measured NaN A in series"
     },
     {
       "name": "فیوز mA مستقل می‌سوزد و پس از تعویض ورودی mA کار می‌کند",

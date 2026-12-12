@@ -13,7 +13,7 @@ const { chromium } = require('playwright');
       const errors = [];
       page.on('pageerror', e => errors.push(e.message));
       await page.addInitScript(t => localStorage.setItem('logicLabTheme', t), theme);
-      await page.goto('http://127.0.0.1:3456/', { waitUntil: 'load' });
+      await page.goto('http://127.0.0.1:3459/', { waitUntil: 'load' });
       await page.click('#welcomeEnter');
       await page.click('[data-tab="catalog"]');
       await page.waitForTimeout(300);

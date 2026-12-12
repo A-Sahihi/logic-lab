@@ -2,7 +2,7 @@ const { chromium } = require('playwright');
 const { spawn } = require('child_process');
 const fs = require('fs');
 const path = require('path');
-const BASE = 'http://127.0.0.1:3456';
+const BASE = 'http://127.0.0.1:3459';
 const CHROME = process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const results = [];
 let server = null, browser = null, context = null, page = null, consoleErrors = [];
@@ -45,22 +45,15 @@ async function add(type, options={}) {
   if(!await drawer.evaluate(e=>e.classList.contains('is-open'))) await page.locator('#dcComponentDrawerToggle').click();
   const card=page.locator('[data-add-component="'+type+'"]');
   await card.scrollIntoViewIfNeeded();
-  if(Number.isFinite(options.x)&&Number.isFinite(options.y)){
-    const start=await card.boundingBox(),target=await worldScreen(options.x,options.y);
-    if(!start||!target)throw new Error('palette or 3D drop target not measurable');
-    await page.mouse.move(start.x+start.width/2,start.y+start.height/2);
-    await page.mouse.down();
-    await page.mouse.move(target.x,target.y,{steps:12});
-    await page.mouse.up();
-  } else {
-    await card.click();
-  }
+  await card.click();
   await page.waitForFunction(n=>Number(document.querySelector('#dcComponentCount').textContent)===n+1,before);
   const id=await page.evaluate(()=>window.dcLabAPI.state.components.at(-1).id);
+  if(Number.isFinite(options.x)&&Number.isFinite(options.y)) await moveComponent(id,options.x,options.y);
   return id;
 }
 async function worldScreen(x,y) { return page.evaluate(({x,y})=>window.dc3dTestAPI.projectModel(x,y),{x,y}); }
 async function moveComponent(id,x,y) {
+  if(await page.locator('#dcComponentDrawer').evaluate(e=>e.classList.contains('is-open'))) await page.locator('#dcComponentDrawerToggle').click();
   await page.locator('#dcCanvas3d').scrollIntoViewIfNeeded();
   const a=await page.evaluate(id=>window.dc3dTestAPI.projectComponent(id),id);
   const b=await worldScreen(x,y);if(!a||!b)throw new Error('3D component projection failed '+id);
@@ -94,7 +87,7 @@ async function setPsu(id,{voltage=4,currentLimit=1,output=true,tracking}={}) {
   if(output) { const out=page.locator('#dcOutput'); if(!(await out.isChecked())) await out.check(); }
 }
 async function lcd(id) { return page.evaluate(id=>{const c=window.dcLabAPI.state.components.find(x=>x.id===id);return window.dcLabAPI.meterDisplay(c).display;},id); }
-async function resetBench() { await page.locator('[data-dc-ribbon-tab="home"]').click(); await page.locator('#dcClear').click(); await sleep(100); }
+async function resetBench() { await page.locator('[data-dc-ribbon-tab="view"]').click(); await page.locator('#dcClear').click(); await sleep(100); }
 
 (async()=>{
   fs.mkdirSync(path.join(__dirname,'screenshots'),{recursive:true});
@@ -156,7 +149,7 @@ async function resetBench() { await page.locator('[data-dc-ribbon-tab="home"]').
   });
   await test('خروجی و ورودی JSON',async()=>{
     const before=Number(await page.locator('#dcComponentCount').innerText());
-    await page.locator('[data-dc-ribbon-tab="home"]').click();
+    await page.locator('[data-dc-ribbon-tab="view"]').click();
     const [download]=await Promise.all([page.waitForEvent('download'),page.locator('#dcExport').click()]);
     const file=path.join(__dirname,'screenshots','roundtrip.json');await download.saveAs(file);
     await resetBench();await page.locator('#dcImportFile').setInputFiles(file);await sleep(250);

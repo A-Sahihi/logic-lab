@@ -2,6 +2,9 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { initTabManager } from './tab-manager.js';
+import { configurePBRRenderer, createPBRStudioEnvironment, createBrushedTitaniumTexture, createBrushedTitaniumMaterial, createPBRMaterialFactories, createPBRStudioLighting, configureTexture, getPBRPixelRatio, getPBRShadowMapSize } from './three-pbr.js';
+
+const sharedPBRMaterials = createPBRMaterialFactories();
 
 // ============================================================
 // Component Definitions & 74xx IC Specs
@@ -716,9 +719,8 @@ function init3DScene() {
   // (holes, rail stripes, ravine) that showed up as shimmer when the view moved.
   renderer = new THREE.WebGLRenderer({ canvas, antialias: true, logarithmicDepthBuffer: true });
   renderer.setSize(stage.clientWidth, stage.clientHeight);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.setPixelRatio(getPBRPixelRatio("auto", window.devicePixelRatio, 2));
+  configurePBRRenderer(renderer, { exposure: 1.12, shadowType: "hard" });
 
   controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
@@ -737,14 +739,18 @@ function init3DScene() {
   // only refreshed on the next pointerdown, which is why the first click seemed to do nothing).
   controls.addEventListener('change', () => renderSimOnce());
 
-  // Lights
-  const hemi = new THREE.HemisphereLight(0xe2e8f0, 0x1e293b, 1.15);
+  // Image-based studio reflections give the titanium and component plastics physically based highlights.
+  const studioEnvironment = createPBRStudioEnvironment(renderer, { intensity: 0.9 });
+  scene.environment = studioEnvironment.texture;
+  scene.environmentIntensity = studioEnvironment.intensity;
+
+  // Balanced neutral studio lighting; preserve component colors instead of tinting the canvas.
+  const studioLights = createPBRStudioLighting({ hemisphereSky: 0xe8edf2, hemisphereGround: 0x343b43, hemisphereIntensity: 1.25, keyColor: 0xffffff, keyIntensity: 2.0, fillColor: 0xc9d5e2, fillIntensity: 0.48, shadowMapSize: getPBRShadowMapSize("auto", 2048) });
+  const hemi = studioLights.hemisphere;
   scene.add(hemi);
 
-  const dirLight = new THREE.DirectionalLight(0xffffff, 1.35);
+  const dirLight = studioLights.key;
   dirLight.position.set(10, 22, 14);
-  dirLight.castShadow = true;
-  dirLight.shadow.mapSize.set(2048, 2048);
   // Shadow acne: without a bias the shadow map leaves striped/noisy patches on the board's
   // side faces that crawl as the camera moves. A small bias + normalBias removes them.
   dirLight.shadow.bias = -0.0008;
@@ -755,28 +761,14 @@ function init3DScene() {
   dirLight.shadow.camera.bottom = -15;
   scene.add(dirLight);
 
-  // Shared Sahihi workbench: warm rounded timber surface, matching the DC lab.
-  const woodCanvas = document.createElement('canvas');
-  woodCanvas.width = 512; woodCanvas.height = 512;
-  const woodContext = woodCanvas.getContext('2d');
-  woodContext.fillStyle = '#b18a62'; woodContext.fillRect(0, 0, 512, 512);
-  for (let i = 0; i < 950; i++) {
-    const y = Math.random() * 512;
-    woodContext.strokeStyle = i % 7 === 0 ? 'rgba(255,230,196,.24)' : 'rgba(72,48,28,.055)';
-    woodContext.lineWidth = Math.random() * 1.4 + .25;
-    woodContext.beginPath();
-    woodContext.moveTo(0, y);
-    woodContext.bezierCurveTo(140, y + Math.random() * 5 - 2, 340, y + Math.random() * 5 - 2, 512, y + Math.random() * 5 - 2);
-    woodContext.stroke();
-  }
-  const benchWood = new THREE.CanvasTexture(woodCanvas);
-  benchWood.colorSpace = THREE.SRGBColorSpace;
-  benchWood.wrapS = benchWood.wrapT = THREE.RepeatWrapping;
-  benchWood.repeat.set(2, 1);
-  // Max anisotropic filtering: the streaked wood texture aliased (moiré shimmer) at grazing angles.
-  benchWood.anisotropy = renderer.capabilities.getMaxAnisotropy();
-  const benchGeo = new RoundedBoxGeometry(84, .9, 68, 6, .32);
-  const benchMat = new THREE.MeshStandardMaterial({ color: 0xb58a61, map: benchWood, roughness: .48, metalness: .015 });
+  const fillLight = studioLights.fill;
+  fillLight.position.set(-16, 10, -12);
+  scene.add(fillLight);
+
+  // Shared brushed-titanium surface and physically based material used by both labs.
+  const titaniumTexture = createBrushedTitaniumTexture(renderer, { repeatX: 2, repeatY: 1 });
+  const benchGeo = new RoundedBoxGeometry(84, .9, 68, 8, .32);
+  const benchMat = createBrushedTitaniumMaterial(titaniumTexture, { color: 0xd1d7dc, metalness: 0.82, roughness: 0.34, envMapIntensity: 1.15, clearcoat: 0.22 });
   const bench = new THREE.Mesh(benchGeo, benchMat);
   // Bench top sits 5 cm below the board base (y=0). Before, both top faces were at y=0,
   // so they fought for the same pixels (z-fighting = the shimmer when orbiting).
@@ -810,9 +802,11 @@ function init3DScene() {
     }
   });
   canvas.addEventListener('pointermove', onCanvasHover);
-  window.addEventListener('resize', () => { if (simActive) onWindowResize(); });
   if (typeof ResizeObserver !== 'undefined') {
-    new ResizeObserver(() => { if (simActive) onWindowResize(); }).observe(stage);
+    const stageResizeObserver = new ResizeObserver(() => { if (simActive) onWindowResize(); });
+    stageResizeObserver.observe(stage);
+  } else {
+    window.addEventListener('resize', () => { if (simActive) onWindowResize(); }, { passive: true });
   }
 }
 
@@ -821,7 +815,7 @@ function onWindowResize() {
   if (!stage || !renderer || !camera || stage.clientWidth === 0) return;
   camera.aspect = stage.clientWidth / stage.clientHeight;
   camera.updateProjectionMatrix();
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(getPBRPixelRatio("auto", window.devicePixelRatio, 2));
   renderer.setSize(stage.clientWidth, stage.clientHeight);
 }
 
@@ -879,9 +873,9 @@ function build3DBreadboard() {
   const boardDepth = cfg.hasRails ? 9.6 : 6.8;
   const boardHeight = 0.65;
 
-  // Main ABS Plastic Body
-  const bodyGeo = new THREE.BoxGeometry(boardWidth, boardHeight, boardDepth);
-  const bodyMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.45, metalness: 0.05 });
+  // Main injection-moulded ABS body: lightly textured, matte and non-metallic.
+  const bodyGeo = new RoundedBoxGeometry(boardWidth, boardHeight, boardDepth, 3, 0.075);
+  const bodyMat = new THREE.MeshPhysicalMaterial({ color: 0xe9edf0, roughness: 0.62, metalness: 0.0, clearcoat: 0.12, clearcoatRoughness: 0.58, envMapIntensity: 0.42 });
   const body = new THREE.Mesh(bodyGeo, bodyMat);
   body.position.y = -boardHeight / 2;
   body.castShadow = true;
@@ -890,7 +884,7 @@ function build3DBreadboard() {
 
   // Central DIP Ravine Groove
   const ravineGeo = new THREE.BoxGeometry(boardWidth - 0.8, 0.12, 0.55);
-  const ravineMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.7 });
+  const ravineMat = new THREE.MeshStandardMaterial({ color: 0x77818a, roughness: 0.82, metalness: 0.04 });
   const ravine = new THREE.Mesh(ravineGeo, ravineMat);
   ravine.position.set(0, -0.02, 0);
   boardGroup.add(ravine);
@@ -963,8 +957,9 @@ function build3DBreadboard() {
   }
 
   // Create InstancedMesh for all holes
-  const holeGeo = new THREE.BoxGeometry(0.28, 0.06, 0.28);
-  const holeMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 });
+  // Recessed circular contact apertures read more like real plated breadboard sockets.
+  const holeGeo = new THREE.CylinderGeometry(0.13, 0.13, 0.06, 16);
+  const holeMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.46, metalness: 0.08, clearcoat: 0.12, clearcoatRoughness: 0.4 });
   holesMesh = new THREE.InstancedMesh(holeGeo, holeMat, state.holes.length);
   holesMesh.instanceMatrix.setUsage(THREE.StaticDrawUsage);
 
@@ -1006,28 +1001,55 @@ function build3DPowerSupply(boardDepth) {
   psuGroup.position.set(-4, 0.7, psuZ);
 
   const chassis = new THREE.Mesh(
-    new THREE.BoxGeometry(6.5, 2.1, 3.2),
-    new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.5, metalness: 0.2 })
+    new RoundedBoxGeometry(6.5, 2.1, 3.2, 5, 0.16),
+    new THREE.MeshPhysicalMaterial({ color: 0x343b43, roughness: 0.38, metalness: 0.58, clearcoat: 0.22, clearcoatRoughness: 0.36, envMapIntensity: 1.0 })
   );
   chassis.castShadow = true;
   psuGroup.add(chassis);
 
-  // Digital LCD Screen on PSU
-  const screen = new THREE.Mesh(
-    new THREE.BoxGeometry(2.6, 0.9, 0.1),
-    new THREE.MeshBasicMaterial({ color: 0x0284c7 })
+  // Recessed LCD bezel and a restrained, manufacturer-neutral instrument face.
+  const screenBezel = new THREE.Mesh(
+    new RoundedBoxGeometry(2.82, 1.08, 0.16, 4, 0.09),
+    new THREE.MeshPhysicalMaterial({ color: 0x111820, roughness: 0.32, metalness: 0.18, clearcoat: 0.32 })
   );
-  screen.position.set(-1.3, 0.35, 1.58);
+  screenBezel.position.set(-1.3, 0.35, 1.58);
+  psuGroup.add(screenBezel);
+  const displayCanvas = document.createElement('canvas');
+  displayCanvas.width = 512; displayCanvas.height = 192;
+  const displayCtx = displayCanvas.getContext('2d');
+  const displayGradient = displayCtx.createLinearGradient(0, 0, 0, 192);
+  displayGradient.addColorStop(0, '#12394a'); displayGradient.addColorStop(1, '#071b27');
+  displayCtx.fillStyle = displayGradient; displayCtx.fillRect(0, 0, 512, 192);
+  displayCtx.fillStyle = '#9ed7df'; displayCtx.font = '600 27px Arial';
+  displayCtx.textAlign = 'left'; displayCtx.fillText('DC POWER SUPPLY', 24, 42);
+  displayCtx.fillStyle = '#78c7d2'; displayCtx.font = '500 19px Arial';
+  displayCtx.fillText('VOLTAGE', 26, 91); displayCtx.fillText('CURRENT', 280, 91);
+  displayCtx.strokeStyle = 'rgba(125,205,216,.45)'; displayCtx.lineWidth = 2;
+  displayCtx.beginPath(); displayCtx.moveTo(24, 108); displayCtx.lineTo(488, 108); displayCtx.stroke();
+  displayCtx.fillStyle = '#d1f4ef'; displayCtx.font = '700 31px monospace';
+  displayCtx.fillText('DC', 28, 158); displayCtx.fillText('A', 284, 158);
+  const displayTexture = configureTexture(new THREE.CanvasTexture(displayCanvas), renderer);
+  const screen = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.58, 0.84),
+    new THREE.MeshPhysicalMaterial({ map: displayTexture, emissive: 0x164052, emissiveMap: displayTexture, emissiveIntensity: 0.42, roughness: 0.28, metalness: 0.0, clearcoat: 0.55 })
+  );
+  screen.position.set(-1.3, 0.35, 1.67);
   psuGroup.add(screen);
 
   // Red + and Black - Banana Jacks
-  const jackGeo = new THREE.CylinderGeometry(0.22, 0.22, 0.35, 16);
-  const vccJack = new THREE.Mesh(jackGeo, new THREE.MeshStandardMaterial({ color: 0xdc2626 }));
+  const jackGeo = new THREE.CylinderGeometry(0.22, 0.22, 0.35, 24);
+  const jackCollarGeo = new THREE.CylinderGeometry(0.27, 0.27, 0.09, 24);
+  const jackCollarMat = new THREE.MeshPhysicalMaterial({ color: 0xb8c1ca, metalness: 0.92, roughness: 0.2, envMapIntensity: 1.3 });
+  const vccCollar = new THREE.Mesh(jackCollarGeo, jackCollarMat);
+  vccCollar.rotation.x = Math.PI / 2; vccCollar.position.set(1.3, -0.3, 1.78); psuGroup.add(vccCollar);
+  const gndCollar = new THREE.Mesh(jackCollarGeo, jackCollarMat);
+  gndCollar.rotation.x = Math.PI / 2; gndCollar.position.set(2.3, -0.3, 1.78); psuGroup.add(gndCollar);
+  const vccJack = new THREE.Mesh(jackGeo, new THREE.MeshPhysicalMaterial({ color: 0xdc2626, roughness: 0.32, clearcoat: 0.3 }));
   vccJack.rotation.x = Math.PI / 2;
   vccJack.position.set(1.3, -0.3, 1.7);
   psuGroup.add(vccJack);
 
-  const gndJack = new THREE.Mesh(jackGeo, new THREE.MeshStandardMaterial({ color: 0x0f172a }));
+  const gndJack = new THREE.Mesh(jackGeo, new THREE.MeshPhysicalMaterial({ color: 0x171d24, roughness: 0.32, clearcoat: 0.3 }));
   gndJack.rotation.x = Math.PI / 2;
   gndJack.position.set(2.3, -0.3, 1.7);
   psuGroup.add(gndJack);
@@ -1410,7 +1432,7 @@ function render3DComponents() {
     componentsGroup.remove(componentsGroup.children[0]);
   }
 
-  const pinMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.85, roughness: 0.25 });
+  const pinMat = sharedPBRMaterials.metal(0xc7d0d8, { metalness: 0.92, roughness: 0.22, clearcoat: 0.16, envMapIntensity: 1.25 });
 
   // 1. 3D Jumper Wires
   state.wires.forEach(w => {
@@ -1435,7 +1457,7 @@ function render3DComponents() {
 
     const tube = new THREE.Mesh(
       new THREE.TubeGeometry(curve, 24, 0.065, 8, false),
-      new THREE.MeshStandardMaterial({ color: w.color, roughness: 0.4 })
+      sharedPBRMaterials.polymer(w.color, { roughness: 0.58, metalness: 0.0, clearcoat: 0.18, clearcoatRoughness: 0.48 })
     );
     tube.castShadow = true;
     tube.userData = { kind: 'wire', id: w.id };
@@ -1453,7 +1475,7 @@ function render3DComponents() {
     const curve = new THREE.CatmullRomCurve3([startPos, mid, endPos.clone().add(new THREE.Vector3(0, 0.2, 0))]);
     const cable = new THREE.Mesh(
       new THREE.TubeGeometry(curve, 24, 0.075, 8, false),
-      new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.5 })
+      sharedPBRMaterials.polymer(colorHex, { roughness: 0.62, metalness: 0.0, clearcoat: 0.12, clearcoatRoughness: 0.55 })
     );
     cable.castShadow = true;
     componentsGroup.add(cable);
@@ -1489,10 +1511,10 @@ function render3DComponents() {
 
     // IC Epoxy Body with Canvas Label
     const tex = createIcLabelTexture(ic.type);
-    const topMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.45 });
-    const sideMat = new THREE.MeshStandardMaterial({ color: ic.burned ? 0x450a0a : 0x111827, roughness: 0.5 });
+    const topMat = new THREE.MeshPhysicalMaterial({ map: tex, roughness: 0.48, metalness: 0.0, clearcoat: 0.2, clearcoatRoughness: 0.38 });
+    const sideMat = new THREE.MeshPhysicalMaterial({ color: ic.burned ? 0x450a0a : 0x11161d, roughness: 0.42, metalness: 0.0, clearcoat: 0.24, clearcoatRoughness: 0.34 });
     const icMesh = new THREE.Mesh(
-      new THREE.BoxGeometry(width, height, depth),
+      new RoundedBoxGeometry(width, height, depth, 3, 0.075),
       [sideMat, sideMat, topMat, sideMat, sideMat, sideMat]
     );
     icMesh.position.set(center.x, 0.35, center.z);
@@ -1539,8 +1561,8 @@ function render3DComponents() {
 
     // Ceramic Body
     const body = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.14, 0.14, 0.85, 16),
-      new THREE.MeshStandardMaterial({ color: 0xe7cfa8, roughness: 0.4 })
+      new THREE.CapsuleGeometry(0.14, 0.54, 4, 16),
+      sharedPBRMaterials.ceramic(0xe7cfa8, { roughness: 0.34, metalness: 0.0, clearcoat: 0.16, clearcoatRoughness: 0.3 })
     );
     body.position.set(mid.x, resY, mid.z);
     const dir = p2.clone().sub(p1).normalize();
@@ -1552,7 +1574,7 @@ function render3DComponents() {
     spec.bands.forEach((bColor, idx) => {
       const band = new THREE.Mesh(
         new THREE.CylinderGeometry(0.146, 0.146, 0.07, 16),
-        new THREE.MeshStandardMaterial({ color: bColor })
+        sharedPBRMaterials.standard(bColor)
       );
       const offset = (idx - 1.5) * 0.17;
       band.position.copy(body.position).add(dir.clone().multiplyScalar(offset));
@@ -1585,13 +1607,17 @@ function render3DComponents() {
     });
 
     const baseColor = new THREE.Color(led.color);
-    const lensMat = new THREE.MeshStandardMaterial({
+    const lensMat = new THREE.MeshPhysicalMaterial({
       color: led.lit ? baseColor : 0x64748b,
       emissive: led.lit ? baseColor : 0x000000,
       emissiveIntensity: led.lit ? 2.2 : 0,
       transparent: true,
       opacity: led.lit ? 0.95 : 0.72,
-      roughness: 0.15
+      roughness: 0.18,
+      metalness: 0.0,
+      clearcoat: 0.8,
+      clearcoatRoughness: 0.12,
+      envMapIntensity: 0.7
     });
 
     const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.36, 20), lensMat);
@@ -1620,8 +1646,8 @@ function render3DComponents() {
     swGroup.userData = { kind: 'switch', id: sw.id };
 
     const base = new THREE.Mesh(
-      new THREE.BoxGeometry(0.46, 0.25, 0.46),
-      new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.5 })
+      new RoundedBoxGeometry(0.46, 0.25, 0.46, 3, 0.055),
+      new THREE.MeshPhysicalMaterial({ color: 0x303943, roughness: 0.42, metalness: 0.28, clearcoat: 0.2, clearcoatRoughness: 0.38 })
     );
     base.position.set(h.pos.x, 0.16, h.pos.z);
     base.castShadow = true;
@@ -1630,10 +1656,14 @@ function render3DComponents() {
     const capColor = sw.value === 1 ? 0xef4444 : 0x3b82f6;
     const cap = new THREE.Mesh(
       new THREE.CylinderGeometry(0.14, 0.16, 0.22, 16),
-      new THREE.MeshStandardMaterial({
+      new THREE.MeshPhysicalMaterial({
         color: capColor,
         emissive: capColor,
-        emissiveIntensity: 0.45
+        emissiveIntensity: 0.28,
+        roughness: 0.3,
+        metalness: 0.05,
+        clearcoat: 0.45,
+        clearcoatRoughness: 0.2
       })
     );
     cap.position.set(h.pos.x, 0.36, h.pos.z);
@@ -1645,26 +1675,28 @@ function render3DComponents() {
 
 function createIcLabelTexture(code) {
   const canvas = document.createElement('canvas');
-  canvas.width = 256;
-  canvas.height = 96;
+  canvas.width = 512;
+  canvas.height = 192;
   const ctx = canvas.getContext('2d');
-  ctx.fillStyle = '#111827';
-  ctx.fillRect(0, 0, 256, 96);
+  ctx.fillStyle = '#11161d';
+  ctx.fillRect(0, 0, 512, 192);
 
-  // Notch on left
-  ctx.fillStyle = '#475569';
+  // Manufacturer-neutral package marking: no invented brand prefix or logo.
+  ctx.fillStyle = '#65717d';
   ctx.beginPath();
-  ctx.arc(0, 48, 18, -Math.PI / 2, Math.PI / 2);
+  ctx.arc(0, 96, 29, -Math.PI / 2, Math.PI / 2);
   ctx.fill();
-
-  ctx.fillStyle = '#e2e8f0';
-  ctx.font = 'bold 34px monospace';
+  ctx.fillStyle = '#e4e9ed';
+  ctx.font = '700 68px monospace';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(`SN${code}N`, 132, 48);
+  ctx.fillText(code, 270, 96);
+  ctx.fillStyle = '#cbd5df';
+  ctx.beginPath();
+  ctx.arc(450, 42, 8, 0, Math.PI * 2);
+  ctx.fill();
 
-  const tex = new THREE.CanvasTexture(canvas);
-  return tex;
+  return configureTexture(new THREE.CanvasTexture(canvas), renderer);
 }
 
 // ============================================================

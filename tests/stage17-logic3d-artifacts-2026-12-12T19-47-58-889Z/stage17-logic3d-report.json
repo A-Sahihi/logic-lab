@@ -1,0 +1,42 @@
+{
+  "generatedAt": "2026-12-12T19:48:05.776Z",
+  "runId": "2026-12-12T19-47-58-889Z",
+  "scope": "Logic Circuit Lab 3D regression only; separate from the preserved 25-case DC regression report.",
+  "environment": {
+    "base": "http://127.0.0.1:3459/",
+    "browser": "Chrome headless",
+    "viewportRuns": [
+      1440,
+      768,
+      390,
+      360
+    ],
+    "webgl": "WebGL2/SwiftShader",
+    "selectedTests": [
+      "IC selection, preset load and clear-board recovery"
+    ]
+  },
+  "summary": {
+    "total": 1,
+    "pass": 0,
+    "fail": 1,
+    "inconclusive": 0,
+    "notImplemented": 0,
+    "consoleErrors": 0
+  },
+  "results": [
+    {
+      "name": "IC selection, preset load and clear-board recovery",
+      "result": "FAIL",
+      "evidence": "Error: 7408 was not installed through the live E10 Raycaster hit: {\"installationStatus\":\"ابزار «آی‌سی» فعال است. روی سوراخ ردیف E یا F کلیک کنید تا آی‌سی ۱۴ پایه روی شیار میانی نصب شود.\",\"beforeInstall\":{\"holes\":830,\"components\":0,\"wires\":0,\"raw\":\"سوراخ‌ها: 830 | قطعات: 0 | سیم‌ها: 0\"},\"afterInstall\":{\"holes\":830,\"components\":0,\"wires\":0,\"raw\":\"سوراخ‌ها: 830 | قطعات: 0 | سیم‌ها: 0\"},\"holes\":{\"points\":{\"E10\":{\"x\":541,\"y\":570}},\"samples\":27431,\"canvas\":{\"x\":19,\"y\":256,\"width\":1402,\"height\":638}}}\n    at C:\\Users\\MY -PC\\logic-lab\\tests\\stage17-logic3d-regression.cjs:378:13\n    at async test (C:\\Users\\MY -PC\\logic-lab\\tests\\stage17-logic3d-regression.cjs:27:22)\n    at async C:\\Users\\MY -PC\\logic-lab\\tests\\stage17-logic3d-regression.cjs:365:3"
+    }
+  ],
+  "consoleErrors": [],
+  "artifacts": [
+    "tests\\stage17-logic3d-artifacts-2026-12-12T19-47-58-889Z\\screenshots\\stage17-logic-initial.png",
+    "tests\\stage17-logic3d-artifacts-2026-12-12T19-47-58-889Z\\screenshots\\stage17-logic-wire-delete.png",
+    "tests\\stage17-logic3d-artifacts-2026-12-12T19-47-58-889Z\\screenshots\\stage17-logic-passives-led.png",
+    "tests\\stage17-logic3d-artifacts-2026-12-12T19-47-58-889Z\\screenshots\\stage17-logic-and-preset.png",
+    "tests\\stage17-logic3d-artifacts-2026-12-12T19-47-58-889Z\\screenshots\\stage17-logic-mobile-touch.png"
+  ]
+}

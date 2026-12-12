@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
-  await page.goto('http://127.0.0.1:3456/', { waitUntil: 'domcontentloaded' });
+  await page.goto('http://127.0.0.1:3459/', { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => document.querySelector('#welcomeBackgroundVideo')?.readyState >= 1, { timeout: 15000 });
   const first = await page.evaluate(() => {
     const video = document.querySelector('#welcomeBackgroundVideo');
@@ -18,7 +18,7 @@ const { chromium } = require('playwright');
   const afterEnter = await page.evaluate(() => ({ gate: getComputedStyle(document.querySelector('#welcomeGate')).display, paused: document.querySelector('#welcomeBackgroundVideo').paused, src: document.querySelector('#welcomeBackgroundVideo').getAttribute('src') }));
   const mobile = await context.newPage();
   await mobile.setViewportSize({ width: 390, height: 844 });
-  await mobile.goto('http://127.0.0.1:3456/', { waitUntil: 'domcontentloaded' });
+  await mobile.goto('http://127.0.0.1:3459/', { waitUntil: 'domcontentloaded' });
   await mobile.waitForFunction(() => document.querySelector('#welcomeBackgroundVideo')?.readyState >= 1, { timeout: 15000 });
   const secondSession = await mobile.evaluate(() => ({ index: Number(sessionStorage.getItem('sahihiSplashVideoForSession')), width: document.querySelector('#welcomeGate').getBoundingClientRect().width, videoWidth: document.querySelector('#welcomeBackgroundVideo').getBoundingClientRect().width, cardWidth: document.querySelector('.welcome-card').getBoundingClientRect().width }));
   const result = { first, afterReload, afterEnter, secondSession, errors };

@@ -1,0 +1,42 @@
+{
+  "generatedAt": "2026-12-12T19:47:58.662Z",
+  "runId": "2026-12-12T19-47-51-429Z",
+  "scope": "Logic Circuit Lab 3D regression only; separate from the preserved 25-case DC regression report.",
+  "environment": {
+    "base": "http://127.0.0.1:3459/",
+    "browser": "Chrome headless",
+    "viewportRuns": [
+      1440,
+      768,
+      390,
+      360
+    ],
+    "webgl": "WebGL2/SwiftShader",
+    "selectedTests": [
+      "Real 3D wire placement and deletion by the delete tool"
+    ]
+  },
+  "summary": {
+    "total": 1,
+    "pass": 0,
+    "fail": 1,
+    "inconclusive": 0,
+    "notImplemented": 0,
+    "consoleErrors": 0
+  },
+  "results": [
+    {
+      "name": "Real 3D wire placement and deletion by the delete tool",
+      "result": "FAIL",
+      "evidence": "Error: live Raycaster did not select A10: ابزار «سیم رابط» فعال است. دو سوراخ روی بردبرد سه‌بعدی را کلیک کنید تا سیم خمیده نصب شود.\n    at C:\\Users\\MY -PC\\logic-lab\\tests\\stage17-logic3d-regression.cjs:270:39\n    at async test (C:\\Users\\MY -PC\\logic-lab\\tests\\stage17-logic3d-regression.cjs:27:22)\n    at async C:\\Users\\MY -PC\\logic-lab\\tests\\stage17-logic3d-regression.cjs:264:3"
+    }
+  ],
+  "consoleErrors": [],
+  "artifacts": [
+    "tests\\stage17-logic3d-artifacts-2026-12-12T19-47-51-429Z\\screenshots\\stage17-logic-initial.png",
+    "tests\\stage17-logic3d-artifacts-2026-12-12T19-47-51-429Z\\screenshots\\stage17-logic-wire-delete.png",
+    "tests\\stage17-logic3d-artifacts-2026-12-12T19-47-51-429Z\\screenshots\\stage17-logic-passives-led.png",
+    "tests\\stage17-logic3d-artifacts-2026-12-12T19-47-51-429Z\\screenshots\\stage17-logic-and-preset.png",
+    "tests\\stage17-logic3d-artifacts-2026-12-12T19-47-51-429Z\\screenshots\\stage17-logic-mobile-touch.png"
+  ]
+}

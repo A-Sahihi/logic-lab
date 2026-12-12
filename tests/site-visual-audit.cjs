@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
     const page = await browser.newPage({viewport:{width,height:900}});
     const errors=[]; page.on('pageerror',e=>errors.push(e.message));
     await page.addInitScript(t=>localStorage.setItem('logicLabTheme',t),theme);
-    await page.goto('http://127.0.0.1:3456/',{waitUntil:'load',timeout:20000});
+    await page.goto('http://127.0.0.1:3459/',{waitUntil:'load',timeout:20000});
     await page.click('#welcomeEnter');
     const tabs=['simulator','dc','catalog'];
     const results={};

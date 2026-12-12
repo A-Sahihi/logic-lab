@@ -10,3 +10,191 @@
 .help-content ul{margin:0;padding-inline-start:20px;display:grid;gap:7px}
 .help-content li{font-size:.82rem;line-height:1.75;color:#d1dbe6}
 @media(max-width:600px){.help-overlay{padding:0}.help-dialog{width:100%;height:100%;max-height:100%;border-radius:0}.help-header{padding:12px 15px}.help-content{padding:10px 17px 22px}.help-content li{font-size:.78rem;line-height:1.65}}
+
+/* Stage 12: themed, accessible Help dialog. Dynamic topic markup stays JS-owned. */
+.help-trigger {
+  border:1px solid var(--site-border);
+  border-radius:11px;
+  padding:7px 12px;
+  background:var(--ll-surface-secondary,var(--site-surface-2));
+  color:var(--site-text);
+  font-weight:700;
+  transition:border-color var(--ll-motion-fast,150ms),background var(--ll-motion-fast,150ms),transform var(--ll-motion-fast,150ms);
+}
+.help-trigger:hover {
+  border-color:var(--site-accent);
+  background:color-mix(in srgb,var(--site-accent) 9%,var(--site-surface));
+  transform:translateY(-1px);
+}
+.help-overlay {
+  background:color-mix(in srgb,#080a0d 76%,transparent);
+  -webkit-backdrop-filter:blur(9px) saturate(1.08);
+  backdrop-filter:blur(9px) saturate(1.08);
+}
+.help-dialog {
+  width:min(820px,100%);
+  max-height:min(820px,90vh);
+  border:1px solid var(--ll-glass-border,var(--site-border));
+  border-radius:22px;
+  background:var(--ll-surface-elevated,var(--site-surface));
+  color:var(--site-text);
+  box-shadow:0 28px 90px #0007,inset 0 1px 0 #ffffff12;
+}
+.help-header {
+  min-height:62px;
+  padding:13px 18px;
+  border-color:var(--site-border);
+  background:var(--ll-surface-glass,var(--site-surface));
+}
+.help-header h2 { color:var(--site-text); font-size:1rem; font-weight:850; }
+.help-close {
+  width:36px;
+  height:36px;
+  border:1px solid var(--site-border);
+  border-radius:11px;
+  background:var(--ll-surface-secondary,var(--site-surface-2));
+  color:var(--site-text);
+  transition:border-color var(--ll-motion-fast,150ms),background var(--ll-motion-fast,150ms);
+}
+.help-close:hover { border-color:var(--site-accent); background:color-mix(in srgb,var(--site-accent) 10%,var(--site-surface)); }
+.help-content {
+  display:grid;
+  grid-template-columns:minmax(190px,.72fr) minmax(0,1.5fr);
+  grid-template-rows:auto auto 1fr;
+  align-content:start;
+  gap:12px;
+  padding:16px;
+  color:var(--site-text);
+}
+.help-content .help-intro { grid-column:1/-1; color:var(--site-muted); font-size:.8rem; line-height:1.9; }
+.help-content .help-search {
+  grid-column:1/-1;
+  width:100%;
+  min-height:42px;
+  padding:9px 12px;
+  border:1px solid var(--site-border);
+  border-radius:12px;
+  background:var(--ll-surface-primary,var(--site-surface));
+  color:var(--site-text);
+  font:inherit;
+}
+.help-content .help-search:focus { outline:2px solid var(--site-accent); outline-offset:2px; }
+.help-content .help-topic-nav {
+  grid-column:1;
+  grid-row:3;
+  display:flex;
+  flex-direction:column;
+  align-self:stretch;
+  gap:9px;
+  min-width:0;
+}
+.help-content .help-topic-group {
+  padding:10px;
+  border:1px solid var(--site-border);
+  border-radius:13px;
+  background:var(--ll-surface-secondary,var(--site-surface-2));
+}
+.help-content .help-topic-group h3 {
+  margin-bottom:7px;
+  color:var(--site-accent);
+  font-size:.72rem;
+  font-weight:850;
+}
+.help-content .help-topic-button {
+  display:block;
+  width:100%;
+  margin-top:5px;
+  padding:8px 9px;
+  border:1px solid transparent;
+  border-radius:9px;
+  background:transparent;
+  color:var(--site-muted);
+  font:inherit;
+  font-size:.72rem;
+  line-height:1.7;
+  text-align:right;
+  cursor:pointer;
+}
+.help-content .help-topic-button:hover {
+  border-color:var(--site-border);
+  background:var(--ll-surface-elevated,var(--site-surface));
+  color:var(--site-text);
+}
+.help-content .help-topic-button.active {
+  border-color:color-mix(in srgb,var(--site-accent) 45%,var(--site-border));
+  background:color-mix(in srgb,var(--site-accent) 12%,var(--site-surface));
+  color:var(--site-text);
+}
+.help-content .help-topic-detail {
+  grid-column:2;
+  grid-row:3;
+  min-width:0;
+  padding:17px;
+  border:1px solid var(--ll-glass-border,var(--site-border));
+  border-radius:15px;
+  background:var(--ll-surface-elevated,var(--site-surface));
+  box-shadow:var(--ll-shadow-xs);
+}
+.help-content .help-topic-detail h3 {
+  margin-bottom:9px;
+  color:var(--site-text);
+  font-size:.94rem;
+  font-weight:850;
+}
+.help-content .help-topic-detail p {
+  margin-bottom:13px;
+  color:var(--site-muted);
+  font-size:.78rem;
+  line-height:2;
+}
+.help-content .help-topic-detail ol {
+  display:grid;
+  gap:9px;
+  padding-inline-start:22px;
+  color:var(--site-text);
+}
+.help-content .help-topic-detail li {
+  padding-inline-start:4px;
+  color:var(--site-muted);
+  font-size:.76rem;
+  line-height:1.9;
+}
+.help-content .help-lab-choices {
+  grid-column:1/-1;
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px;
+}
+.help-content .help-lab-choices button {
+  min-height:35px;
+  padding:6px 11px;
+  border:1px solid var(--site-border);
+  border-radius:999px;
+  background:var(--ll-surface-secondary,var(--site-surface-2));
+  color:var(--site-muted);
+  font:inherit;
+  font-size:.72rem;
+  cursor:pointer;
+}
+.help-content .help-lab-choices button.active {
+  border-color:var(--site-accent);
+  background:color-mix(in srgb,var(--site-accent) 12%,var(--site-surface));
+  color:var(--site-text);
+}
+.help-dialog :where(button,input):focus-visible {
+  outline:2px solid var(--site-accent);
+  outline-offset:2px;
+}
+@media(max-width:600px) {
+  .help-dialog { border-radius:0; }
+  .help-content { grid-template-columns:minmax(0,1fr); gap:9px; padding:12px; }
+  .help-content .help-intro,.help-content .help-search,.help-content .help-topic-nav,.help-content .help-topic-detail,.help-content .help-lab-choices {
+    grid-column:1;
+    grid-row:auto;
+  }
+  .help-content .help-topic-nav { max-height:34vh; overflow:auto; }
+  .help-content .help-topic-detail { padding:13px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .help-trigger,.help-close,.help-topic-button { transition:none!important; transform:none!important; }
+}

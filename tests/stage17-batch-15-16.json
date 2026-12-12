@@ -1,0 +1,16 @@
+{
+  "generatedAt": "2026-12-12T18:23:33.421Z",
+  "results": [
+    {
+      "name": "Ø§Ù‡Ù…â€ŒÙ…ØªØ± 1kÎ© Ùˆ Ø¨ÛŒâ€ŒØ§Ø«Ø± Ø¨ÙˆØ¯Ù† Ø¬Ø±ÛŒØ§Ù† Ø¢Ø²Ù…Ø§ÛŒØ´ÛŒ 1A Ø¨Ø± Ù…Ù†Ø¨Ø¹ Ùˆ ÙÛŒÙˆØ²",
+      "result": "PASS",
+      "evidence": "1.00 kÎ©; PSU remains 4.00V/0.00A; both fuses healthy"
+    },
+    {
+      "name": "Ø§Ù‡Ù…â€ŒÙ…ØªØ± Ø±ÙˆÛŒ Ù…Ø¯Ø§Ø± Ù…ØªØµÙ„ Ø¨Ù‡ Ù…Ù†Ø¨Ø¹ Ø®Ø·Ø§ Ù…ÛŒâ€ŒØ¯Ù‡Ø¯",
+      "result": "PASS",
+      "evidence": "live circuit rejected with safety warning"
+    }
+  ],
+  "consoleErrors": []
+}

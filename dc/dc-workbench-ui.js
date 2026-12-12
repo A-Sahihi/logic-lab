@@ -6,11 +6,10 @@
   const $$ = (s, scope = root) => [...scope.querySelectorAll(s)];
   const slot = (selector, name) => { const n=$(selector), target=$('[data-dc-slot="' + name + '"]'); if(n&&target)target.append(n); return n; };
   const toolbar = $(".dc-toolbar");
-  ["dcUndo","dcRedo","dcSave","dcLoad"].forEach(id=>slot("#"+id,"quick"));
-  ["dcRotate","dcDelete"].forEach(id=>slot("#"+id,"edit"));
-  ["dcExport","dcImportButton","dcImportFile"].forEach(id=>slot("#"+id,"files"));slot("#dcClear","edit");
+  ["dcUndo","dcRedo"].forEach(id=>slot("#"+id,"history"));
+  ["dcRotate","dcDelete","dcClear"].forEach(id=>slot("#"+id,"edit"));
+  ["dcSave","dcLoad","dcExport","dcImportButton","dcImportFile"].forEach(id=>slot("#"+id,"files"));
   slot("#dcExperiments","experiments");
-  slot(".dc-workspace-head [data-help-open='dc']","quick");
   ["dcViewTop","dcViewPerspective","dcViewReset","dcViewFocus"].forEach(id=>slot("#"+id,"camera"));
   const colors=$(".dc-color-picks"); if(colors)$('[data-dc-slot="wiring"]').append(colors);
   toolbar?.remove();
@@ -72,6 +71,10 @@ const filesSlot=$("[data-dc-slot=files]");const advanced=document.createElement(
   }));
   filterLibrary();
   library?.addEventListener("keydown",event=>{if(event.key==="Escape"){event.preventDefault();setLibraryOpen(false);libraryToggle?.focus();}});
+  const stageWrap=$("#dcStageWrap",root);
+  const closeLibraryOnStage=e=>{if(library?.classList.contains("is-open")&&!library.contains(e.target)&&!libraryToggle?.contains(e.target))setLibraryOpen(false);};
+  stageWrap?.addEventListener("pointerdown",closeLibraryOnStage);
+  stageWrap?.addEventListener("pointerup",closeLibraryOnStage);
   let layout={};try{layout=JSON.parse(localStorage.getItem("logic-lab-dc-workbench-layout-v1")||"{}");}catch{}
   const saveLayout=()=>localStorage.setItem("logic-lab-dc-workbench-layout-v1",JSON.stringify(layout));
   $$(".dc-ribbon-group").forEach((group,index)=>{const key="groupCollapsed"+index,button=document.createElement("button");button.type="button";button.className="dc-ribbon-group-collapse";button.textContent=layout[key]?"›":"⌄";button.title="جمع یا بازکردن گروه «"+(group.querySelector(":scope > span")?.textContent||"فرمان‌ها")+"»";button.setAttribute("aria-expanded",String(!layout[key]));group.classList.toggle("is-collapsed",!!layout[key]);button.addEventListener("click",()=>{layout[key]=!layout[key];group.classList.toggle("is-collapsed",layout[key]);button.setAttribute("aria-expanded",String(!layout[key]));button.textContent=layout[key]?"›":"⌄";saveLayout();});group.prepend(button);});
@@ -93,7 +96,7 @@ bottomToggle.addEventListener("click",()=>setDockOpen(dock.classList.contains("i
 showBottom("inspector",false);
    window.addEventListener("dc:state-change",updateLiveGuide);window.addEventListener("dc:status-change",updateLiveGuide);document.addEventListener("click",event=>{if(event.target.closest("#tab-dc"))requestAnimationFrame(updateLiveGuide);},true);document.addEventListener("change",event=>{if(event.target.closest("#tab-dc"))requestAnimationFrame(updateLiveGuide);},true);updateLiveGuide();
    const syncZoom=value=>{if(value!=null)$("#dcZoomLabel").textContent=Math.round(value)+"%";};
-   const bindViewControls=()=>{const view=window.dc3dViewAPI;if(!view)return;const grid=$("#dcGridToggle"),labels=$("#dcLabelsToggle"),quality=$("#dcQuality");if(grid){grid.checked=false;grid.addEventListener("change",()=>view.setGridVisible(grid.checked));view.setGridVisible(false);}if(labels){labels.checked=true;labels.addEventListener("change",()=>view.setLabelsVisible(labels.checked));view.setLabelsVisible(true);}if(quality){quality.value="auto";quality.addEventListener("change",()=>view.setQuality(quality.value));view.setQuality("auto");}syncZoom(view.getZoom());};
+   const bindViewControls=()=>{const view=window.dc3dViewAPI;if(!view)return;const labels=$("#dcLabelsToggle"),quality=$("#dcQuality");view.setGridVisible(false);if(labels){labels.checked=true;labels.addEventListener("change",()=>view.setLabelsVisible(labels.checked));view.setLabelsVisible(true);}if(quality){quality.value="auto";quality.addEventListener("change",()=>view.setQuality(quality.value));view.setQuality("auto");}syncZoom(view.getZoom());};
    window.addEventListener("dc:view-ready",bindViewControls);if(window.dc3dViewAPI)bindViewControls();
    window.addEventListener("dc:camera-change",e=>syncZoom(e.detail?.zoom));
    const bindPanRail=(id,axis)=>{const rail=$("#"+id);if(!rail)return;let previous=50;const reset=()=>{rail.value="50";previous=50;};rail.addEventListener("input",()=>{const current=Number(rail.value),delta=current-previous;previous=current;window.dc3dViewAPI?.panBy(axis==="horizontal"?delta*.075:0,axis==="vertical"?-delta*.075:0);});rail.addEventListener("pointerup",reset);rail.addEventListener("change",reset);};bindPanRail("dcCameraPanHorizontal","horizontal");bindPanRail("dcCameraPanVertical","vertical");

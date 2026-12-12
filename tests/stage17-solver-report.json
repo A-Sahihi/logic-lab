@@ -1,0 +1,11 @@
+{
+  "generatedAt": "2026-12-12T18:36:23.024Z",
+  "results": [
+    {
+      "name": "آزمون‌های پایهٔ حل‌گر DC",
+      "result": "PASS",
+      "evidence": "9 از 9 آزمون موفق بود.; errors=0"
+    }
+  ],
+  "consoleErrors": []
+}

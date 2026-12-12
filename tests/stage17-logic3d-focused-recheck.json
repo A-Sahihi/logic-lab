@@ -1,0 +1,47 @@
+{
+  "generatedAt": "2026-12-12T18:54:28.370Z",
+  "scope": "Logic Circuit Lab 3D regression only; separate from the preserved 25-case DC regression report.",
+  "environment": {
+    "base": "http://127.0.0.1:3459/",
+    "browser": "Chrome headless",
+    "viewportRuns": [
+      1440,
+      768,
+      390,
+      360
+    ],
+    "webgl": "WebGL2/SwiftShader"
+  },
+  "summary": {
+    "total": 3,
+    "pass": 1,
+    "fail": 2,
+    "notImplemented": 0,
+    "consoleErrors": 0
+  },
+  "results": [
+    {
+      "name": "Camera orbit drag and pan rails",
+      "result": "PASS",
+      "evidence": "orbit drag and horizontal pan rail changed rendered canvas pixels"
+    },
+    {
+      "name": "Real 3D wire placement and deletion by the delete tool",
+      "result": "FAIL",
+      "evidence": "Error: first terminal was not selected: ابزار «سیم رابط» فعال است. دو سوراخ روی بردبرد سه‌بعدی را کلیک کنید تا سیم خمیده نصب شود.\n    at C:\\Users\\MY -PC\\logic-lab\\tests\\stage17-logic3d-regression.cjs:214:39\n    at async test (C:\\Users\\MY -PC\\logic-lab\\tests\\stage17-logic3d-regression.cjs:23:22)\n    at async C:\\Users\\MY -PC\\logic-lab\\tests\\stage17-logic3d-regression.cjs:209:3"
+    },
+    {
+      "name": "IC selection, preset load and clear-board recovery",
+      "result": "FAIL",
+      "evidence": "Error: 7408 not installed on E10: ابزار «آی‌سی» فعال است. روی سوراخ ردیف E یا F کلیک کنید تا آی‌سی ۱۴ پایه روی شیار میانی نصب شود.\n    at C:\\Users\\MY -PC\\logic-lab\\tests\\stage17-logic3d-regression.cjs:280:41\n    at async test (C:\\Users\\MY -PC\\logic-lab\\tests\\stage17-logic3d-regression.cjs:23:22)\n    at async C:\\Users\\MY -PC\\logic-lab\\tests\\stage17-logic3d-regression.cjs:274:3"
+    }
+  ],
+  "consoleErrors": [],
+  "artifacts": [
+    "tests/screenshots/stage17-logic-initial.png",
+    "tests/screenshots/stage17-logic-wire-delete.png",
+    "tests/screenshots/stage17-logic-passives-led.png",
+    "tests/screenshots/stage17-logic-and-preset.png",
+    "tests/screenshots/stage17-logic-mobile-touch.png"
+  ]
+}

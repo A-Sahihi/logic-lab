@@ -1,0 +1,16 @@
+{
+  "generatedAt": "2026-12-12T19:49:15.756Z",
+  "runId": "2026-12-12T19-48-06-005Z",
+  "selection": {
+    "onlyTest": 4,
+    "skipTests": []
+  },
+  "results": [
+    {
+      "name": "Ú©Ù„ÛŒÚ© Ø¯Ùˆ ØªØ±Ù…ÛŒÙ†Ø§Ù„ØŒ Ú†Ù†Ø¯ Ø³ÛŒÙ… Ø±ÙˆÛŒ ÛŒÚ© ØªØ±Ù…ÛŒÙ†Ø§Ù„ Ùˆ Ø­Ø°Ù Ø³ÛŒÙ… Ø¨Ø§ Ú©Ù„ÛŒÚ© Ø±Ø§Ø³Øª",
+      "result": "PASS",
+      "evidence": "3 terminal-pair wires; shared node accepted; contextmenu removed one"
+    }
+  ],
+  "consoleErrors": []
+}

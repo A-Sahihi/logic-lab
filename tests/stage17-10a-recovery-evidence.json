@@ -1,0 +1,6284 @@
+{
+  "checkpoints": [
+    {
+      "label": "fuse-blown",
+      "at": "2026-12-12T17:59:30.798Z",
+      "state": {
+        "components": [
+          {
+            "id": "PSU1",
+            "type": "psu",
+            "x": -826.7014348900971,
+            "y": -26.640306774342434,
+            "rotation": 0,
+            "terminals": {
+              "ch2n": "PSU1:ch2n",
+              "ch2p": "PSU1:ch2p",
+              "gnd": "PSU1:gnd",
+              "ch1n": "PSU1:ch1n",
+              "ch1p": "PSU1:ch1p"
+            }
+          },
+          {
+            "id": "DMM2",
+            "type": "meterG",
+            "x": -2486.759591604127,
+            "y": 1545.250785353037,
+            "rotation": 0,
+            "model": "MS8200G",
+            "mode": "DCA",
+            "range": "10A",
+            "powered": true,
+            "hold": false,
+            "holdSnapshot": null,
+            "fuseMA": true,
+            "fuse10A": false,
+            "status": "اتصال موازی آمپرمتر به منبع؛ فیوز 10A سوخت.",
+            "terminals": {
+              "com": "DMM2:com",
+              "v": "DMM2:v",
+              "ma": "DMM2:ma",
+              "a10": "DMM2:a10"
+            }
+          }
+        ],
+        "wires": [
+          {
+            "id": "W3",
+            "from": "PSU1:ch1p",
+            "to": "DMM2:a10",
+            "color": "red"
+          },
+          {
+            "id": "W4",
+            "from": "DMM2:com",
+            "to": "PSU1:ch1n",
+            "color": "red"
+          }
+        ],
+        "selectedId": "DMM2",
+        "wireColor": "red",
+        "toleranceOnPlacement": false,
+        "tracking": "independent",
+        "output": true,
+        "power": true,
+        "ch1": {
+          "voltage": 4,
+          "currentLimit": 1
+        },
+        "ch2": {
+          "voltage": 4,
+          "currentLimit": 1
+        },
+        "zoom": 1,
+        "panX": 0,
+        "panY": 0,
+        "nextId": 5,
+        "meterReadings": {
+          "DMM2": {
+            "value": 0,
+            "error": "fuse",
+            "status": "اتصال موازی آمپرمتر به منبع؛ فیوز 10A سوخت."
+          }
+        },
+        "experiment": null,
+        "dataRows": [],
+        "solverResult": {
+          "ok": true,
+          "nodes": {
+            "PSU1:ch2n": 0,
+            "PSU1:ch2p": 4,
+            "PSU1:gnd": 0,
+            "DMM2:com": 0,
+            "PSU1:ch1p": 4,
+            "DMM2:v": 0,
+            "DMM2:ma": 0
+          },
+          "elements": {
+            "PSU1_CH2": {
+              "enabled": true,
+              "voltage": 4,
+              "current": -4e-12,
+              "power": -1.6e-11,
+              "currentLimited": false
+            },
+            "PSU1_CH1": {
+              "enabled": true,
+              "voltage": 4,
+              "current": -4e-12,
+              "power": -1.6e-11,
+              "currentLimited": false
+            }
+          },
+          "components": [
+            {
+              "nodes": [
+                "PSU1:ch2n",
+                "PSU1:ch2p"
+              ],
+              "referenceNode": "PSU1:ch2n",
+              "referenceReason": "negative-source-terminal",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "PSU1:gnd"
+              ],
+              "referenceNode": "PSU1:gnd",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "DMM2:com",
+                "PSU1:ch1p"
+              ],
+              "referenceNode": "DMM2:com",
+              "referenceReason": "negative-source-terminal",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "DMM2:v"
+              ],
+              "referenceNode": "DMM2:v",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "DMM2:ma"
+              ],
+              "referenceNode": "DMM2:ma",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            }
+          ],
+          "warnings": [
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node PSU1:ch2n",
+              "nodes": [
+                "PSU1:ch2n",
+                "PSU1:ch2p"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node PSU1:gnd",
+              "nodes": [
+                "PSU1:gnd"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node DMM2:com",
+              "nodes": [
+                "DMM2:com",
+                "PSU1:ch1p"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node DMM2:v",
+              "nodes": [
+                "DMM2:v"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node DMM2:ma",
+              "nodes": [
+                "DMM2:ma"
+              ]
+            }
+          ],
+          "diagnostics": {
+            "floatingComponentCount": 5,
+            "currentLimitedSources": [],
+            "currentLimitConverged": true
+          }
+        },
+        "lastCircuit": {
+          "version": 1,
+          "nodes": {
+            "PSU1:ch2n": {
+              "id": "PSU1:ch2n",
+              "label": "PSU1:ch2n",
+              "kind": "electrical"
+            },
+            "PSU1:ch2p": {
+              "id": "PSU1:ch2p",
+              "label": "PSU1:ch2p",
+              "kind": "electrical"
+            },
+            "PSU1:gnd": {
+              "id": "PSU1:gnd",
+              "label": "PSU1:gnd",
+              "kind": "electrical"
+            },
+            "DMM2:com": {
+              "id": "DMM2:com",
+              "label": "DMM2:com",
+              "kind": "electrical"
+            },
+            "PSU1:ch1p": {
+              "id": "PSU1:ch1p",
+              "label": "PSU1:ch1p",
+              "kind": "electrical"
+            },
+            "DMM2:v": {
+              "id": "DMM2:v",
+              "label": "DMM2:v",
+              "kind": "electrical"
+            },
+            "DMM2:ma": {
+              "id": "DMM2:ma",
+              "label": "DMM2:ma",
+              "kind": "electrical"
+            }
+          },
+          "elements": [
+            {
+              "id": "PSU1_CH1",
+              "type": "voltageSource",
+              "terminals": [
+                "PSU1:ch1p",
+                "DMM2:com"
+              ],
+              "voltage": 4,
+              "currentLimit": 1,
+              "enabled": true,
+              "label": "CH1",
+              "channel": null,
+              "outputResistance": 1000000000
+            },
+            {
+              "id": "PSU1_CH2",
+              "type": "voltageSource",
+              "terminals": [
+                "PSU1:ch2p",
+                "PSU1:ch2n"
+              ],
+              "voltage": 4,
+              "currentLimit": 1,
+              "enabled": true,
+              "label": "CH2",
+              "channel": null,
+              "outputResistance": 1000000000
+            }
+          ],
+          "grounds": [],
+          "metadata": {
+            "title": "Untitled DC circuit"
+          }
+        }
+      },
+      "solverResult": {
+        "ok": true,
+        "nodes": {
+          "PSU1:ch2n": 0,
+          "PSU1:ch2p": 4,
+          "PSU1:gnd": 0,
+          "DMM2:com": 0,
+          "PSU1:ch1p": 4,
+          "DMM2:v": 0,
+          "DMM2:ma": 0
+        },
+        "elements": {
+          "PSU1_CH2": {
+            "enabled": true,
+            "voltage": 4,
+            "current": -4e-12,
+            "power": -1.6e-11,
+            "currentLimited": false
+          },
+          "PSU1_CH1": {
+            "enabled": true,
+            "voltage": 4,
+            "current": -4e-12,
+            "power": -1.6e-11,
+            "currentLimited": false
+          }
+        },
+        "components": [
+          {
+            "nodes": [
+              "PSU1:ch2n",
+              "PSU1:ch2p"
+            ],
+            "referenceNode": "PSU1:ch2n",
+            "referenceReason": "negative-source-terminal",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "PSU1:gnd"
+            ],
+            "referenceNode": "PSU1:gnd",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "DMM2:com",
+              "PSU1:ch1p"
+            ],
+            "referenceNode": "DMM2:com",
+            "referenceReason": "negative-source-terminal",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "DMM2:v"
+            ],
+            "referenceNode": "DMM2:v",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "DMM2:ma"
+            ],
+            "referenceNode": "DMM2:ma",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          }
+        ],
+        "warnings": [
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node PSU1:ch2n",
+            "nodes": [
+              "PSU1:ch2n",
+              "PSU1:ch2p"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node PSU1:gnd",
+            "nodes": [
+              "PSU1:gnd"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node DMM2:com",
+            "nodes": [
+              "DMM2:com",
+              "PSU1:ch1p"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node DMM2:v",
+            "nodes": [
+              "DMM2:v"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node DMM2:ma",
+            "nodes": [
+              "DMM2:ma"
+            ]
+          }
+        ],
+        "diagnostics": {
+          "floatingComponentCount": 5,
+          "currentLimitedSources": [],
+          "currentLimitConverged": true
+        }
+      },
+      "meterReadings": {
+        "DMM2": {
+          "value": 0,
+          "error": "fuse",
+          "status": "اتصال موازی آمپرمتر به منبع؛ فیوز 10A سوخت."
+        }
+      },
+      "meterId": "DMM2",
+      "lcd": {
+        "display": "0.00",
+        "unit": "A",
+        "overrange": false
+      }
+    },
+    {
+      "label": "fuse-replaced",
+      "at": "2026-12-12T17:59:42.479Z",
+      "state": {
+        "components": [
+          {
+            "id": "PSU1",
+            "type": "psu",
+            "x": -826.7014348900971,
+            "y": -26.640306774342434,
+            "rotation": 0,
+            "terminals": {
+              "ch2n": "PSU1:ch2n",
+              "ch2p": "PSU1:ch2p",
+              "gnd": "PSU1:gnd",
+              "ch1n": "PSU1:ch1n",
+              "ch1p": "PSU1:ch1p"
+            }
+          },
+          {
+            "id": "DMM2",
+            "type": "meterG",
+            "x": -2486.759591604127,
+            "y": 1545.250785353037,
+            "rotation": 0,
+            "model": "MS8200G",
+            "mode": "DCA",
+            "range": "10A",
+            "powered": true,
+            "hold": false,
+            "holdSnapshot": null,
+            "fuseMA": true,
+            "fuse10A": true,
+            "status": "پروب جریان را به COM و ورودی 10A وصل کنید.",
+            "terminals": {
+              "com": "DMM2:com",
+              "v": "DMM2:v",
+              "ma": "DMM2:ma",
+              "a10": "DMM2:a10"
+            }
+          }
+        ],
+        "wires": [],
+        "selectedId": "DMM2",
+        "wireColor": "red",
+        "toleranceOnPlacement": false,
+        "tracking": "independent",
+        "output": false,
+        "power": true,
+        "ch1": {
+          "voltage": 4,
+          "currentLimit": 1
+        },
+        "ch2": {
+          "voltage": 4,
+          "currentLimit": 1
+        },
+        "zoom": 1,
+        "panX": 0,
+        "panY": 0,
+        "nextId": 5,
+        "meterReadings": {
+          "DMM2": {
+            "value": null,
+            "error": "wrong-jack",
+            "status": "پروب جریان را به COM و ورودی 10A وصل کنید."
+          }
+        },
+        "experiment": null,
+        "dataRows": [],
+        "solverResult": {
+          "ok": true,
+          "nodes": {
+            "PSU1:ch2n": 0,
+            "PSU1:ch2p": 0,
+            "PSU1:gnd": 0,
+            "PSU1:ch1n": 0,
+            "PSU1:ch1p": 0,
+            "DMM2:com": 0,
+            "DMM2:v": 0,
+            "DMM2:ma": 0,
+            "DMM2:a10": 0
+          },
+          "elements": {},
+          "components": [
+            {
+              "nodes": [
+                "PSU1:ch2n"
+              ],
+              "referenceNode": "PSU1:ch2n",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "PSU1:ch2p"
+              ],
+              "referenceNode": "PSU1:ch2p",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "PSU1:gnd"
+              ],
+              "referenceNode": "PSU1:gnd",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "PSU1:ch1n"
+              ],
+              "referenceNode": "PSU1:ch1n",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "PSU1:ch1p"
+              ],
+              "referenceNode": "PSU1:ch1p",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "DMM2:com"
+              ],
+              "referenceNode": "DMM2:com",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "DMM2:v"
+              ],
+              "referenceNode": "DMM2:v",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "DMM2:ma"
+              ],
+              "referenceNode": "DMM2:ma",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "DMM2:a10"
+              ],
+              "referenceNode": "DMM2:a10",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            }
+          ],
+          "warnings": [
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node PSU1:ch2n",
+              "nodes": [
+                "PSU1:ch2n"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node PSU1:ch2p",
+              "nodes": [
+                "PSU1:ch2p"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node PSU1:gnd",
+              "nodes": [
+                "PSU1:gnd"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node PSU1:ch1n",
+              "nodes": [
+                "PSU1:ch1n"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node PSU1:ch1p",
+              "nodes": [
+                "PSU1:ch1p"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node DMM2:com",
+              "nodes": [
+                "DMM2:com"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node DMM2:v",
+              "nodes": [
+                "DMM2:v"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node DMM2:ma",
+              "nodes": [
+                "DMM2:ma"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node DMM2:a10",
+              "nodes": [
+                "DMM2:a10"
+              ]
+            }
+          ],
+          "diagnostics": {
+            "floatingComponentCount": 9,
+            "currentLimitedSources": [],
+            "currentLimitConverged": true
+          }
+        },
+        "lastCircuit": {
+          "version": 1,
+          "nodes": {
+            "PSU1:ch2n": {
+              "id": "PSU1:ch2n",
+              "label": "PSU1:ch2n",
+              "kind": "electrical"
+            },
+            "PSU1:ch2p": {
+              "id": "PSU1:ch2p",
+              "label": "PSU1:ch2p",
+              "kind": "electrical"
+            },
+            "PSU1:gnd": {
+              "id": "PSU1:gnd",
+              "label": "PSU1:gnd",
+              "kind": "electrical"
+            },
+            "PSU1:ch1n": {
+              "id": "PSU1:ch1n",
+              "label": "PSU1:ch1n",
+              "kind": "electrical"
+            },
+            "PSU1:ch1p": {
+              "id": "PSU1:ch1p",
+              "label": "PSU1:ch1p",
+              "kind": "electrical"
+            },
+            "DMM2:com": {
+              "id": "DMM2:com",
+              "label": "DMM2:com",
+              "kind": "electrical"
+            },
+            "DMM2:v": {
+              "id": "DMM2:v",
+              "label": "DMM2:v",
+              "kind": "electrical"
+            },
+            "DMM2:ma": {
+              "id": "DMM2:ma",
+              "label": "DMM2:ma",
+              "kind": "electrical"
+            },
+            "DMM2:a10": {
+              "id": "DMM2:a10",
+              "label": "DMM2:a10",
+              "kind": "electrical"
+            }
+          },
+          "elements": [
+            {
+              "id": "PSU1_CH1",
+              "type": "voltageSource",
+              "terminals": [
+                "PSU1:ch1p",
+                "PSU1:ch1n"
+              ],
+              "voltage": 4,
+              "currentLimit": 1,
+              "enabled": false,
+              "label": "CH1",
+              "channel": null,
+              "outputResistance": 1000000000
+            },
+            {
+              "id": "PSU1_CH2",
+              "type": "voltageSource",
+              "terminals": [
+                "PSU1:ch2p",
+                "PSU1:ch2n"
+              ],
+              "voltage": 4,
+              "currentLimit": 1,
+              "enabled": false,
+              "label": "CH2",
+              "channel": null,
+              "outputResistance": 1000000000
+            }
+          ],
+          "grounds": [],
+          "metadata": {
+            "title": "Untitled DC circuit"
+          }
+        }
+      },
+      "solverResult": {
+        "ok": true,
+        "nodes": {
+          "PSU1:ch2n": 0,
+          "PSU1:ch2p": 0,
+          "PSU1:gnd": 0,
+          "PSU1:ch1n": 0,
+          "PSU1:ch1p": 0,
+          "DMM2:com": 0,
+          "DMM2:v": 0,
+          "DMM2:ma": 0,
+          "DMM2:a10": 0
+        },
+        "elements": {},
+        "components": [
+          {
+            "nodes": [
+              "PSU1:ch2n"
+            ],
+            "referenceNode": "PSU1:ch2n",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "PSU1:ch2p"
+            ],
+            "referenceNode": "PSU1:ch2p",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "PSU1:gnd"
+            ],
+            "referenceNode": "PSU1:gnd",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "PSU1:ch1n"
+            ],
+            "referenceNode": "PSU1:ch1n",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "PSU1:ch1p"
+            ],
+            "referenceNode": "PSU1:ch1p",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "DMM2:com"
+            ],
+            "referenceNode": "DMM2:com",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "DMM2:v"
+            ],
+            "referenceNode": "DMM2:v",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "DMM2:ma"
+            ],
+            "referenceNode": "DMM2:ma",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "DMM2:a10"
+            ],
+            "referenceNode": "DMM2:a10",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          }
+        ],
+        "warnings": [
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node PSU1:ch2n",
+            "nodes": [
+              "PSU1:ch2n"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node PSU1:ch2p",
+            "nodes": [
+              "PSU1:ch2p"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node PSU1:gnd",
+            "nodes": [
+              "PSU1:gnd"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node PSU1:ch1n",
+            "nodes": [
+              "PSU1:ch1n"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node PSU1:ch1p",
+            "nodes": [
+              "PSU1:ch1p"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node DMM2:com",
+            "nodes": [
+              "DMM2:com"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node DMM2:v",
+            "nodes": [
+              "DMM2:v"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node DMM2:ma",
+            "nodes": [
+              "DMM2:ma"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node DMM2:a10",
+            "nodes": [
+              "DMM2:a10"
+            ]
+          }
+        ],
+        "diagnostics": {
+          "floatingComponentCount": 9,
+          "currentLimitedSources": [],
+          "currentLimitConverged": true
+        }
+      },
+      "meterReadings": {
+        "DMM2": {
+          "value": null,
+          "error": "wrong-jack",
+          "status": "پروب جریان را به COM و ورودی 10A وصل کنید."
+        }
+      },
+      "meterId": "DMM2",
+      "lcd": {
+        "display": "Err",
+        "unit": ""
+      }
+    },
+    {
+      "label": "fuse-blown",
+      "at": "2026-12-12T18:02:11.524Z",
+      "state": {
+        "components": [
+          {
+            "id": "PSU1",
+            "type": "psu",
+            "x": 250,
+            "y": 300,
+            "rotation": 0,
+            "terminals": {
+              "ch2n": "PSU1:ch2n",
+              "ch2p": "PSU1:ch2p",
+              "gnd": "PSU1:gnd",
+              "ch1n": "PSU1:ch1n",
+              "ch1p": "PSU1:ch1p"
+            }
+          },
+          {
+            "id": "DMM2",
+            "type": "meterG",
+            "x": 950,
+            "y": 300,
+            "rotation": 0,
+            "model": "MS8200G",
+            "mode": "DCA",
+            "range": "10A",
+            "powered": true,
+            "hold": false,
+            "holdSnapshot": null,
+            "fuseMA": true,
+            "fuse10A": false,
+            "status": "اتصال موازی آمپرمتر به منبع؛ فیوز 10A سوخت.",
+            "terminals": {
+              "com": "DMM2:com",
+              "v": "DMM2:v",
+              "ma": "DMM2:ma",
+              "a10": "DMM2:a10"
+            }
+          }
+        ],
+        "wires": [
+          {
+            "id": "W3",
+            "from": "PSU1:ch1p",
+            "to": "DMM2:a10",
+            "color": "red"
+          },
+          {
+            "id": "W4",
+            "from": "DMM2:com",
+            "to": "PSU1:ch1n",
+            "color": "red"
+          }
+        ],
+        "selectedId": "DMM2",
+        "wireColor": "red",
+        "toleranceOnPlacement": false,
+        "tracking": "independent",
+        "output": true,
+        "power": true,
+        "ch1": {
+          "voltage": 4,
+          "currentLimit": 1
+        },
+        "ch2": {
+          "voltage": 4,
+          "currentLimit": 1
+        },
+        "zoom": 1,
+        "panX": 0,
+        "panY": 0,
+        "nextId": 5,
+        "meterReadings": {
+          "DMM2": {
+            "value": 0,
+            "error": "fuse",
+            "status": "اتصال موازی آمپرمتر به منبع؛ فیوز 10A سوخت."
+          }
+        },
+        "experiment": null,
+        "dataRows": [],
+        "solverResult": {
+          "ok": true,
+          "nodes": {
+            "PSU1:ch2n": 0,
+            "PSU1:ch2p": 4,
+            "PSU1:gnd": 0,
+            "DMM2:com": 0,
+            "PSU1:ch1p": 4,
+            "DMM2:v": 0,
+            "DMM2:ma": 0
+          },
+          "elements": {
+            "PSU1_CH2": {
+              "enabled": true,
+              "voltage": 4,
+              "current": -4e-12,
+              "power": -1.6e-11,
+              "currentLimited": false
+            },
+            "PSU1_CH1": {
+              "enabled": true,
+              "voltage": 4,
+              "current": -4e-12,
+              "power": -1.6e-11,
+              "currentLimited": false
+            }
+          },
+          "components": [
+            {
+              "nodes": [
+                "PSU1:ch2n",
+                "PSU1:ch2p"
+              ],
+              "referenceNode": "PSU1:ch2n",
+              "referenceReason": "negative-source-terminal",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "PSU1:gnd"
+              ],
+              "referenceNode": "PSU1:gnd",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "DMM2:com",
+                "PSU1:ch1p"
+              ],
+              "referenceNode": "DMM2:com",
+              "referenceReason": "negative-source-terminal",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "DMM2:v"
+              ],
+              "referenceNode": "DMM2:v",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "DMM2:ma"
+              ],
+              "referenceNode": "DMM2:ma",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            }
+          ],
+          "warnings": [
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node PSU1:ch2n",
+              "nodes": [
+                "PSU1:ch2n",
+                "PSU1:ch2p"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node PSU1:gnd",
+              "nodes": [
+                "PSU1:gnd"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node DMM2:com",
+              "nodes": [
+                "DMM2:com",
+                "PSU1:ch1p"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node DMM2:v",
+              "nodes": [
+                "DMM2:v"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node DMM2:ma",
+              "nodes": [
+                "DMM2:ma"
+              ]
+            }
+          ],
+          "diagnostics": {
+            "floatingComponentCount": 5,
+            "currentLimitedSources": [],
+            "currentLimitConverged": true
+          }
+        },
+        "lastCircuit": {
+          "version": 1,
+          "nodes": {
+            "PSU1:ch2n": {
+              "id": "PSU1:ch2n",
+              "label": "PSU1:ch2n",
+              "kind": "electrical"
+            },
+            "PSU1:ch2p": {
+              "id": "PSU1:ch2p",
+              "label": "PSU1:ch2p",
+              "kind": "electrical"
+            },
+            "PSU1:gnd": {
+              "id": "PSU1:gnd",
+              "label": "PSU1:gnd",
+              "kind": "electrical"
+            },
+            "DMM2:com": {
+              "id": "DMM2:com",
+              "label": "DMM2:com",
+              "kind": "electrical"
+            },
+            "PSU1:ch1p": {
+              "id": "PSU1:ch1p",
+              "label": "PSU1:ch1p",
+              "kind": "electrical"
+            },
+            "DMM2:v": {
+              "id": "DMM2:v",
+              "label": "DMM2:v",
+              "kind": "electrical"
+            },
+            "DMM2:ma": {
+              "id": "DMM2:ma",
+              "label": "DMM2:ma",
+              "kind": "electrical"
+            }
+          },
+          "elements": [
+            {
+              "id": "PSU1_CH1",
+              "type": "voltageSource",
+              "terminals": [
+                "PSU1:ch1p",
+                "DMM2:com"
+              ],
+              "voltage": 4,
+              "currentLimit": 1,
+              "enabled": true,
+              "label": "CH1",
+              "channel": null,
+              "outputResistance": 1000000000
+            },
+            {
+              "id": "PSU1_CH2",
+              "type": "voltageSource",
+              "terminals": [
+                "PSU1:ch2p",
+                "PSU1:ch2n"
+              ],
+              "voltage": 4,
+              "currentLimit": 1,
+              "enabled": true,
+              "label": "CH2",
+              "channel": null,
+              "outputResistance": 1000000000
+            }
+          ],
+          "grounds": [],
+          "metadata": {
+            "title": "Untitled DC circuit"
+          }
+        }
+      },
+      "solverResult": {
+        "ok": true,
+        "nodes": {
+          "PSU1:ch2n": 0,
+          "PSU1:ch2p": 4,
+          "PSU1:gnd": 0,
+          "DMM2:com": 0,
+          "PSU1:ch1p": 4,
+          "DMM2:v": 0,
+          "DMM2:ma": 0
+        },
+        "elements": {
+          "PSU1_CH2": {
+            "enabled": true,
+            "voltage": 4,
+            "current": -4e-12,
+            "power": -1.6e-11,
+            "currentLimited": false
+          },
+          "PSU1_CH1": {
+            "enabled": true,
+            "voltage": 4,
+            "current": -4e-12,
+            "power": -1.6e-11,
+            "currentLimited": false
+          }
+        },
+        "components": [
+          {
+            "nodes": [
+              "PSU1:ch2n",
+              "PSU1:ch2p"
+            ],
+            "referenceNode": "PSU1:ch2n",
+            "referenceReason": "negative-source-terminal",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "PSU1:gnd"
+            ],
+            "referenceNode": "PSU1:gnd",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "DMM2:com",
+              "PSU1:ch1p"
+            ],
+            "referenceNode": "DMM2:com",
+            "referenceReason": "negative-source-terminal",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "DMM2:v"
+            ],
+            "referenceNode": "DMM2:v",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "DMM2:ma"
+            ],
+            "referenceNode": "DMM2:ma",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          }
+        ],
+        "warnings": [
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node PSU1:ch2n",
+            "nodes": [
+              "PSU1:ch2n",
+              "PSU1:ch2p"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node PSU1:gnd",
+            "nodes": [
+              "PSU1:gnd"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node DMM2:com",
+            "nodes": [
+              "DMM2:com",
+              "PSU1:ch1p"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node DMM2:v",
+            "nodes": [
+              "DMM2:v"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node DMM2:ma",
+            "nodes": [
+              "DMM2:ma"
+            ]
+          }
+        ],
+        "diagnostics": {
+          "floatingComponentCount": 5,
+          "currentLimitedSources": [],
+          "currentLimitConverged": true
+        }
+      },
+      "meterReadings": {
+        "DMM2": {
+          "value": 0,
+          "error": "fuse",
+          "status": "اتصال موازی آمپرمتر به منبع؛ فیوز 10A سوخت."
+        }
+      },
+      "meterId": "DMM2",
+      "lcd": {
+        "display": "0.00",
+        "unit": "A",
+        "overrange": false
+      }
+    },
+    {
+      "label": "fuse-blown",
+      "at": "2026-12-12T18:06:37.578Z",
+      "state": {
+        "components": [
+          {
+            "id": "PSU1",
+            "type": "psu",
+            "x": 250,
+            "y": 300,
+            "rotation": 0,
+            "terminals": {
+              "ch2n": "PSU1:ch2n",
+              "ch2p": "PSU1:ch2p",
+              "gnd": "PSU1:gnd",
+              "ch1n": "PSU1:ch1n",
+              "ch1p": "PSU1:ch1p"
+            }
+          },
+          {
+            "id": "DMM2",
+            "type": "meterG",
+            "x": 950,
+            "y": 300,
+            "rotation": 0,
+            "model": "MS8200G",
+            "mode": "DCA",
+            "range": "10A",
+            "powered": true,
+            "hold": false,
+            "holdSnapshot": null,
+            "fuseMA": true,
+            "fuse10A": false,
+            "status": "اتصال موازی آمپرمتر به منبع؛ فیوز 10A سوخت.",
+            "terminals": {
+              "com": "DMM2:com",
+              "v": "DMM2:v",
+              "ma": "DMM2:ma",
+              "a10": "DMM2:a10"
+            }
+          }
+        ],
+        "wires": [
+          {
+            "id": "W3",
+            "from": "PSU1:ch1p",
+            "to": "DMM2:a10",
+            "color": "red"
+          },
+          {
+            "id": "W4",
+            "from": "DMM2:com",
+            "to": "PSU1:ch1n",
+            "color": "red"
+          }
+        ],
+        "selectedId": "DMM2",
+        "wireColor": "red",
+        "toleranceOnPlacement": false,
+        "tracking": "independent",
+        "output": true,
+        "power": true,
+        "ch1": {
+          "voltage": 4,
+          "currentLimit": 1
+        },
+        "ch2": {
+          "voltage": 4,
+          "currentLimit": 1
+        },
+        "zoom": 1,
+        "panX": 0,
+        "panY": 0,
+        "nextId": 5,
+        "meterReadings": {
+          "DMM2": {
+            "value": 0,
+            "error": "fuse",
+            "status": "اتصال موازی آمپرمتر به منبع؛ فیوز 10A سوخت."
+          }
+        },
+        "experiment": null,
+        "dataRows": [],
+        "solverResult": {
+          "ok": true,
+          "nodes": {
+            "PSU1:ch2n": 0,
+            "PSU1:ch2p": 4,
+            "PSU1:gnd": 0,
+            "DMM2:com": 0,
+            "PSU1:ch1p": 4,
+            "DMM2:v": 0,
+            "DMM2:ma": 0
+          },
+          "elements": {
+            "PSU1_CH2": {
+              "enabled": true,
+              "voltage": 4,
+              "current": -4e-12,
+              "power": -1.6e-11,
+              "currentLimited": false
+            },
+            "PSU1_CH1": {
+              "enabled": true,
+              "voltage": 4,
+              "current": -4e-12,
+              "power": -1.6e-11,
+              "currentLimited": false
+            }
+          },
+          "components": [
+            {
+              "nodes": [
+                "PSU1:ch2n",
+                "PSU1:ch2p"
+              ],
+              "referenceNode": "PSU1:ch2n",
+              "referenceReason": "negative-source-terminal",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "PSU1:gnd"
+              ],
+              "referenceNode": "PSU1:gnd",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "DMM2:com",
+                "PSU1:ch1p"
+              ],
+              "referenceNode": "DMM2:com",
+              "referenceReason": "negative-source-terminal",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "DMM2:v"
+              ],
+              "referenceNode": "DMM2:v",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "DMM2:ma"
+              ],
+              "referenceNode": "DMM2:ma",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            }
+          ],
+          "warnings": [
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node PSU1:ch2n",
+              "nodes": [
+                "PSU1:ch2n",
+                "PSU1:ch2p"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node PSU1:gnd",
+              "nodes": [
+                "PSU1:gnd"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node DMM2:com",
+              "nodes": [
+                "DMM2:com",
+                "PSU1:ch1p"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node DMM2:v",
+              "nodes": [
+                "DMM2:v"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node DMM2:ma",
+              "nodes": [
+                "DMM2:ma"
+              ]
+            }
+          ],
+          "diagnostics": {
+            "floatingComponentCount": 5,
+            "currentLimitedSources": [],
+            "currentLimitConverged": true
+          }
+        },
+        "lastCircuit": {
+          "version": 1,
+          "nodes": {
+            "PSU1:ch2n": {
+              "id": "PSU1:ch2n",
+              "label": "PSU1:ch2n",
+              "kind": "electrical"
+            },
+            "PSU1:ch2p": {
+              "id": "PSU1:ch2p",
+              "label": "PSU1:ch2p",
+              "kind": "electrical"
+            },
+            "PSU1:gnd": {
+              "id": "PSU1:gnd",
+              "label": "PSU1:gnd",
+              "kind": "electrical"
+            },
+            "DMM2:com": {
+              "id": "DMM2:com",
+              "label": "DMM2:com",
+              "kind": "electrical"
+            },
+            "PSU1:ch1p": {
+              "id": "PSU1:ch1p",
+              "label": "PSU1:ch1p",
+              "kind": "electrical"
+            },
+            "DMM2:v": {
+              "id": "DMM2:v",
+              "label": "DMM2:v",
+              "kind": "electrical"
+            },
+            "DMM2:ma": {
+              "id": "DMM2:ma",
+              "label": "DMM2:ma",
+              "kind": "electrical"
+            }
+          },
+          "elements": [
+            {
+              "id": "PSU1_CH1",
+              "type": "voltageSource",
+              "terminals": [
+                "PSU1:ch1p",
+                "DMM2:com"
+              ],
+              "voltage": 4,
+              "currentLimit": 1,
+              "enabled": true,
+              "label": "CH1",
+              "channel": null,
+              "outputResistance": 1000000000
+            },
+            {
+              "id": "PSU1_CH2",
+              "type": "voltageSource",
+              "terminals": [
+                "PSU1:ch2p",
+                "PSU1:ch2n"
+              ],
+              "voltage": 4,
+              "currentLimit": 1,
+              "enabled": true,
+              "label": "CH2",
+              "channel": null,
+              "outputResistance": 1000000000
+            }
+          ],
+          "grounds": [],
+          "metadata": {
+            "title": "Untitled DC circuit"
+          }
+        }
+      },
+      "solverResult": {
+        "ok": true,
+        "nodes": {
+          "PSU1:ch2n": 0,
+          "PSU1:ch2p": 4,
+          "PSU1:gnd": 0,
+          "DMM2:com": 0,
+          "PSU1:ch1p": 4,
+          "DMM2:v": 0,
+          "DMM2:ma": 0
+        },
+        "elements": {
+          "PSU1_CH2": {
+            "enabled": true,
+            "voltage": 4,
+            "current": -4e-12,
+            "power": -1.6e-11,
+            "currentLimited": false
+          },
+          "PSU1_CH1": {
+            "enabled": true,
+            "voltage": 4,
+            "current": -4e-12,
+            "power": -1.6e-11,
+            "currentLimited": false
+          }
+        },
+        "components": [
+          {
+            "nodes": [
+              "PSU1:ch2n",
+              "PSU1:ch2p"
+            ],
+            "referenceNode": "PSU1:ch2n",
+            "referenceReason": "negative-source-terminal",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "PSU1:gnd"
+            ],
+            "referenceNode": "PSU1:gnd",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "DMM2:com",
+              "PSU1:ch1p"
+            ],
+            "referenceNode": "DMM2:com",
+            "referenceReason": "negative-source-terminal",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "DMM2:v"
+            ],
+            "referenceNode": "DMM2:v",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "DMM2:ma"
+            ],
+            "referenceNode": "DMM2:ma",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          }
+        ],
+        "warnings": [
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node PSU1:ch2n",
+            "nodes": [
+              "PSU1:ch2n",
+              "PSU1:ch2p"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node PSU1:gnd",
+            "nodes": [
+              "PSU1:gnd"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node DMM2:com",
+            "nodes": [
+              "DMM2:com",
+              "PSU1:ch1p"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node DMM2:v",
+            "nodes": [
+              "DMM2:v"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node DMM2:ma",
+            "nodes": [
+              "DMM2:ma"
+            ]
+          }
+        ],
+        "diagnostics": {
+          "floatingComponentCount": 5,
+          "currentLimitedSources": [],
+          "currentLimitConverged": true
+        }
+      },
+      "meterReadings": {
+        "DMM2": {
+          "value": 0,
+          "error": "fuse",
+          "status": "اتصال موازی آمپرمتر به منبع؛ فیوز 10A سوخت."
+        }
+      },
+      "meterId": "DMM2",
+      "lcd": {
+        "display": "0.00",
+        "unit": "A",
+        "overrange": false
+      }
+    },
+    {
+      "label": "fuse-replaced",
+      "at": "2026-12-12T18:06:49.220Z",
+      "state": {
+        "components": [
+          {
+            "id": "PSU1",
+            "type": "psu",
+            "x": 250,
+            "y": 300,
+            "rotation": 0,
+            "terminals": {
+              "ch2n": "PSU1:ch2n",
+              "ch2p": "PSU1:ch2p",
+              "gnd": "PSU1:gnd",
+              "ch1n": "PSU1:ch1n",
+              "ch1p": "PSU1:ch1p"
+            }
+          },
+          {
+            "id": "DMM2",
+            "type": "meterG",
+            "x": 950,
+            "y": 300,
+            "rotation": 0,
+            "model": "MS8200G",
+            "mode": "DCA",
+            "range": "10A",
+            "powered": true,
+            "hold": false,
+            "holdSnapshot": null,
+            "fuseMA": true,
+            "fuse10A": true,
+            "status": "پروب جریان را به COM و ورودی 10A وصل کنید.",
+            "terminals": {
+              "com": "DMM2:com",
+              "v": "DMM2:v",
+              "ma": "DMM2:ma",
+              "a10": "DMM2:a10"
+            }
+          }
+        ],
+        "wires": [],
+        "selectedId": "DMM2",
+        "wireColor": "red",
+        "toleranceOnPlacement": false,
+        "tracking": "independent",
+        "output": false,
+        "power": true,
+        "ch1": {
+          "voltage": 4,
+          "currentLimit": 1
+        },
+        "ch2": {
+          "voltage": 4,
+          "currentLimit": 1
+        },
+        "zoom": 1,
+        "panX": 0,
+        "panY": 0,
+        "nextId": 5,
+        "meterReadings": {
+          "DMM2": {
+            "value": null,
+            "error": "wrong-jack",
+            "status": "پروب جریان را به COM و ورودی 10A وصل کنید."
+          }
+        },
+        "experiment": null,
+        "dataRows": [],
+        "solverResult": {
+          "ok": true,
+          "nodes": {
+            "PSU1:ch2n": 0,
+            "PSU1:ch2p": 0,
+            "PSU1:gnd": 0,
+            "PSU1:ch1n": 0,
+            "PSU1:ch1p": 0,
+            "DMM2:com": 0,
+            "DMM2:v": 0,
+            "DMM2:ma": 0,
+            "DMM2:a10": 0
+          },
+          "elements": {},
+          "components": [
+            {
+              "nodes": [
+                "PSU1:ch2n"
+              ],
+              "referenceNode": "PSU1:ch2n",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "PSU1:ch2p"
+              ],
+              "referenceNode": "PSU1:ch2p",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "PSU1:gnd"
+              ],
+              "referenceNode": "PSU1:gnd",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "PSU1:ch1n"
+              ],
+              "referenceNode": "PSU1:ch1n",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "PSU1:ch1p"
+              ],
+              "referenceNode": "PSU1:ch1p",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "DMM2:com"
+              ],
+              "referenceNode": "DMM2:com",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "DMM2:v"
+              ],
+              "referenceNode": "DMM2:v",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "DMM2:ma"
+              ],
+              "referenceNode": "DMM2:ma",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "DMM2:a10"
+              ],
+              "referenceNode": "DMM2:a10",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            }
+          ],
+          "warnings": [
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node PSU1:ch2n",
+              "nodes": [
+                "PSU1:ch2n"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node PSU1:ch2p",
+              "nodes": [
+                "PSU1:ch2p"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node PSU1:gnd",
+              "nodes": [
+                "PSU1:gnd"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node PSU1:ch1n",
+              "nodes": [
+                "PSU1:ch1n"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node PSU1:ch1p",
+              "nodes": [
+                "PSU1:ch1p"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node DMM2:com",
+              "nodes": [
+                "DMM2:com"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node DMM2:v",
+              "nodes": [
+                "DMM2:v"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node DMM2:ma",
+              "nodes": [
+                "DMM2:ma"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node DMM2:a10",
+              "nodes": [
+                "DMM2:a10"
+              ]
+            }
+          ],
+          "diagnostics": {
+            "floatingComponentCount": 9,
+            "currentLimitedSources": [],
+            "currentLimitConverged": true
+          }
+        },
+        "lastCircuit": {
+          "version": 1,
+          "nodes": {
+            "PSU1:ch2n": {
+              "id": "PSU1:ch2n",
+              "label": "PSU1:ch2n",
+              "kind": "electrical"
+            },
+            "PSU1:ch2p": {
+              "id": "PSU1:ch2p",
+              "label": "PSU1:ch2p",
+              "kind": "electrical"
+            },
+            "PSU1:gnd": {
+              "id": "PSU1:gnd",
+              "label": "PSU1:gnd",
+              "kind": "electrical"
+            },
+            "PSU1:ch1n": {
+              "id": "PSU1:ch1n",
+              "label": "PSU1:ch1n",
+              "kind": "electrical"
+            },
+            "PSU1:ch1p": {
+              "id": "PSU1:ch1p",
+              "label": "PSU1:ch1p",
+              "kind": "electrical"
+            },
+            "DMM2:com": {
+              "id": "DMM2:com",
+              "label": "DMM2:com",
+              "kind": "electrical"
+            },
+            "DMM2:v": {
+              "id": "DMM2:v",
+              "label": "DMM2:v",
+              "kind": "electrical"
+            },
+            "DMM2:ma": {
+              "id": "DMM2:ma",
+              "label": "DMM2:ma",
+              "kind": "electrical"
+            },
+            "DMM2:a10": {
+              "id": "DMM2:a10",
+              "label": "DMM2:a10",
+              "kind": "electrical"
+            }
+          },
+          "elements": [
+            {
+              "id": "PSU1_CH1",
+              "type": "voltageSource",
+              "terminals": [
+                "PSU1:ch1p",
+                "PSU1:ch1n"
+              ],
+              "voltage": 4,
+              "currentLimit": 1,
+              "enabled": false,
+              "label": "CH1",
+              "channel": null,
+              "outputResistance": 1000000000
+            },
+            {
+              "id": "PSU1_CH2",
+              "type": "voltageSource",
+              "terminals": [
+                "PSU1:ch2p",
+                "PSU1:ch2n"
+              ],
+              "voltage": 4,
+              "currentLimit": 1,
+              "enabled": false,
+              "label": "CH2",
+              "channel": null,
+              "outputResistance": 1000000000
+            }
+          ],
+          "grounds": [],
+          "metadata": {
+            "title": "Untitled DC circuit"
+          }
+        }
+      },
+      "solverResult": {
+        "ok": true,
+        "nodes": {
+          "PSU1:ch2n": 0,
+          "PSU1:ch2p": 0,
+          "PSU1:gnd": 0,
+          "PSU1:ch1n": 0,
+          "PSU1:ch1p": 0,
+          "DMM2:com": 0,
+          "DMM2:v": 0,
+          "DMM2:ma": 0,
+          "DMM2:a10": 0
+        },
+        "elements": {},
+        "components": [
+          {
+            "nodes": [
+              "PSU1:ch2n"
+            ],
+            "referenceNode": "PSU1:ch2n",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "PSU1:ch2p"
+            ],
+            "referenceNode": "PSU1:ch2p",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "PSU1:gnd"
+            ],
+            "referenceNode": "PSU1:gnd",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "PSU1:ch1n"
+            ],
+            "referenceNode": "PSU1:ch1n",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "PSU1:ch1p"
+            ],
+            "referenceNode": "PSU1:ch1p",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "DMM2:com"
+            ],
+            "referenceNode": "DMM2:com",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "DMM2:v"
+            ],
+            "referenceNode": "DMM2:v",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "DMM2:ma"
+            ],
+            "referenceNode": "DMM2:ma",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "DMM2:a10"
+            ],
+            "referenceNode": "DMM2:a10",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          }
+        ],
+        "warnings": [
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node PSU1:ch2n",
+            "nodes": [
+              "PSU1:ch2n"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node PSU1:ch2p",
+            "nodes": [
+              "PSU1:ch2p"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node PSU1:gnd",
+            "nodes": [
+              "PSU1:gnd"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node PSU1:ch1n",
+            "nodes": [
+              "PSU1:ch1n"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node PSU1:ch1p",
+            "nodes": [
+              "PSU1:ch1p"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node DMM2:com",
+            "nodes": [
+              "DMM2:com"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node DMM2:v",
+            "nodes": [
+              "DMM2:v"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node DMM2:ma",
+            "nodes": [
+              "DMM2:ma"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node DMM2:a10",
+            "nodes": [
+              "DMM2:a10"
+            ]
+          }
+        ],
+        "diagnostics": {
+          "floatingComponentCount": 9,
+          "currentLimitedSources": [],
+          "currentLimitConverged": true
+        }
+      },
+      "meterReadings": {
+        "DMM2": {
+          "value": null,
+          "error": "wrong-jack",
+          "status": "پروب جریان را به COM و ورودی 10A وصل کنید."
+        }
+      },
+      "meterId": "DMM2",
+      "lcd": {
+        "display": "Err",
+        "unit": ""
+      }
+    },
+    {
+      "label": "before-add-resistor",
+      "at": "2026-12-12T18:06:49.235Z",
+      "state": {
+        "components": [
+          {
+            "id": "PSU1",
+            "type": "psu",
+            "x": 250,
+            "y": 300,
+            "rotation": 0,
+            "terminals": {
+              "ch2n": "PSU1:ch2n",
+              "ch2p": "PSU1:ch2p",
+              "gnd": "PSU1:gnd",
+              "ch1n": "PSU1:ch1n",
+              "ch1p": "PSU1:ch1p"
+            }
+          },
+          {
+            "id": "DMM2",
+            "type": "meterG",
+            "x": 950,
+            "y": 300,
+            "rotation": 0,
+            "model": "MS8200G",
+            "mode": "DCA",
+            "range": "10A",
+            "powered": true,
+            "hold": false,
+            "holdSnapshot": null,
+            "fuseMA": true,
+            "fuse10A": true,
+            "status": "پروب جریان را به COM و ورودی 10A وصل کنید.",
+            "terminals": {
+              "com": "DMM2:com",
+              "v": "DMM2:v",
+              "ma": "DMM2:ma",
+              "a10": "DMM2:a10"
+            }
+          }
+        ],
+        "wires": [],
+        "selectedId": "DMM2",
+        "wireColor": "red",
+        "toleranceOnPlacement": false,
+        "tracking": "independent",
+        "output": false,
+        "power": true,
+        "ch1": {
+          "voltage": 4,
+          "currentLimit": 1
+        },
+        "ch2": {
+          "voltage": 4,
+          "currentLimit": 1
+        },
+        "zoom": 1,
+        "panX": 0,
+        "panY": 0,
+        "nextId": 5,
+        "meterReadings": {
+          "DMM2": {
+            "value": null,
+            "error": "wrong-jack",
+            "status": "پروب جریان را به COM و ورودی 10A وصل کنید."
+          }
+        },
+        "experiment": null,
+        "dataRows": [],
+        "solverResult": {
+          "ok": true,
+          "nodes": {
+            "PSU1:ch2n": 0,
+            "PSU1:ch2p": 0,
+            "PSU1:gnd": 0,
+            "PSU1:ch1n": 0,
+            "PSU1:ch1p": 0,
+            "DMM2:com": 0,
+            "DMM2:v": 0,
+            "DMM2:ma": 0,
+            "DMM2:a10": 0
+          },
+          "elements": {},
+          "components": [
+            {
+              "nodes": [
+                "PSU1:ch2n"
+              ],
+              "referenceNode": "PSU1:ch2n",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "PSU1:ch2p"
+              ],
+              "referenceNode": "PSU1:ch2p",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "PSU1:gnd"
+              ],
+              "referenceNode": "PSU1:gnd",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "PSU1:ch1n"
+              ],
+              "referenceNode": "PSU1:ch1n",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "PSU1:ch1p"
+              ],
+              "referenceNode": "PSU1:ch1p",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "DMM2:com"
+              ],
+              "referenceNode": "DMM2:com",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "DMM2:v"
+              ],
+              "referenceNode": "DMM2:v",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "DMM2:ma"
+              ],
+              "referenceNode": "DMM2:ma",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "DMM2:a10"
+              ],
+              "referenceNode": "DMM2:a10",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            }
+          ],
+          "warnings": [
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node PSU1:ch2n",
+              "nodes": [
+                "PSU1:ch2n"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node PSU1:ch2p",
+              "nodes": [
+                "PSU1:ch2p"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node PSU1:gnd",
+              "nodes": [
+                "PSU1:gnd"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node PSU1:ch1n",
+              "nodes": [
+                "PSU1:ch1n"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node PSU1:ch1p",
+              "nodes": [
+                "PSU1:ch1p"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node DMM2:com",
+              "nodes": [
+                "DMM2:com"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node DMM2:v",
+              "nodes": [
+                "DMM2:v"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node DMM2:ma",
+              "nodes": [
+                "DMM2:ma"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node DMM2:a10",
+              "nodes": [
+                "DMM2:a10"
+              ]
+            }
+          ],
+          "diagnostics": {
+            "floatingComponentCount": 9,
+            "currentLimitedSources": [],
+            "currentLimitConverged": true
+          }
+        },
+        "lastCircuit": {
+          "version": 1,
+          "nodes": {
+            "PSU1:ch2n": {
+              "id": "PSU1:ch2n",
+              "label": "PSU1:ch2n",
+              "kind": "electrical"
+            },
+            "PSU1:ch2p": {
+              "id": "PSU1:ch2p",
+              "label": "PSU1:ch2p",
+              "kind": "electrical"
+            },
+            "PSU1:gnd": {
+              "id": "PSU1:gnd",
+              "label": "PSU1:gnd",
+              "kind": "electrical"
+            },
+            "PSU1:ch1n": {
+              "id": "PSU1:ch1n",
+              "label": "PSU1:ch1n",
+              "kind": "electrical"
+            },
+            "PSU1:ch1p": {
+              "id": "PSU1:ch1p",
+              "label": "PSU1:ch1p",
+              "kind": "electrical"
+            },
+            "DMM2:com": {
+              "id": "DMM2:com",
+              "label": "DMM2:com",
+              "kind": "electrical"
+            },
+            "DMM2:v": {
+              "id": "DMM2:v",
+              "label": "DMM2:v",
+              "kind": "electrical"
+            },
+            "DMM2:ma": {
+              "id": "DMM2:ma",
+              "label": "DMM2:ma",
+              "kind": "electrical"
+            },
+            "DMM2:a10": {
+              "id": "DMM2:a10",
+              "label": "DMM2:a10",
+              "kind": "electrical"
+            }
+          },
+          "elements": [
+            {
+              "id": "PSU1_CH1",
+              "type": "voltageSource",
+              "terminals": [
+                "PSU1:ch1p",
+                "PSU1:ch1n"
+              ],
+              "voltage": 4,
+              "currentLimit": 1,
+              "enabled": false,
+              "label": "CH1",
+              "channel": null,
+              "outputResistance": 1000000000
+            },
+            {
+              "id": "PSU1_CH2",
+              "type": "voltageSource",
+              "terminals": [
+                "PSU1:ch2p",
+                "PSU1:ch2n"
+              ],
+              "voltage": 4,
+              "currentLimit": 1,
+              "enabled": false,
+              "label": "CH2",
+              "channel": null,
+              "outputResistance": 1000000000
+            }
+          ],
+          "grounds": [],
+          "metadata": {
+            "title": "Untitled DC circuit"
+          }
+        }
+      },
+      "solverResult": {
+        "ok": true,
+        "nodes": {
+          "PSU1:ch2n": 0,
+          "PSU1:ch2p": 0,
+          "PSU1:gnd": 0,
+          "PSU1:ch1n": 0,
+          "PSU1:ch1p": 0,
+          "DMM2:com": 0,
+          "DMM2:v": 0,
+          "DMM2:ma": 0,
+          "DMM2:a10": 0
+        },
+        "elements": {},
+        "components": [
+          {
+            "nodes": [
+              "PSU1:ch2n"
+            ],
+            "referenceNode": "PSU1:ch2n",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "PSU1:ch2p"
+            ],
+            "referenceNode": "PSU1:ch2p",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "PSU1:gnd"
+            ],
+            "referenceNode": "PSU1:gnd",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "PSU1:ch1n"
+            ],
+            "referenceNode": "PSU1:ch1n",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "PSU1:ch1p"
+            ],
+            "referenceNode": "PSU1:ch1p",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "DMM2:com"
+            ],
+            "referenceNode": "DMM2:com",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "DMM2:v"
+            ],
+            "referenceNode": "DMM2:v",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "DMM2:ma"
+            ],
+            "referenceNode": "DMM2:ma",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "DMM2:a10"
+            ],
+            "referenceNode": "DMM2:a10",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          }
+        ],
+        "warnings": [
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node PSU1:ch2n",
+            "nodes": [
+              "PSU1:ch2n"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node PSU1:ch2p",
+            "nodes": [
+              "PSU1:ch2p"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node PSU1:gnd",
+            "nodes": [
+              "PSU1:gnd"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node PSU1:ch1n",
+            "nodes": [
+              "PSU1:ch1n"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node PSU1:ch1p",
+            "nodes": [
+              "PSU1:ch1p"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node DMM2:com",
+            "nodes": [
+              "DMM2:com"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node DMM2:v",
+            "nodes": [
+              "DMM2:v"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node DMM2:ma",
+            "nodes": [
+              "DMM2:ma"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node DMM2:a10",
+            "nodes": [
+              "DMM2:a10"
+            ]
+          }
+        ],
+        "diagnostics": {
+          "floatingComponentCount": 9,
+          "currentLimitedSources": [],
+          "currentLimitConverged": true
+        }
+      },
+      "meterReadings": {
+        "DMM2": {
+          "value": null,
+          "error": "wrong-jack",
+          "status": "پروب جریان را به COM و ورودی 10A وصل کنید."
+        }
+      },
+      "meterId": "DMM2",
+      "lcd": {
+        "display": "Err",
+        "unit": ""
+      }
+    },
+    {
+      "label": "after-add-resistor",
+      "at": "2026-12-12T18:06:54.144Z",
+      "state": {
+        "components": [
+          {
+            "id": "PSU1",
+            "type": "psu",
+            "x": 250,
+            "y": 300,
+            "rotation": 0,
+            "terminals": {
+              "ch2n": "PSU1:ch2n",
+              "ch2p": "PSU1:ch2p",
+              "gnd": "PSU1:gnd",
+              "ch1n": "PSU1:ch1n",
+              "ch1p": "PSU1:ch1p"
+            }
+          },
+          {
+            "id": "DMM2",
+            "type": "meterG",
+            "x": 950,
+            "y": 300,
+            "rotation": 0,
+            "model": "MS8200G",
+            "mode": "DCA",
+            "range": "10A",
+            "powered": true,
+            "hold": false,
+            "holdSnapshot": null,
+            "fuseMA": true,
+            "fuse10A": true,
+            "status": "پروب جریان را به COM و ورودی 10A وصل کنید.",
+            "terminals": {
+              "com": "DMM2:com",
+              "v": "DMM2:v",
+              "ma": "DMM2:ma",
+              "a10": "DMM2:a10"
+            }
+          },
+          {
+            "id": "R5",
+            "type": "resistor",
+            "x": 600,
+            "y": 300,
+            "rotation": 0,
+            "nominal": 100,
+            "actual": 100,
+            "toleranceEnabled": false,
+            "tolerance": 5,
+            "terminals": {
+              "a": "R5:a",
+              "b": "R5:b"
+            }
+          }
+        ],
+        "wires": [],
+        "selectedId": "R5",
+        "wireColor": "red",
+        "toleranceOnPlacement": false,
+        "tracking": "independent",
+        "output": false,
+        "power": true,
+        "ch1": {
+          "voltage": 4,
+          "currentLimit": 1
+        },
+        "ch2": {
+          "voltage": 4,
+          "currentLimit": 1
+        },
+        "zoom": 1,
+        "panX": 0,
+        "panY": 0,
+        "nextId": 6,
+        "meterReadings": {
+          "DMM2": {
+            "value": null,
+            "error": "wrong-jack",
+            "status": "پروب جریان را به COM و ورودی 10A وصل کنید."
+          }
+        },
+        "experiment": null,
+        "dataRows": [],
+        "solverResult": {
+          "ok": true,
+          "nodes": {
+            "PSU1:ch2n": 0,
+            "PSU1:ch2p": 0,
+            "PSU1:gnd": 0,
+            "PSU1:ch1n": 0,
+            "PSU1:ch1p": 0,
+            "DMM2:com": 0,
+            "DMM2:v": 0,
+            "DMM2:ma": 0,
+            "DMM2:a10": 0,
+            "R5:a": 0,
+            "R5:b": 0
+          },
+          "elements": {
+            "R5": {
+              "enabled": true,
+              "voltage": 0,
+              "current": 0,
+              "power": 0,
+              "currentLimited": false
+            }
+          },
+          "components": [
+            {
+              "nodes": [
+                "PSU1:ch2n"
+              ],
+              "referenceNode": "PSU1:ch2n",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "PSU1:ch2p"
+              ],
+              "referenceNode": "PSU1:ch2p",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "PSU1:gnd"
+              ],
+              "referenceNode": "PSU1:gnd",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "PSU1:ch1n"
+              ],
+              "referenceNode": "PSU1:ch1n",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "PSU1:ch1p"
+              ],
+              "referenceNode": "PSU1:ch1p",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "DMM2:com"
+              ],
+              "referenceNode": "DMM2:com",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "DMM2:v"
+              ],
+              "referenceNode": "DMM2:v",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "DMM2:ma"
+              ],
+              "referenceNode": "DMM2:ma",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "DMM2:a10"
+              ],
+              "referenceNode": "DMM2:a10",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "R5:a",
+                "R5:b"
+              ],
+              "referenceNode": "R5:a",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            }
+          ],
+          "warnings": [
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node PSU1:ch2n",
+              "nodes": [
+                "PSU1:ch2n"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node PSU1:ch2p",
+              "nodes": [
+                "PSU1:ch2p"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node PSU1:gnd",
+              "nodes": [
+                "PSU1:gnd"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node PSU1:ch1n",
+              "nodes": [
+                "PSU1:ch1n"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node PSU1:ch1p",
+              "nodes": [
+                "PSU1:ch1p"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node DMM2:com",
+              "nodes": [
+                "DMM2:com"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node DMM2:v",
+              "nodes": [
+                "DMM2:v"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node DMM2:ma",
+              "nodes": [
+                "DMM2:ma"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node DMM2:a10",
+              "nodes": [
+                "DMM2:a10"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node R5:a",
+              "nodes": [
+                "R5:a",
+                "R5:b"
+              ]
+            }
+          ],
+          "diagnostics": {
+            "floatingComponentCount": 10,
+            "currentLimitedSources": [],
+            "currentLimitConverged": true
+          }
+        },
+        "lastCircuit": {
+          "version": 1,
+          "nodes": {
+            "PSU1:ch2n": {
+              "id": "PSU1:ch2n",
+              "label": "PSU1:ch2n",
+              "kind": "electrical"
+            },
+            "PSU1:ch2p": {
+              "id": "PSU1:ch2p",
+              "label": "PSU1:ch2p",
+              "kind": "electrical"
+            },
+            "PSU1:gnd": {
+              "id": "PSU1:gnd",
+              "label": "PSU1:gnd",
+              "kind": "electrical"
+            },
+            "PSU1:ch1n": {
+              "id": "PSU1:ch1n",
+              "label": "PSU1:ch1n",
+              "kind": "electrical"
+            },
+            "PSU1:ch1p": {
+              "id": "PSU1:ch1p",
+              "label": "PSU1:ch1p",
+              "kind": "electrical"
+            },
+            "DMM2:com": {
+              "id": "DMM2:com",
+              "label": "DMM2:com",
+              "kind": "electrical"
+            },
+            "DMM2:v": {
+              "id": "DMM2:v",
+              "label": "DMM2:v",
+              "kind": "electrical"
+            },
+            "DMM2:ma": {
+              "id": "DMM2:ma",
+              "label": "DMM2:ma",
+              "kind": "electrical"
+            },
+            "DMM2:a10": {
+              "id": "DMM2:a10",
+              "label": "DMM2:a10",
+              "kind": "electrical"
+            },
+            "R5:a": {
+              "id": "R5:a",
+              "label": "R5:a",
+              "kind": "electrical"
+            },
+            "R5:b": {
+              "id": "R5:b",
+              "label": "R5:b",
+              "kind": "electrical"
+            }
+          },
+          "elements": [
+            {
+              "id": "R5",
+              "type": "resistor",
+              "terminals": [
+                "R5:a",
+                "R5:b"
+              ],
+              "resistance": 100,
+              "label": "100 Ω",
+              "tolerance": 0
+            },
+            {
+              "id": "PSU1_CH1",
+              "type": "voltageSource",
+              "terminals": [
+                "PSU1:ch1p",
+                "PSU1:ch1n"
+              ],
+              "voltage": 4,
+              "currentLimit": 1,
+              "enabled": false,
+              "label": "CH1",
+              "channel": null,
+              "outputResistance": 1000000000
+            },
+            {
+              "id": "PSU1_CH2",
+              "type": "voltageSource",
+              "terminals": [
+                "PSU1:ch2p",
+                "PSU1:ch2n"
+              ],
+              "voltage": 4,
+              "currentLimit": 1,
+              "enabled": false,
+              "label": "CH2",
+              "channel": null,
+              "outputResistance": 1000000000
+            }
+          ],
+          "grounds": [],
+          "metadata": {
+            "title": "Untitled DC circuit"
+          }
+        }
+      },
+      "solverResult": {
+        "ok": true,
+        "nodes": {
+          "PSU1:ch2n": 0,
+          "PSU1:ch2p": 0,
+          "PSU1:gnd": 0,
+          "PSU1:ch1n": 0,
+          "PSU1:ch1p": 0,
+          "DMM2:com": 0,
+          "DMM2:v": 0,
+          "DMM2:ma": 0,
+          "DMM2:a10": 0,
+          "R5:a": 0,
+          "R5:b": 0
+        },
+        "elements": {
+          "R5": {
+            "enabled": true,
+            "voltage": 0,
+            "current": 0,
+            "power": 0,
+            "currentLimited": false
+          }
+        },
+        "components": [
+          {
+            "nodes": [
+              "PSU1:ch2n"
+            ],
+            "referenceNode": "PSU1:ch2n",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "PSU1:ch2p"
+            ],
+            "referenceNode": "PSU1:ch2p",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "PSU1:gnd"
+            ],
+            "referenceNode": "PSU1:gnd",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "PSU1:ch1n"
+            ],
+            "referenceNode": "PSU1:ch1n",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "PSU1:ch1p"
+            ],
+            "referenceNode": "PSU1:ch1p",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "DMM2:com"
+            ],
+            "referenceNode": "DMM2:com",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "DMM2:v"
+            ],
+            "referenceNode": "DMM2:v",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "DMM2:ma"
+            ],
+            "referenceNode": "DMM2:ma",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "DMM2:a10"
+            ],
+            "referenceNode": "DMM2:a10",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "R5:a",
+              "R5:b"
+            ],
+            "referenceNode": "R5:a",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          }
+        ],
+        "warnings": [
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node PSU1:ch2n",
+            "nodes": [
+              "PSU1:ch2n"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node PSU1:ch2p",
+            "nodes": [
+              "PSU1:ch2p"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node PSU1:gnd",
+            "nodes": [
+              "PSU1:gnd"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node PSU1:ch1n",
+            "nodes": [
+              "PSU1:ch1n"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node PSU1:ch1p",
+            "nodes": [
+              "PSU1:ch1p"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node DMM2:com",
+            "nodes": [
+              "DMM2:com"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node DMM2:v",
+            "nodes": [
+              "DMM2:v"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node DMM2:ma",
+            "nodes": [
+              "DMM2:ma"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node DMM2:a10",
+            "nodes": [
+              "DMM2:a10"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node R5:a",
+            "nodes": [
+              "R5:a",
+              "R5:b"
+            ]
+          }
+        ],
+        "diagnostics": {
+          "floatingComponentCount": 10,
+          "currentLimitedSources": [],
+          "currentLimitConverged": true
+        }
+      },
+      "meterReadings": {
+        "DMM2": {
+          "value": null,
+          "error": "wrong-jack",
+          "status": "پروب جریان را به COM و ورودی 10A وصل کنید."
+        }
+      },
+      "meterId": "DMM2",
+      "lcd": {
+        "display": "Err",
+        "unit": ""
+      }
+    },
+    {
+      "label": "after-wire1",
+      "at": "2026-12-12T18:07:00.323Z",
+      "state": {
+        "components": [
+          {
+            "id": "PSU1",
+            "type": "psu",
+            "x": 250,
+            "y": 300,
+            "rotation": 0,
+            "terminals": {
+              "ch2n": "PSU1:ch2n",
+              "ch2p": "PSU1:ch2p",
+              "gnd": "PSU1:gnd",
+              "ch1n": "PSU1:ch1n",
+              "ch1p": "PSU1:ch1p"
+            }
+          },
+          {
+            "id": "DMM2",
+            "type": "meterG",
+            "x": 950,
+            "y": 300,
+            "rotation": 0,
+            "model": "MS8200G",
+            "mode": "DCA",
+            "range": "10A",
+            "powered": true,
+            "hold": false,
+            "holdSnapshot": null,
+            "fuseMA": true,
+            "fuse10A": true,
+            "status": "پروب جریان را به COM و ورودی 10A وصل کنید.",
+            "terminals": {
+              "com": "DMM2:com",
+              "v": "DMM2:v",
+              "ma": "DMM2:ma",
+              "a10": "DMM2:a10"
+            }
+          },
+          {
+            "id": "R5",
+            "type": "resistor",
+            "x": 600,
+            "y": 300,
+            "rotation": 0,
+            "nominal": 100,
+            "actual": 100,
+            "toleranceEnabled": false,
+            "tolerance": 5,
+            "terminals": {
+              "a": "R5:a",
+              "b": "R5:b"
+            }
+          }
+        ],
+        "wires": [
+          {
+            "id": "W6",
+            "from": "PSU1:ch1p",
+            "to": "DMM2:a10",
+            "color": "red"
+          }
+        ],
+        "selectedId": "R5",
+        "wireColor": "red",
+        "toleranceOnPlacement": false,
+        "tracking": "independent",
+        "output": false,
+        "power": true,
+        "ch1": {
+          "voltage": 4,
+          "currentLimit": 1
+        },
+        "ch2": {
+          "voltage": 4,
+          "currentLimit": 1
+        },
+        "zoom": 1,
+        "panX": 0,
+        "panY": 0,
+        "nextId": 7,
+        "meterReadings": {
+          "DMM2": {
+            "value": null,
+            "error": "wrong-jack",
+            "status": "پروب جریان را به COM و ورودی 10A وصل کنید."
+          }
+        },
+        "experiment": null,
+        "dataRows": [],
+        "solverResult": {
+          "ok": true,
+          "nodes": {
+            "PSU1:ch2n": 0,
+            "PSU1:ch2p": 0,
+            "PSU1:gnd": 0,
+            "PSU1:ch1n": 0,
+            "PSU1:ch1p": 0,
+            "DMM2:com": 0,
+            "DMM2:v": 0,
+            "DMM2:ma": 0,
+            "R5:a": 0,
+            "R5:b": 0
+          },
+          "elements": {
+            "R5": {
+              "enabled": true,
+              "voltage": 0,
+              "current": 0,
+              "power": 0,
+              "currentLimited": false
+            }
+          },
+          "components": [
+            {
+              "nodes": [
+                "PSU1:ch2n"
+              ],
+              "referenceNode": "PSU1:ch2n",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "PSU1:ch2p"
+              ],
+              "referenceNode": "PSU1:ch2p",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "PSU1:gnd"
+              ],
+              "referenceNode": "PSU1:gnd",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "PSU1:ch1n"
+              ],
+              "referenceNode": "PSU1:ch1n",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "PSU1:ch1p"
+              ],
+              "referenceNode": "PSU1:ch1p",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "DMM2:com"
+              ],
+              "referenceNode": "DMM2:com",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "DMM2:v"
+              ],
+              "referenceNode": "DMM2:v",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "DMM2:ma"
+              ],
+              "referenceNode": "DMM2:ma",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "R5:a",
+                "R5:b"
+              ],
+              "referenceNode": "R5:a",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            }
+          ],
+          "warnings": [
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node PSU1:ch2n",
+              "nodes": [
+                "PSU1:ch2n"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node PSU1:ch2p",
+              "nodes": [
+                "PSU1:ch2p"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node PSU1:gnd",
+              "nodes": [
+                "PSU1:gnd"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node PSU1:ch1n",
+              "nodes": [
+                "PSU1:ch1n"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node PSU1:ch1p",
+              "nodes": [
+                "PSU1:ch1p"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node DMM2:com",
+              "nodes": [
+                "DMM2:com"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node DMM2:v",
+              "nodes": [
+                "DMM2:v"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node DMM2:ma",
+              "nodes": [
+                "DMM2:ma"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node R5:a",
+              "nodes": [
+                "R5:a",
+                "R5:b"
+              ]
+            }
+          ],
+          "diagnostics": {
+            "floatingComponentCount": 9,
+            "currentLimitedSources": [],
+            "currentLimitConverged": true
+          }
+        },
+        "lastCircuit": {
+          "version": 1,
+          "nodes": {
+            "PSU1:ch2n": {
+              "id": "PSU1:ch2n",
+              "label": "PSU1:ch2n",
+              "kind": "electrical"
+            },
+            "PSU1:ch2p": {
+              "id": "PSU1:ch2p",
+              "label": "PSU1:ch2p",
+              "kind": "electrical"
+            },
+            "PSU1:gnd": {
+              "id": "PSU1:gnd",
+              "label": "PSU1:gnd",
+              "kind": "electrical"
+            },
+            "PSU1:ch1n": {
+              "id": "PSU1:ch1n",
+              "label": "PSU1:ch1n",
+              "kind": "electrical"
+            },
+            "PSU1:ch1p": {
+              "id": "PSU1:ch1p",
+              "label": "PSU1:ch1p",
+              "kind": "electrical"
+            },
+            "DMM2:com": {
+              "id": "DMM2:com",
+              "label": "DMM2:com",
+              "kind": "electrical"
+            },
+            "DMM2:v": {
+              "id": "DMM2:v",
+              "label": "DMM2:v",
+              "kind": "electrical"
+            },
+            "DMM2:ma": {
+              "id": "DMM2:ma",
+              "label": "DMM2:ma",
+              "kind": "electrical"
+            },
+            "R5:a": {
+              "id": "R5:a",
+              "label": "R5:a",
+              "kind": "electrical"
+            },
+            "R5:b": {
+              "id": "R5:b",
+              "label": "R5:b",
+              "kind": "electrical"
+            }
+          },
+          "elements": [
+            {
+              "id": "R5",
+              "type": "resistor",
+              "terminals": [
+                "R5:a",
+                "R5:b"
+              ],
+              "resistance": 100,
+              "label": "100 Ω",
+              "tolerance": 0
+            },
+            {
+              "id": "PSU1_CH1",
+              "type": "voltageSource",
+              "terminals": [
+                "PSU1:ch1p",
+                "PSU1:ch1n"
+              ],
+              "voltage": 4,
+              "currentLimit": 1,
+              "enabled": false,
+              "label": "CH1",
+              "channel": null,
+              "outputResistance": 1000000000
+            },
+            {
+              "id": "PSU1_CH2",
+              "type": "voltageSource",
+              "terminals": [
+                "PSU1:ch2p",
+                "PSU1:ch2n"
+              ],
+              "voltage": 4,
+              "currentLimit": 1,
+              "enabled": false,
+              "label": "CH2",
+              "channel": null,
+              "outputResistance": 1000000000
+            }
+          ],
+          "grounds": [],
+          "metadata": {
+            "title": "Untitled DC circuit"
+          }
+        }
+      },
+      "solverResult": {
+        "ok": true,
+        "nodes": {
+          "PSU1:ch2n": 0,
+          "PSU1:ch2p": 0,
+          "PSU1:gnd": 0,
+          "PSU1:ch1n": 0,
+          "PSU1:ch1p": 0,
+          "DMM2:com": 0,
+          "DMM2:v": 0,
+          "DMM2:ma": 0,
+          "R5:a": 0,
+          "R5:b": 0
+        },
+        "elements": {
+          "R5": {
+            "enabled": true,
+            "voltage": 0,
+            "current": 0,
+            "power": 0,
+            "currentLimited": false
+          }
+        },
+        "components": [
+          {
+            "nodes": [
+              "PSU1:ch2n"
+            ],
+            "referenceNode": "PSU1:ch2n",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "PSU1:ch2p"
+            ],
+            "referenceNode": "PSU1:ch2p",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "PSU1:gnd"
+            ],
+            "referenceNode": "PSU1:gnd",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "PSU1:ch1n"
+            ],
+            "referenceNode": "PSU1:ch1n",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "PSU1:ch1p"
+            ],
+            "referenceNode": "PSU1:ch1p",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "DMM2:com"
+            ],
+            "referenceNode": "DMM2:com",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "DMM2:v"
+            ],
+            "referenceNode": "DMM2:v",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "DMM2:ma"
+            ],
+            "referenceNode": "DMM2:ma",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "R5:a",
+              "R5:b"
+            ],
+            "referenceNode": "R5:a",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          }
+        ],
+        "warnings": [
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node PSU1:ch2n",
+            "nodes": [
+              "PSU1:ch2n"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node PSU1:ch2p",
+            "nodes": [
+              "PSU1:ch2p"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node PSU1:gnd",
+            "nodes": [
+              "PSU1:gnd"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node PSU1:ch1n",
+            "nodes": [
+              "PSU1:ch1n"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node PSU1:ch1p",
+            "nodes": [
+              "PSU1:ch1p"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node DMM2:com",
+            "nodes": [
+              "DMM2:com"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node DMM2:v",
+            "nodes": [
+              "DMM2:v"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node DMM2:ma",
+            "nodes": [
+              "DMM2:ma"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node R5:a",
+            "nodes": [
+              "R5:a",
+              "R5:b"
+            ]
+          }
+        ],
+        "diagnostics": {
+          "floatingComponentCount": 9,
+          "currentLimitedSources": [],
+          "currentLimitConverged": true
+        }
+      },
+      "meterReadings": {
+        "DMM2": {
+          "value": null,
+          "error": "wrong-jack",
+          "status": "پروب جریان را به COM و ورودی 10A وصل کنید."
+        }
+      },
+      "meterId": "DMM2",
+      "lcd": {
+        "display": "Err",
+        "unit": ""
+      }
+    },
+    {
+      "label": "after-wire2",
+      "at": "2026-12-12T18:07:07.041Z",
+      "state": {
+        "components": [
+          {
+            "id": "PSU1",
+            "type": "psu",
+            "x": 250,
+            "y": 300,
+            "rotation": 0,
+            "terminals": {
+              "ch2n": "PSU1:ch2n",
+              "ch2p": "PSU1:ch2p",
+              "gnd": "PSU1:gnd",
+              "ch1n": "PSU1:ch1n",
+              "ch1p": "PSU1:ch1p"
+            }
+          },
+          {
+            "id": "DMM2",
+            "type": "meterG",
+            "x": 950,
+            "y": 300,
+            "rotation": 0,
+            "model": "MS8200G",
+            "mode": "DCA",
+            "range": "10A",
+            "powered": true,
+            "hold": false,
+            "holdSnapshot": null,
+            "fuseMA": true,
+            "fuse10A": true,
+            "status": "اندازه‌گیری انجام شد.",
+            "terminals": {
+              "com": "DMM2:com",
+              "v": "DMM2:v",
+              "ma": "DMM2:ma",
+              "a10": "DMM2:a10"
+            }
+          },
+          {
+            "id": "R5",
+            "type": "resistor",
+            "x": 600,
+            "y": 300,
+            "rotation": 0,
+            "nominal": 100,
+            "actual": 100,
+            "toleranceEnabled": false,
+            "tolerance": 5,
+            "terminals": {
+              "a": "R5:a",
+              "b": "R5:b"
+            }
+          }
+        ],
+        "wires": [
+          {
+            "id": "W6",
+            "from": "PSU1:ch1p",
+            "to": "DMM2:a10",
+            "color": "red"
+          },
+          {
+            "id": "W7",
+            "from": "DMM2:com",
+            "to": "R5:a",
+            "color": "red"
+          }
+        ],
+        "selectedId": "R5",
+        "wireColor": "red",
+        "toleranceOnPlacement": false,
+        "tracking": "independent",
+        "output": false,
+        "power": true,
+        "ch1": {
+          "voltage": 4,
+          "currentLimit": 1
+        },
+        "ch2": {
+          "voltage": 4,
+          "currentLimit": 1
+        },
+        "zoom": 1,
+        "panX": 0,
+        "panY": 0,
+        "nextId": 8,
+        "meterReadings": {
+          "DMM2": {
+            "value": 0,
+            "error": null,
+            "status": "اندازه‌گیری انجام شد."
+          }
+        },
+        "experiment": null,
+        "dataRows": [],
+        "solverResult": {
+          "ok": true,
+          "nodes": {
+            "PSU1:ch2n": 0,
+            "PSU1:ch2p": 0,
+            "PSU1:gnd": 0,
+            "PSU1:ch1n": 0,
+            "DMM2:com": 0,
+            "PSU1:ch1p": 0,
+            "R5:b": 0,
+            "DMM2:v": 0,
+            "DMM2:ma": 0
+          },
+          "elements": {
+            "R5": {
+              "enabled": true,
+              "voltage": 0,
+              "current": 0,
+              "power": 0,
+              "currentLimited": false
+            },
+            "DMM2_AM": {
+              "enabled": true,
+              "voltage": 0,
+              "current": 0,
+              "power": 0,
+              "currentLimited": false
+            }
+          },
+          "components": [
+            {
+              "nodes": [
+                "PSU1:ch2n"
+              ],
+              "referenceNode": "PSU1:ch2n",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "PSU1:ch2p"
+              ],
+              "referenceNode": "PSU1:ch2p",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "PSU1:gnd"
+              ],
+              "referenceNode": "PSU1:gnd",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "PSU1:ch1n"
+              ],
+              "referenceNode": "PSU1:ch1n",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "PSU1:ch1p",
+                "DMM2:com",
+                "R5:b"
+              ],
+              "referenceNode": "DMM2:com",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 9999.9999990001
+            },
+            {
+              "nodes": [
+                "DMM2:v"
+              ],
+              "referenceNode": "DMM2:v",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "DMM2:ma"
+              ],
+              "referenceNode": "DMM2:ma",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            }
+          ],
+          "warnings": [
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node PSU1:ch2n",
+              "nodes": [
+                "PSU1:ch2n"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node PSU1:ch2p",
+              "nodes": [
+                "PSU1:ch2p"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node PSU1:gnd",
+              "nodes": [
+                "PSU1:gnd"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node PSU1:ch1n",
+              "nodes": [
+                "PSU1:ch1n"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node DMM2:com",
+              "nodes": [
+                "PSU1:ch1p",
+                "DMM2:com",
+                "R5:b"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node DMM2:v",
+              "nodes": [
+                "DMM2:v"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node DMM2:ma",
+              "nodes": [
+                "DMM2:ma"
+              ]
+            }
+          ],
+          "diagnostics": {
+            "floatingComponentCount": 7,
+            "currentLimitedSources": [],
+            "currentLimitConverged": true
+          }
+        },
+        "lastCircuit": {
+          "version": 1,
+          "nodes": {
+            "PSU1:ch2n": {
+              "id": "PSU1:ch2n",
+              "label": "PSU1:ch2n",
+              "kind": "electrical"
+            },
+            "PSU1:ch2p": {
+              "id": "PSU1:ch2p",
+              "label": "PSU1:ch2p",
+              "kind": "electrical"
+            },
+            "PSU1:gnd": {
+              "id": "PSU1:gnd",
+              "label": "PSU1:gnd",
+              "kind": "electrical"
+            },
+            "PSU1:ch1n": {
+              "id": "PSU1:ch1n",
+              "label": "PSU1:ch1n",
+              "kind": "electrical"
+            },
+            "PSU1:ch1p": {
+              "id": "PSU1:ch1p",
+              "label": "PSU1:ch1p",
+              "kind": "electrical"
+            },
+            "DMM2:com": {
+              "id": "DMM2:com",
+              "label": "DMM2:com",
+              "kind": "electrical"
+            },
+            "DMM2:v": {
+              "id": "DMM2:v",
+              "label": "DMM2:v",
+              "kind": "electrical"
+            },
+            "DMM2:ma": {
+              "id": "DMM2:ma",
+              "label": "DMM2:ma",
+              "kind": "electrical"
+            },
+            "R5:b": {
+              "id": "R5:b",
+              "label": "R5:b",
+              "kind": "electrical"
+            }
+          },
+          "elements": [
+            {
+              "id": "R5",
+              "type": "resistor",
+              "terminals": [
+                "DMM2:com",
+                "R5:b"
+              ],
+              "resistance": 100,
+              "label": "100 Ω",
+              "tolerance": 0
+            },
+            {
+              "id": "PSU1_CH1",
+              "type": "voltageSource",
+              "terminals": [
+                "PSU1:ch1p",
+                "PSU1:ch1n"
+              ],
+              "voltage": 4,
+              "currentLimit": 1,
+              "enabled": false,
+              "label": "CH1",
+              "channel": null,
+              "outputResistance": 1000000000
+            },
+            {
+              "id": "PSU1_CH2",
+              "type": "voltageSource",
+              "terminals": [
+                "PSU1:ch2p",
+                "PSU1:ch2n"
+              ],
+              "voltage": 4,
+              "currentLimit": 1,
+              "enabled": false,
+              "label": "CH2",
+              "channel": null,
+              "outputResistance": 1000000000
+            },
+            {
+              "id": "DMM2_AM",
+              "type": "resistor",
+              "terminals": [
+                "PSU1:ch1p",
+                "DMM2:com"
+              ],
+              "resistance": 0.01,
+              "label": "0.01 Ω ammeter shunt",
+              "tolerance": 0
+            }
+          ],
+          "grounds": [],
+          "metadata": {
+            "title": "Untitled DC circuit"
+          }
+        }
+      },
+      "solverResult": {
+        "ok": true,
+        "nodes": {
+          "PSU1:ch2n": 0,
+          "PSU1:ch2p": 0,
+          "PSU1:gnd": 0,
+          "PSU1:ch1n": 0,
+          "DMM2:com": 0,
+          "PSU1:ch1p": 0,
+          "R5:b": 0,
+          "DMM2:v": 0,
+          "DMM2:ma": 0
+        },
+        "elements": {
+          "R5": {
+            "enabled": true,
+            "voltage": 0,
+            "current": 0,
+            "power": 0,
+            "currentLimited": false
+          },
+          "DMM2_AM": {
+            "enabled": true,
+            "voltage": 0,
+            "current": 0,
+            "power": 0,
+            "currentLimited": false
+          }
+        },
+        "components": [
+          {
+            "nodes": [
+              "PSU1:ch2n"
+            ],
+            "referenceNode": "PSU1:ch2n",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "PSU1:ch2p"
+            ],
+            "referenceNode": "PSU1:ch2p",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "PSU1:gnd"
+            ],
+            "referenceNode": "PSU1:gnd",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "PSU1:ch1n"
+            ],
+            "referenceNode": "PSU1:ch1n",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "PSU1:ch1p",
+              "DMM2:com",
+              "R5:b"
+            ],
+            "referenceNode": "DMM2:com",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 9999.9999990001
+          },
+          {
+            "nodes": [
+              "DMM2:v"
+            ],
+            "referenceNode": "DMM2:v",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "DMM2:ma"
+            ],
+            "referenceNode": "DMM2:ma",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          }
+        ],
+        "warnings": [
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node PSU1:ch2n",
+            "nodes": [
+              "PSU1:ch2n"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node PSU1:ch2p",
+            "nodes": [
+              "PSU1:ch2p"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node PSU1:gnd",
+            "nodes": [
+              "PSU1:gnd"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node PSU1:ch1n",
+            "nodes": [
+              "PSU1:ch1n"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node DMM2:com",
+            "nodes": [
+              "PSU1:ch1p",
+              "DMM2:com",
+              "R5:b"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node DMM2:v",
+            "nodes": [
+              "DMM2:v"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node DMM2:ma",
+            "nodes": [
+              "DMM2:ma"
+            ]
+          }
+        ],
+        "diagnostics": {
+          "floatingComponentCount": 7,
+          "currentLimitedSources": [],
+          "currentLimitConverged": true
+        }
+      },
+      "meterReadings": {
+        "DMM2": {
+          "value": 0,
+          "error": null,
+          "status": "اندازه‌گیری انجام شد."
+        }
+      },
+      "meterId": "DMM2",
+      "lcd": {
+        "display": "0.00",
+        "unit": "A",
+        "overrange": false
+      }
+    },
+    {
+      "label": "after-wire3",
+      "at": "2026-12-12T18:07:13.893Z",
+      "state": {
+        "components": [
+          {
+            "id": "PSU1",
+            "type": "psu",
+            "x": 250,
+            "y": 300,
+            "rotation": 0,
+            "terminals": {
+              "ch2n": "PSU1:ch2n",
+              "ch2p": "PSU1:ch2p",
+              "gnd": "PSU1:gnd",
+              "ch1n": "PSU1:ch1n",
+              "ch1p": "PSU1:ch1p"
+            }
+          },
+          {
+            "id": "DMM2",
+            "type": "meterG",
+            "x": 950,
+            "y": 300,
+            "rotation": 0,
+            "model": "MS8200G",
+            "mode": "DCA",
+            "range": "10A",
+            "powered": true,
+            "hold": false,
+            "holdSnapshot": null,
+            "fuseMA": true,
+            "fuse10A": true,
+            "status": "اندازه‌گیری انجام شد.",
+            "terminals": {
+              "com": "DMM2:com",
+              "v": "DMM2:v",
+              "ma": "DMM2:ma",
+              "a10": "DMM2:a10"
+            }
+          },
+          {
+            "id": "R5",
+            "type": "resistor",
+            "x": 600,
+            "y": 300,
+            "rotation": 0,
+            "nominal": 100,
+            "actual": 100,
+            "toleranceEnabled": false,
+            "tolerance": 5,
+            "terminals": {
+              "a": "R5:a",
+              "b": "R5:b"
+            }
+          }
+        ],
+        "wires": [
+          {
+            "id": "W6",
+            "from": "PSU1:ch1p",
+            "to": "DMM2:a10",
+            "color": "red"
+          },
+          {
+            "id": "W7",
+            "from": "DMM2:com",
+            "to": "R5:a",
+            "color": "red"
+          },
+          {
+            "id": "W8",
+            "from": "R5:b",
+            "to": "PSU1:ch1n",
+            "color": "red"
+          }
+        ],
+        "selectedId": "R5",
+        "wireColor": "red",
+        "toleranceOnPlacement": false,
+        "tracking": "independent",
+        "output": false,
+        "power": true,
+        "ch1": {
+          "voltage": 4,
+          "currentLimit": 1
+        },
+        "ch2": {
+          "voltage": 4,
+          "currentLimit": 1
+        },
+        "zoom": 1,
+        "panX": 0,
+        "panY": 0,
+        "nextId": 9,
+        "meterReadings": {
+          "DMM2": {
+            "value": 0,
+            "error": null,
+            "status": "اندازه‌گیری انجام شد."
+          }
+        },
+        "experiment": null,
+        "dataRows": [],
+        "solverResult": {
+          "ok": true,
+          "nodes": {
+            "PSU1:ch2n": 0,
+            "PSU1:ch2p": 0,
+            "PSU1:gnd": 0,
+            "DMM2:com": 0,
+            "R5:b": 0,
+            "PSU1:ch1p": 0,
+            "DMM2:v": 0,
+            "DMM2:ma": 0
+          },
+          "elements": {
+            "R5": {
+              "enabled": true,
+              "voltage": 0,
+              "current": 0,
+              "power": 0,
+              "currentLimited": false
+            },
+            "PSU1_CH1": {
+              "enabled": false,
+              "voltage": 0,
+              "current": 0,
+              "power": 0
+            },
+            "DMM2_AM": {
+              "enabled": true,
+              "voltage": 0,
+              "current": 0,
+              "power": 0,
+              "currentLimited": false
+            }
+          },
+          "components": [
+            {
+              "nodes": [
+                "PSU1:ch2n"
+              ],
+              "referenceNode": "PSU1:ch2n",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "PSU1:ch2p"
+              ],
+              "referenceNode": "PSU1:ch2p",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "PSU1:gnd"
+              ],
+              "referenceNode": "PSU1:gnd",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "R5:b",
+                "DMM2:com",
+                "PSU1:ch1p"
+              ],
+              "referenceNode": "DMM2:com",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 9999.9999990001
+            },
+            {
+              "nodes": [
+                "DMM2:v"
+              ],
+              "referenceNode": "DMM2:v",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "DMM2:ma"
+              ],
+              "referenceNode": "DMM2:ma",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            }
+          ],
+          "warnings": [
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node PSU1:ch2n",
+              "nodes": [
+                "PSU1:ch2n"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node PSU1:ch2p",
+              "nodes": [
+                "PSU1:ch2p"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node PSU1:gnd",
+              "nodes": [
+                "PSU1:gnd"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node DMM2:com",
+              "nodes": [
+                "R5:b",
+                "DMM2:com",
+                "PSU1:ch1p"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node DMM2:v",
+              "nodes": [
+                "DMM2:v"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node DMM2:ma",
+              "nodes": [
+                "DMM2:ma"
+              ]
+            }
+          ],
+          "diagnostics": {
+            "floatingComponentCount": 6,
+            "currentLimitedSources": [],
+            "currentLimitConverged": true
+          }
+        },
+        "lastCircuit": {
+          "version": 1,
+          "nodes": {
+            "PSU1:ch2n": {
+              "id": "PSU1:ch2n",
+              "label": "PSU1:ch2n",
+              "kind": "electrical"
+            },
+            "PSU1:ch2p": {
+              "id": "PSU1:ch2p",
+              "label": "PSU1:ch2p",
+              "kind": "electrical"
+            },
+            "PSU1:gnd": {
+              "id": "PSU1:gnd",
+              "label": "PSU1:gnd",
+              "kind": "electrical"
+            },
+            "R5:b": {
+              "id": "R5:b",
+              "label": "R5:b",
+              "kind": "electrical"
+            },
+            "PSU1:ch1p": {
+              "id": "PSU1:ch1p",
+              "label": "PSU1:ch1p",
+              "kind": "electrical"
+            },
+            "DMM2:com": {
+              "id": "DMM2:com",
+              "label": "DMM2:com",
+              "kind": "electrical"
+            },
+            "DMM2:v": {
+              "id": "DMM2:v",
+              "label": "DMM2:v",
+              "kind": "electrical"
+            },
+            "DMM2:ma": {
+              "id": "DMM2:ma",
+              "label": "DMM2:ma",
+              "kind": "electrical"
+            }
+          },
+          "elements": [
+            {
+              "id": "R5",
+              "type": "resistor",
+              "terminals": [
+                "DMM2:com",
+                "R5:b"
+              ],
+              "resistance": 100,
+              "label": "100 Ω",
+              "tolerance": 0
+            },
+            {
+              "id": "PSU1_CH1",
+              "type": "voltageSource",
+              "terminals": [
+                "PSU1:ch1p",
+                "R5:b"
+              ],
+              "voltage": 4,
+              "currentLimit": 1,
+              "enabled": false,
+              "label": "CH1",
+              "channel": null,
+              "outputResistance": 1000000000
+            },
+            {
+              "id": "PSU1_CH2",
+              "type": "voltageSource",
+              "terminals": [
+                "PSU1:ch2p",
+                "PSU1:ch2n"
+              ],
+              "voltage": 4,
+              "currentLimit": 1,
+              "enabled": false,
+              "label": "CH2",
+              "channel": null,
+              "outputResistance": 1000000000
+            },
+            {
+              "id": "DMM2_AM",
+              "type": "resistor",
+              "terminals": [
+                "PSU1:ch1p",
+                "DMM2:com"
+              ],
+              "resistance": 0.01,
+              "label": "0.01 Ω ammeter shunt",
+              "tolerance": 0
+            }
+          ],
+          "grounds": [],
+          "metadata": {
+            "title": "Untitled DC circuit"
+          }
+        }
+      },
+      "solverResult": {
+        "ok": true,
+        "nodes": {
+          "PSU1:ch2n": 0,
+          "PSU1:ch2p": 0,
+          "PSU1:gnd": 0,
+          "DMM2:com": 0,
+          "R5:b": 0,
+          "PSU1:ch1p": 0,
+          "DMM2:v": 0,
+          "DMM2:ma": 0
+        },
+        "elements": {
+          "R5": {
+            "enabled": true,
+            "voltage": 0,
+            "current": 0,
+            "power": 0,
+            "currentLimited": false
+          },
+          "PSU1_CH1": {
+            "enabled": false,
+            "voltage": 0,
+            "current": 0,
+            "power": 0
+          },
+          "DMM2_AM": {
+            "enabled": true,
+            "voltage": 0,
+            "current": 0,
+            "power": 0,
+            "currentLimited": false
+          }
+        },
+        "components": [
+          {
+            "nodes": [
+              "PSU1:ch2n"
+            ],
+            "referenceNode": "PSU1:ch2n",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "PSU1:ch2p"
+            ],
+            "referenceNode": "PSU1:ch2p",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "PSU1:gnd"
+            ],
+            "referenceNode": "PSU1:gnd",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "R5:b",
+              "DMM2:com",
+              "PSU1:ch1p"
+            ],
+            "referenceNode": "DMM2:com",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 9999.9999990001
+          },
+          {
+            "nodes": [
+              "DMM2:v"
+            ],
+            "referenceNode": "DMM2:v",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "DMM2:ma"
+            ],
+            "referenceNode": "DMM2:ma",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          }
+        ],
+        "warnings": [
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node PSU1:ch2n",
+            "nodes": [
+              "PSU1:ch2n"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node PSU1:ch2p",
+            "nodes": [
+              "PSU1:ch2p"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node PSU1:gnd",
+            "nodes": [
+              "PSU1:gnd"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node DMM2:com",
+            "nodes": [
+              "R5:b",
+              "DMM2:com",
+              "PSU1:ch1p"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node DMM2:v",
+            "nodes": [
+              "DMM2:v"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node DMM2:ma",
+            "nodes": [
+              "DMM2:ma"
+            ]
+          }
+        ],
+        "diagnostics": {
+          "floatingComponentCount": 6,
+          "currentLimitedSources": [],
+          "currentLimitConverged": true
+        }
+      },
+      "meterReadings": {
+        "DMM2": {
+          "value": 0,
+          "error": null,
+          "status": "اندازه‌گیری انجام شد."
+        }
+      },
+      "meterId": "DMM2",
+      "lcd": {
+        "display": "0.00",
+        "unit": "A",
+        "overrange": false
+      }
+    },
+    {
+      "label": "after-enable-output",
+      "at": "2026-12-12T18:07:18.423Z",
+      "state": {
+        "components": [
+          {
+            "id": "PSU1",
+            "type": "psu",
+            "x": 250,
+            "y": 300,
+            "rotation": 0,
+            "terminals": {
+              "ch2n": "PSU1:ch2n",
+              "ch2p": "PSU1:ch2p",
+              "gnd": "PSU1:gnd",
+              "ch1n": "PSU1:ch1n",
+              "ch1p": "PSU1:ch1p"
+            }
+          },
+          {
+            "id": "DMM2",
+            "type": "meterG",
+            "x": 950,
+            "y": 300,
+            "rotation": 0,
+            "model": "MS8200G",
+            "mode": "DCA",
+            "range": "10A",
+            "powered": true,
+            "hold": false,
+            "holdSnapshot": null,
+            "fuseMA": true,
+            "fuse10A": true,
+            "status": "اندازه‌گیری انجام شد.",
+            "terminals": {
+              "com": "DMM2:com",
+              "v": "DMM2:v",
+              "ma": "DMM2:ma",
+              "a10": "DMM2:a10"
+            }
+          },
+          {
+            "id": "R5",
+            "type": "resistor",
+            "x": 600,
+            "y": 300,
+            "rotation": 0,
+            "nominal": 100,
+            "actual": 100,
+            "toleranceEnabled": false,
+            "tolerance": 5,
+            "terminals": {
+              "a": "R5:a",
+              "b": "R5:b"
+            }
+          }
+        ],
+        "wires": [
+          {
+            "id": "W6",
+            "from": "PSU1:ch1p",
+            "to": "DMM2:a10",
+            "color": "red"
+          },
+          {
+            "id": "W7",
+            "from": "DMM2:com",
+            "to": "R5:a",
+            "color": "red"
+          },
+          {
+            "id": "W8",
+            "from": "R5:b",
+            "to": "PSU1:ch1n",
+            "color": "red"
+          }
+        ],
+        "selectedId": "PSU1",
+        "wireColor": "red",
+        "toleranceOnPlacement": false,
+        "tracking": "independent",
+        "output": true,
+        "power": true,
+        "ch1": {
+          "voltage": 4,
+          "currentLimit": 1
+        },
+        "ch2": {
+          "voltage": 4,
+          "currentLimit": 1
+        },
+        "zoom": 1,
+        "panX": 0,
+        "panY": 0,
+        "nextId": 9,
+        "meterReadings": {
+          "DMM2": {
+            "value": 0.03999600040396345,
+            "error": null,
+            "status": "اندازه‌گیری انجام شد."
+          }
+        },
+        "experiment": null,
+        "dataRows": [],
+        "solverResult": {
+          "ok": true,
+          "nodes": {
+            "PSU1:ch2n": 0,
+            "PSU1:ch2p": 4,
+            "PSU1:gnd": 0,
+            "R5:b": 0,
+            "PSU1:ch1p": 4,
+            "DMM2:com": 3.9996000399959604,
+            "DMM2:v": 0,
+            "DMM2:ma": 0
+          },
+          "elements": {
+            "PSU1_CH2": {
+              "enabled": true,
+              "voltage": 4,
+              "current": -4e-12,
+              "power": -1.6e-11,
+              "currentLimited": false
+            },
+            "R5": {
+              "enabled": true,
+              "voltage": 3.9996000399959604,
+              "current": 0.039996000399959604,
+              "power": 0.15996800479935688,
+              "currentLimited": false
+            },
+            "PSU1_CH1": {
+              "enabled": true,
+              "voltage": 4,
+              "current": -0.03999600040793774,
+              "power": -0.15998400163175097,
+              "currentLimited": false
+            },
+            "DMM2_AM": {
+              "enabled": true,
+              "voltage": 0.0003999600040396345,
+              "current": 0.03999600040396345,
+              "power": 0.000015996800483138444,
+              "currentLimited": false
+            }
+          },
+          "components": [
+            {
+              "nodes": [
+                "PSU1:ch2n",
+                "PSU1:ch2p"
+              ],
+              "referenceNode": "PSU1:ch2n",
+              "referenceReason": "negative-source-terminal",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "PSU1:gnd"
+              ],
+              "referenceNode": "PSU1:gnd",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "R5:b",
+                "PSU1:ch1p",
+                "DMM2:com"
+              ],
+              "referenceNode": "R5:b",
+              "referenceReason": "negative-source-terminal",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 100.00000000000199
+            },
+            {
+              "nodes": [
+                "DMM2:v"
+              ],
+              "referenceNode": "DMM2:v",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "DMM2:ma"
+              ],
+              "referenceNode": "DMM2:ma",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            }
+          ],
+          "warnings": [
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node PSU1:ch2n",
+              "nodes": [
+                "PSU1:ch2n",
+                "PSU1:ch2p"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node PSU1:gnd",
+              "nodes": [
+                "PSU1:gnd"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node R5:b",
+              "nodes": [
+                "R5:b",
+                "PSU1:ch1p",
+                "DMM2:com"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node DMM2:v",
+              "nodes": [
+                "DMM2:v"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node DMM2:ma",
+              "nodes": [
+                "DMM2:ma"
+              ]
+            }
+          ],
+          "diagnostics": {
+            "floatingComponentCount": 5,
+            "currentLimitedSources": [],
+            "currentLimitConverged": true
+          }
+        },
+        "lastCircuit": {
+          "version": 1,
+          "nodes": {
+            "PSU1:ch2n": {
+              "id": "PSU1:ch2n",
+              "label": "PSU1:ch2n",
+              "kind": "electrical"
+            },
+            "PSU1:ch2p": {
+              "id": "PSU1:ch2p",
+              "label": "PSU1:ch2p",
+              "kind": "electrical"
+            },
+            "PSU1:gnd": {
+              "id": "PSU1:gnd",
+              "label": "PSU1:gnd",
+              "kind": "electrical"
+            },
+            "R5:b": {
+              "id": "R5:b",
+              "label": "R5:b",
+              "kind": "electrical"
+            },
+            "PSU1:ch1p": {
+              "id": "PSU1:ch1p",
+              "label": "PSU1:ch1p",
+              "kind": "electrical"
+            },
+            "DMM2:com": {
+              "id": "DMM2:com",
+              "label": "DMM2:com",
+              "kind": "electrical"
+            },
+            "DMM2:v": {
+              "id": "DMM2:v",
+              "label": "DMM2:v",
+              "kind": "electrical"
+            },
+            "DMM2:ma": {
+              "id": "DMM2:ma",
+              "label": "DMM2:ma",
+              "kind": "electrical"
+            }
+          },
+          "elements": [
+            {
+              "id": "R5",
+              "type": "resistor",
+              "terminals": [
+                "DMM2:com",
+                "R5:b"
+              ],
+              "resistance": 100,
+              "label": "100 Ω",
+              "tolerance": 0
+            },
+            {
+              "id": "PSU1_CH1",
+              "type": "voltageSource",
+              "terminals": [
+                "PSU1:ch1p",
+                "R5:b"
+              ],
+              "voltage": 4,
+              "currentLimit": 1,
+              "enabled": true,
+              "label": "CH1",
+              "channel": null,
+              "outputResistance": 1000000000
+            },
+            {
+              "id": "PSU1_CH2",
+              "type": "voltageSource",
+              "terminals": [
+                "PSU1:ch2p",
+                "PSU1:ch2n"
+              ],
+              "voltage": 4,
+              "currentLimit": 1,
+              "enabled": true,
+              "label": "CH2",
+              "channel": null,
+              "outputResistance": 1000000000
+            },
+            {
+              "id": "DMM2_AM",
+              "type": "resistor",
+              "terminals": [
+                "PSU1:ch1p",
+                "DMM2:com"
+              ],
+              "resistance": 0.01,
+              "label": "0.01 Ω ammeter shunt",
+              "tolerance": 0
+            }
+          ],
+          "grounds": [],
+          "metadata": {
+            "title": "Untitled DC circuit"
+          }
+        }
+      },
+      "solverResult": {
+        "ok": true,
+        "nodes": {
+          "PSU1:ch2n": 0,
+          "PSU1:ch2p": 4,
+          "PSU1:gnd": 0,
+          "R5:b": 0,
+          "PSU1:ch1p": 4,
+          "DMM2:com": 3.9996000399959604,
+          "DMM2:v": 0,
+          "DMM2:ma": 0
+        },
+        "elements": {
+          "PSU1_CH2": {
+            "enabled": true,
+            "voltage": 4,
+            "current": -4e-12,
+            "power": -1.6e-11,
+            "currentLimited": false
+          },
+          "R5": {
+            "enabled": true,
+            "voltage": 3.9996000399959604,
+            "current": 0.039996000399959604,
+            "power": 0.15996800479935688,
+            "currentLimited": false
+          },
+          "PSU1_CH1": {
+            "enabled": true,
+            "voltage": 4,
+            "current": -0.03999600040793774,
+            "power": -0.15998400163175097,
+            "currentLimited": false
+          },
+          "DMM2_AM": {
+            "enabled": true,
+            "voltage": 0.0003999600040396345,
+            "current": 0.03999600040396345,
+            "power": 0.000015996800483138444,
+            "currentLimited": false
+          }
+        },
+        "components": [
+          {
+            "nodes": [
+              "PSU1:ch2n",
+              "PSU1:ch2p"
+            ],
+            "referenceNode": "PSU1:ch2n",
+            "referenceReason": "negative-source-terminal",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "PSU1:gnd"
+            ],
+            "referenceNode": "PSU1:gnd",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "R5:b",
+              "PSU1:ch1p",
+              "DMM2:com"
+            ],
+            "referenceNode": "R5:b",
+            "referenceReason": "negative-source-terminal",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 100.00000000000199
+          },
+          {
+            "nodes": [
+              "DMM2:v"
+            ],
+            "referenceNode": "DMM2:v",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "DMM2:ma"
+            ],
+            "referenceNode": "DMM2:ma",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          }
+        ],
+        "warnings": [
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node PSU1:ch2n",
+            "nodes": [
+              "PSU1:ch2n",
+              "PSU1:ch2p"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node PSU1:gnd",
+            "nodes": [
+              "PSU1:gnd"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node R5:b",
+            "nodes": [
+              "R5:b",
+              "PSU1:ch1p",
+              "DMM2:com"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node DMM2:v",
+            "nodes": [
+              "DMM2:v"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node DMM2:ma",
+            "nodes": [
+              "DMM2:ma"
+            ]
+          }
+        ],
+        "diagnostics": {
+          "floatingComponentCount": 5,
+          "currentLimitedSources": [],
+          "currentLimitConverged": true
+        }
+      },
+      "meterReadings": {
+        "DMM2": {
+          "value": 0.03999600040396345,
+          "error": null,
+          "status": "اندازه‌گیری انجام شد."
+        }
+      },
+      "meterId": "DMM2",
+      "lcd": {
+        "display": "0.04",
+        "unit": "A",
+        "overrange": false
+      }
+    },
+    {
+      "label": "recovered-40mA",
+      "at": "2026-12-12T18:07:18.445Z",
+      "state": {
+        "components": [
+          {
+            "id": "PSU1",
+            "type": "psu",
+            "x": 250,
+            "y": 300,
+            "rotation": 0,
+            "terminals": {
+              "ch2n": "PSU1:ch2n",
+              "ch2p": "PSU1:ch2p",
+              "gnd": "PSU1:gnd",
+              "ch1n": "PSU1:ch1n",
+              "ch1p": "PSU1:ch1p"
+            }
+          },
+          {
+            "id": "DMM2",
+            "type": "meterG",
+            "x": 950,
+            "y": 300,
+            "rotation": 0,
+            "model": "MS8200G",
+            "mode": "DCA",
+            "range": "10A",
+            "powered": true,
+            "hold": false,
+            "holdSnapshot": null,
+            "fuseMA": true,
+            "fuse10A": true,
+            "status": "اندازه‌گیری انجام شد.",
+            "terminals": {
+              "com": "DMM2:com",
+              "v": "DMM2:v",
+              "ma": "DMM2:ma",
+              "a10": "DMM2:a10"
+            }
+          },
+          {
+            "id": "R5",
+            "type": "resistor",
+            "x": 600,
+            "y": 300,
+            "rotation": 0,
+            "nominal": 100,
+            "actual": 100,
+            "toleranceEnabled": false,
+            "tolerance": 5,
+            "terminals": {
+              "a": "R5:a",
+              "b": "R5:b"
+            }
+          }
+        ],
+        "wires": [
+          {
+            "id": "W6",
+            "from": "PSU1:ch1p",
+            "to": "DMM2:a10",
+            "color": "red"
+          },
+          {
+            "id": "W7",
+            "from": "DMM2:com",
+            "to": "R5:a",
+            "color": "red"
+          },
+          {
+            "id": "W8",
+            "from": "R5:b",
+            "to": "PSU1:ch1n",
+            "color": "red"
+          }
+        ],
+        "selectedId": "PSU1",
+        "wireColor": "red",
+        "toleranceOnPlacement": false,
+        "tracking": "independent",
+        "output": true,
+        "power": true,
+        "ch1": {
+          "voltage": 4,
+          "currentLimit": 1
+        },
+        "ch2": {
+          "voltage": 4,
+          "currentLimit": 1
+        },
+        "zoom": 1,
+        "panX": 0,
+        "panY": 0,
+        "nextId": 9,
+        "meterReadings": {
+          "DMM2": {
+            "value": 0.03999600040396345,
+            "error": null,
+            "status": "اندازه‌گیری انجام شد."
+          }
+        },
+        "experiment": null,
+        "dataRows": [],
+        "solverResult": {
+          "ok": true,
+          "nodes": {
+            "PSU1:ch2n": 0,
+            "PSU1:ch2p": 4,
+            "PSU1:gnd": 0,
+            "R5:b": 0,
+            "PSU1:ch1p": 4,
+            "DMM2:com": 3.9996000399959604,
+            "DMM2:v": 0,
+            "DMM2:ma": 0
+          },
+          "elements": {
+            "PSU1_CH2": {
+              "enabled": true,
+              "voltage": 4,
+              "current": -4e-12,
+              "power": -1.6e-11,
+              "currentLimited": false
+            },
+            "R5": {
+              "enabled": true,
+              "voltage": 3.9996000399959604,
+              "current": 0.039996000399959604,
+              "power": 0.15996800479935688,
+              "currentLimited": false
+            },
+            "PSU1_CH1": {
+              "enabled": true,
+              "voltage": 4,
+              "current": -0.03999600040793774,
+              "power": -0.15998400163175097,
+              "currentLimited": false
+            },
+            "DMM2_AM": {
+              "enabled": true,
+              "voltage": 0.0003999600040396345,
+              "current": 0.03999600040396345,
+              "power": 0.000015996800483138444,
+              "currentLimited": false
+            }
+          },
+          "components": [
+            {
+              "nodes": [
+                "PSU1:ch2n",
+                "PSU1:ch2p"
+              ],
+              "referenceNode": "PSU1:ch2n",
+              "referenceReason": "negative-source-terminal",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "PSU1:gnd"
+              ],
+              "referenceNode": "PSU1:gnd",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "R5:b",
+                "PSU1:ch1p",
+                "DMM2:com"
+              ],
+              "referenceNode": "R5:b",
+              "referenceReason": "negative-source-terminal",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 100.00000000000199
+            },
+            {
+              "nodes": [
+                "DMM2:v"
+              ],
+              "referenceNode": "DMM2:v",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            },
+            {
+              "nodes": [
+                "DMM2:ma"
+              ],
+              "referenceNode": "DMM2:ma",
+              "referenceReason": "local-floating-reference",
+              "grounded": false,
+              "floating": true,
+              "status": "floating",
+              "pivotRatio": 1
+            }
+          ],
+          "warnings": [
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node PSU1:ch2n",
+              "nodes": [
+                "PSU1:ch2n",
+                "PSU1:ch2p"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node PSU1:gnd",
+              "nodes": [
+                "PSU1:gnd"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node R5:b",
+              "nodes": [
+                "R5:b",
+                "PSU1:ch1p",
+                "DMM2:com"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node DMM2:v",
+              "nodes": [
+                "DMM2:v"
+              ]
+            },
+            {
+              "code": "FLOATING_COMPONENT",
+              "message": "Floating component referenced locally at node DMM2:ma",
+              "nodes": [
+                "DMM2:ma"
+              ]
+            }
+          ],
+          "diagnostics": {
+            "floatingComponentCount": 5,
+            "currentLimitedSources": [],
+            "currentLimitConverged": true
+          }
+        },
+        "lastCircuit": {
+          "version": 1,
+          "nodes": {
+            "PSU1:ch2n": {
+              "id": "PSU1:ch2n",
+              "label": "PSU1:ch2n",
+              "kind": "electrical"
+            },
+            "PSU1:ch2p": {
+              "id": "PSU1:ch2p",
+              "label": "PSU1:ch2p",
+              "kind": "electrical"
+            },
+            "PSU1:gnd": {
+              "id": "PSU1:gnd",
+              "label": "PSU1:gnd",
+              "kind": "electrical"
+            },
+            "R5:b": {
+              "id": "R5:b",
+              "label": "R5:b",
+              "kind": "electrical"
+            },
+            "PSU1:ch1p": {
+              "id": "PSU1:ch1p",
+              "label": "PSU1:ch1p",
+              "kind": "electrical"
+            },
+            "DMM2:com": {
+              "id": "DMM2:com",
+              "label": "DMM2:com",
+              "kind": "electrical"
+            },
+            "DMM2:v": {
+              "id": "DMM2:v",
+              "label": "DMM2:v",
+              "kind": "electrical"
+            },
+            "DMM2:ma": {
+              "id": "DMM2:ma",
+              "label": "DMM2:ma",
+              "kind": "electrical"
+            }
+          },
+          "elements": [
+            {
+              "id": "R5",
+              "type": "resistor",
+              "terminals": [
+                "DMM2:com",
+                "R5:b"
+              ],
+              "resistance": 100,
+              "label": "100 Ω",
+              "tolerance": 0
+            },
+            {
+              "id": "PSU1_CH1",
+              "type": "voltageSource",
+              "terminals": [
+                "PSU1:ch1p",
+                "R5:b"
+              ],
+              "voltage": 4,
+              "currentLimit": 1,
+              "enabled": true,
+              "label": "CH1",
+              "channel": null,
+              "outputResistance": 1000000000
+            },
+            {
+              "id": "PSU1_CH2",
+              "type": "voltageSource",
+              "terminals": [
+                "PSU1:ch2p",
+                "PSU1:ch2n"
+              ],
+              "voltage": 4,
+              "currentLimit": 1,
+              "enabled": true,
+              "label": "CH2",
+              "channel": null,
+              "outputResistance": 1000000000
+            },
+            {
+              "id": "DMM2_AM",
+              "type": "resistor",
+              "terminals": [
+                "PSU1:ch1p",
+                "DMM2:com"
+              ],
+              "resistance": 0.01,
+              "label": "0.01 Ω ammeter shunt",
+              "tolerance": 0
+            }
+          ],
+          "grounds": [],
+          "metadata": {
+            "title": "Untitled DC circuit"
+          }
+        }
+      },
+      "solverResult": {
+        "ok": true,
+        "nodes": {
+          "PSU1:ch2n": 0,
+          "PSU1:ch2p": 4,
+          "PSU1:gnd": 0,
+          "R5:b": 0,
+          "PSU1:ch1p": 4,
+          "DMM2:com": 3.9996000399959604,
+          "DMM2:v": 0,
+          "DMM2:ma": 0
+        },
+        "elements": {
+          "PSU1_CH2": {
+            "enabled": true,
+            "voltage": 4,
+            "current": -4e-12,
+            "power": -1.6e-11,
+            "currentLimited": false
+          },
+          "R5": {
+            "enabled": true,
+            "voltage": 3.9996000399959604,
+            "current": 0.039996000399959604,
+            "power": 0.15996800479935688,
+            "currentLimited": false
+          },
+          "PSU1_CH1": {
+            "enabled": true,
+            "voltage": 4,
+            "current": -0.03999600040793774,
+            "power": -0.15998400163175097,
+            "currentLimited": false
+          },
+          "DMM2_AM": {
+            "enabled": true,
+            "voltage": 0.0003999600040396345,
+            "current": 0.03999600040396345,
+            "power": 0.000015996800483138444,
+            "currentLimited": false
+          }
+        },
+        "components": [
+          {
+            "nodes": [
+              "PSU1:ch2n",
+              "PSU1:ch2p"
+            ],
+            "referenceNode": "PSU1:ch2n",
+            "referenceReason": "negative-source-terminal",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "PSU1:gnd"
+            ],
+            "referenceNode": "PSU1:gnd",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "R5:b",
+              "PSU1:ch1p",
+              "DMM2:com"
+            ],
+            "referenceNode": "R5:b",
+            "referenceReason": "negative-source-terminal",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 100.00000000000199
+          },
+          {
+            "nodes": [
+              "DMM2:v"
+            ],
+            "referenceNode": "DMM2:v",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          },
+          {
+            "nodes": [
+              "DMM2:ma"
+            ],
+            "referenceNode": "DMM2:ma",
+            "referenceReason": "local-floating-reference",
+            "grounded": false,
+            "floating": true,
+            "status": "floating",
+            "pivotRatio": 1
+          }
+        ],
+        "warnings": [
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node PSU1:ch2n",
+            "nodes": [
+              "PSU1:ch2n",
+              "PSU1:ch2p"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node PSU1:gnd",
+            "nodes": [
+              "PSU1:gnd"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node R5:b",
+            "nodes": [
+              "R5:b",
+              "PSU1:ch1p",
+              "DMM2:com"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node DMM2:v",
+            "nodes": [
+              "DMM2:v"
+            ]
+          },
+          {
+            "code": "FLOATING_COMPONENT",
+            "message": "Floating component referenced locally at node DMM2:ma",
+            "nodes": [
+              "DMM2:ma"
+            ]
+          }
+        ],
+        "diagnostics": {
+          "floatingComponentCount": 5,
+          "currentLimitedSources": [],
+          "currentLimitConverged": true
+        }
+      },
+      "meterReadings": {
+        "DMM2": {
+          "value": 0.03999600040396345,
+          "error": null,
+          "status": "اندازه‌گیری انجام شد."
+        }
+      },
+      "meterId": "DMM2",
+      "lcd": {
+        "display": "0.04",
+        "unit": "A",
+        "overrange": false
+      }
+    }
+  ],
+  "consoleErrors": []
+}

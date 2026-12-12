@@ -4,24 +4,24 @@
   "state": {
     "components": [
       {
-        "id": "PSU93",
+        "id": "PSU1",
         "type": "psu",
-        "x": 600,
-        "y": 200,
+        "x": 250,
+        "y": 300,
         "rotation": 0,
         "terminals": {
-          "ch2n": "PSU93:ch2n",
-          "ch2p": "PSU93:ch2p",
-          "gnd": "PSU93:gnd",
-          "ch1n": "PSU93:ch1n",
-          "ch1p": "PSU93:ch1p"
+          "ch2n": "PSU1:ch2n",
+          "ch2p": "PSU1:ch2p",
+          "gnd": "PSU1:gnd",
+          "ch1n": "PSU1:ch1n",
+          "ch1p": "PSU1:ch1p"
         }
       },
       {
-        "id": "DMM94",
+        "id": "DMM2",
         "type": "meterG",
-        "x": 300,
-        "y": 900,
+        "x": 950,
+        "y": 300,
         "rotation": 0,
         "model": "MS8200G",
         "mode": "DCA",
@@ -33,28 +33,28 @@
         "fuse10A": false,
         "status": "فیوز mA سوخته است؛ تعویض فیوز لازم است.",
         "terminals": {
-          "com": "DMM94:com",
-          "v": "DMM94:v",
-          "ma": "DMM94:ma",
-          "a10": "DMM94:a10"
+          "com": "DMM2:com",
+          "v": "DMM2:v",
+          "ma": "DMM2:ma",
+          "a10": "DMM2:a10"
         }
       }
     ],
     "wires": [
       {
-        "id": "W97",
-        "from": "PSU93:ch1p",
-        "to": "DMM94:ma",
+        "id": "W5",
+        "from": "PSU1:ch1p",
+        "to": "DMM2:ma",
         "color": "red"
       },
       {
-        "id": "W98",
-        "from": "DMM94:com",
-        "to": "PSU93:ch1n",
+        "id": "W6",
+        "from": "DMM2:com",
+        "to": "PSU1:ch1n",
         "color": "red"
       }
     ],
-    "selectedId": "DMM94",
+    "selectedId": "DMM2",
     "wireColor": "red",
     "toleranceOnPlacement": false,
     "tracking": "independent",
@@ -68,7 +68,7 @@
       "voltage": 4,
       "currentLimit": 1
     },
-    "nextId": 99,
+    "nextId": 7,
     "experiment": null,
     "dataRows": []
   }

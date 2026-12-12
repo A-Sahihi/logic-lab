@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T11:01:56.488Z",
+  "generatedAt": "2026-12-12T04:59:17.706Z",
   "results": [
     {
       "name": "ایزوله‌سازی کامل سه تب در ۹ حالت اندازه/تب",
@@ -8,53 +8,53 @@
     },
     {
       "name": "WebGL سه‌بعدی، Canvas غیرخالی و زاویه دوربین",
-      "result": "PASS",
-      "evidence": "{\"before\":{\"width\":850,\"height\":558,\"nonzero\":64},\"framesAfterOrbit\":70,\"imageChanged\":true}"
+      "result": "FAIL",
+      "evidence": "camera orbit did not change rendered image/frame"
     },
     {
       "name": "تعامل سه‌بعدی: افزودن، چرخش قطعه، ولوم و سلکتور",
-      "result": "PASS",
-      "evidence": "PSU knob drag changed voltage; R rotated PSU; meter selector drag advanced to DCA; focus/reset presets responded"
+      "result": "FAIL",
+      "evidence": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#dcClear')\u001b[22m\n\u001b[2m    - locator resolved to <button id=\"dcClear\" title=\"پاک کردن میز\" class=\"dc-btn dc-danger dc-office-command\">…</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    57 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not visible\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n"
     },
     {
       "name": "سیم‌کشی و حذف سیم از روی مدل سه‌بعدی",
-      "result": "PASS",
-      "evidence": "one raycast connection created and removed by context menu or select+Delete"
+      "result": "FAIL",
+      "evidence": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#dcClear')\u001b[22m\n\u001b[2m    - locator resolved to <button id=\"dcClear\" title=\"پاک کردن میز\" class=\"dc-btn dc-danger dc-office-command\">…</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    58 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not visible\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n"
     },
     {
       "name": "توقف کامل فریم DC هنگام مخفی بودن تب",
       "result": "PASS",
-      "evidence": "hidden=268→268; resumed=270"
+      "evidence": "hidden=13→13; resumed=15"
     },
     {
       "name": "مودال راهنما: بستن با ×، Escape، پس‌زمینه و بازگشت فوکوس",
-      "result": "PASS",
-      "evidence": "×, Escape, backdrop, focus restore; no catalog help"
+      "result": "FAIL",
+      "evidence": "focus escaped modal"
     },
     {
       "name": "راهنمای موبایل تمام‌صفحه و بدون اسکرول افقی",
-      "result": "PASS",
-      "evidence": "{\"w\":390,\"h\":844,\"iw\":390,\"ih\":844,\"scroll\":390}"
+      "result": "FAIL",
+      "evidence": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-tab=dc]')\u001b[22m\n\u001b[2m    - locator resolved to <button role=\"tab\" tabindex=\"0\" data-tab=\"dc\" id=\"tab-trigger-dc\" aria-selected=\"true\" class=\"tab-btn active\" aria-controls=\"tab-dc\">آزمایشگاه مدار الکتریکی</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <p class=\"help-intro\">موضوع موردنظر را انتخاب کنید یا با جست‌وجو، راهنم…</p> from <div id=\"helpOverlay\" class=\"help-overlay\">…</div> subtree intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <p class=\"help-intro\">موضوع موردنظر را انتخاب کنید یا با جست‌وجو، راهنم…</p> from <div id=\"helpOverlay\" class=\"help-overlay\">…</div> subtree intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    56 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is visible, enabled and stable\u001b[22m\n\u001b[2m       - scrolling into view if needed\u001b[22m\n\u001b[2m       - done scrolling\u001b[22m\n\u001b[2m       - <p class=\"help-intro\">موضوع موردنظر را انتخاب کنید یا با جست‌وجو، راهنم…</p> from <div id=\"helpOverlay\" class=\"help-overlay\">…</div> subtree intercepts pointer events\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n"
     },
     {
       "name": "لمس موبایل: چرخش دوربین و افزودن قطعه",
-      "result": "PASS",
-      "evidence": "one-finger orbit frames 2→5; two-finger pinch changed camera distance; touch tap placed one resistor"
+      "result": "FAIL",
+      "evidence": "{\"before\":2,\"after\":2,\"count\":\"2\",\"poseBefore\":[0,34,44],\"poseAfter\":[69.39145046854797,90.94390575668345,112.840720145505]}"
     },
     {
       "name": "سازگاری فایل دوبعدی قدیمی و ماندگاری مختصات/چرخش سه‌بعدی",
-      "result": "PASS",
-      "evidence": "legacy x/y migrated; saved x/y and 90° rotation restored"
+      "result": "FAIL",
+      "evidence": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-dc-ribbon-tab=\"home\"]')\u001b[22m\n\u001b[2m    - locator resolved to <button role=\"tab\" type=\"button\" aria-selected=\"true\" data-dc-ribbon-tab=\"home\" class=\"dc-ribbon-tab is-active\" title=\"نمایش فرمان‌های بخش صفحهٔ اصلی\">صفحهٔ اصلی</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    - waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m    - element is visible, enabled and stable\u001b[22m\n\u001b[2m    - scrolling into view if needed\u001b[22m\n\u001b[2m    - done scrolling\u001b[22m\n\u001b[2m    - <div id=\"helpContent\" class=\"help-content\">…</div> from <div id=\"helpOverlay\" class=\"help-overlay\">…</div> subtree intercepts pointer events\u001b[22m\n\u001b[2m  - retrying click action\u001b[22m\n\u001b[2m    - waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m    - element is visible, enabled and stable\u001b[22m\n\u001b[2m    - scrolling into view if needed\u001b[22m\n\u001b[2m    - done scrolling\u001b[22m\n\u001b[2m    - <button type=\"button\" class=\"help-topic-button\">شروع کار با آزمایشگاه مدار الکتریکی</button> from <div id=\"helpOverlay\" class=\"help-overlay\">…</div> subtree intercepts pointer events\u001b[22m\n\u001b[2m  - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    - waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m    - element is visible, enabled and stable\u001b[22m\n\u001b[2m    - scrolling into view if needed\u001b[22m\n\u001b[2m    - done scrolling\u001b[22m\n\u001b[2m    - <button type=\"button\" class=\"help-topic-button\">شروع کار با آزمایشگاه مدار الکتریکی</button> from <div id=\"helpOverlay\" class=\"help-overlay\">…</div> subtree intercepts pointer events\u001b[22m\n\u001b[2m  2 × retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m      - waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <h2 id=\"helpTitle\">راهنمای شروع سریع</h2> from <div id=\"helpOverlay\" class=\"help-overlay\">…</div> subtree intercepts pointer events\u001b[22m\n\u001b[2m  13 × retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\u001b[2m       - waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is visible, enabled and stable\u001b[22m\n\u001b[2m       - scrolling into view if needed\u001b[22m\n\u001b[2m       - done scrolling\u001b[22m\n\u001b[2m       - <button type=\"button\" class=\"help-topic-button\">شروع کار با آزمایشگاه مدار الکتریکی</button> from <div id=\"helpOverlay\" class=\"help-overlay\">…</div> subtree intercepts pointer events\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\u001b[2m       - waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is visible, enabled and stable\u001b[22m\n\u001b[2m       - scrolling into view if needed\u001b[22m\n\u001b[2m       - done scrolling\u001b[22m\n\u001b[2m       - <button type=\"button\" class=\"help-topic-button\">شروع کار با آزمایشگاه مدار الکتریکی</button> from <div id=\"helpOverlay\" class=\"help-overlay\">…</div> subtree intercepts pointer events\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\u001b[2m       - waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is visible, enabled and stable\u001b[22m\n\u001b[2m       - scrolling into view if needed\u001b[22m\n\u001b[2m       - done scrolling\u001b[22m\n\u001b[2m       - <h2 id=\"helpTitle\">راهنمای شروع سریع</h2> from <div id=\"helpOverlay\" class=\"help-overlay\">…</div> subtree intercepts pointer events\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\u001b[2m       - waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is visible, enabled and stable\u001b[22m\n\u001b[2m       - scrolling into view if needed\u001b[22m\n\u001b[2m       - done scrolling\u001b[22m\n\u001b[2m       - <h2 id=\"helpTitle\">راهنمای شروع سریع</h2> from <div id=\"helpOverlay\" class=\"help-overlay\">…</div> subtree intercepts pointer events\u001b[22m\n\u001b[2m  2 × retrying click action\u001b[22m\n\u001b[2m      - waiting 500ms\u001b[22m\n\u001b[2m      - waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <button type=\"button\" class=\"help-topic-button\">شروع کار با آزمایشگاه مدار الکتریکی</button> from <div id=\"helpOverlay\" class=\"help-overlay\">…</div> subtree intercepts pointer events\u001b[22m\n\u001b[2m  - retrying click action\u001b[22m\n\u001b[2m    - waiting 500ms\u001b[22m\n\u001b[2m    - waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m    - element is visible, enabled and stable\u001b[22m\n\u001b[2m    - scrolling into view if needed\u001b[22m\n\u001b[2m    - done scrolling\u001b[22m\n\u001b[2m    - <h2 id=\"helpTitle\">راهنمای شروع سریع</h2> from <div id=\"helpOverlay\" class=\"help-overlay\">…</div> subtree intercepts pointer events\u001b[22m\n\u001b[2m  - retrying click action\u001b[22m\n\u001b[2m    - waiting 500ms\u001b[22m\n"
     },
     {
       "name": "کارایی صحنه با ۳۰ قطعه و ۶۰ سیم",
-      "result": "PASS",
-      "evidence": "{\"ms\":969,\"components\":30,\"wires\":60}"
+      "result": "FAIL",
+      "evidence": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#dcClear')\u001b[22m\n\u001b[2m    - locator resolved to <button id=\"dcClear\" title=\"پاک کردن میز\" class=\"dc-btn dc-danger dc-office-command\">…</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not visible\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    57 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not visible\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n"
     },
     {
       "name": "تعویض تب و بازگشت عملکرد شبیه‌ساز",
-      "result": "PASS",
-      "evidence": "simulator canvas=1; one visible panel after each switch"
+      "result": "FAIL",
+      "evidence": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-tab=simulator]')\u001b[22m\n\u001b[2m    - locator resolved to <button role=\"tab\" tabindex=\"-1\" class=\"tab-btn\" data-tab=\"simulator\" aria-selected=\"false\" id=\"tab-trigger-simulator\" aria-controls=\"tab-simulator\">↵        آزمایشگاه مدار منطقی↵      </button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <p class=\"help-intro\">موضوع موردنظر را انتخاب کنید یا با جست‌وجو، راهنم…</p> from <div id=\"helpOverlay\" class=\"help-overlay\">…</div> subtree intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <p class=\"help-intro\">موضوع موردنظر را انتخاب کنید یا با جست‌وجو، راهنم…</p> from <div id=\"helpOverlay\" class=\"help-overlay\">…</div> subtree intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    57 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is visible, enabled and stable\u001b[22m\n\u001b[2m       - scrolling into view if needed\u001b[22m\n\u001b[2m       - done scrolling\u001b[22m\n\u001b[2m       - <p class=\"help-intro\">موضوع موردنظر را انتخاب کنید یا با جست‌وجو، راهنم…</p> from <div id=\"helpOverlay\" class=\"help-overlay\">…</div> subtree intercepts pointer events\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n"
     }
   ],
   "consoleErrors": []

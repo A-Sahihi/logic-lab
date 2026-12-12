@@ -1,0 +1,21 @@
+{
+  "generatedAt": "2026-12-12T18:26:36.558Z",
+  "results": [
+    {
+      "name": "Ù‚Ø·Ø¨ÛŒØª Ù…Ø¹Ú©ÙˆØ³ Ùˆ Ù†Ù…Ø§ÛŒØ´ Ù…Ù‚Ø¯Ø§Ø± Ù…Ù†ÙÛŒ",
+      "result": "PASS",
+      "evidence": "display=-4.00 V"
+    },
+    {
+      "name": "Ø±Ù†Ø¬ 200mV Ø±ÙˆÛŒ 4V Ù†Ù…Ø§ÛŒØ´ 1.",
+      "result": "PASS",
+      "evidence": "display=1."
+    },
+    {
+      "name": "Ù…Ø­Ø¯ÙˆØ¯Ú©Ù†Ù†Ø¯Ù‡Ù” Ø¬Ø±ÛŒØ§Ù† 20mA Ùˆ Ø­Ø§Ù„Øª CC Ø¨Ø§ Ø§ÙØª Ø¨Ù‡ 2V",
+      "result": "PASS",
+      "evidence": "V=2 V; PSU reports CC at 20mA"
+    }
+  ],
+  "consoleErrors": []
+}

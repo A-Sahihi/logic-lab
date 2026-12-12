@@ -696,3 +696,626 @@ body[data-site-theme=dark] #tab-dc .dc-live-guide li::marker{color:#63c1e8}
   inset-inline-start: 58px !important;
   inset-inline-end: auto !important;
 }
+
+/* Stage 5: DC workbench premium surfaces; deliberately excludes .dc-canvas3d and SVG/3D objects. */
+@scope (#tab-dc) {
+  .dc-workbench-shell {
+    border-color: var(--ll-glass-border);
+    border-radius: var(--ll-radius-xl);
+    background: var(--ll-surface-elevated);
+    box-shadow: var(--ll-shadow-lg);
+  }
+  .dc-quick-access,.dc-ribbon-pages,.dc-ribbon-tabs {
+    background: var(--ll-surface-glass);
+    border-color: var(--ll-glass-border);
+    -webkit-backdrop-filter: blur(var(--ll-glass-blur)) saturate(1.12);
+    backdrop-filter: blur(var(--ll-glass-blur)) saturate(1.12);
+  }
+  .dc-ribbon-tab { border-radius: var(--ll-radius-sm) var(--ll-radius-sm) 0 0; }
+  .dc-ribbon-tab.is-active {
+    color: var(--site-text);
+    border-bottom-color: var(--site-accent);
+    background: var(--ll-surface-active);
+  }
+  .dc-panel {
+    border-color: var(--ll-glass-border);
+    border-radius: var(--ll-radius-lg);
+    background: var(--ll-surface-glass);
+    box-shadow: var(--ll-shadow-md);
+    -webkit-backdrop-filter: blur(14px) saturate(1.08);
+    backdrop-filter: blur(14px) saturate(1.08);
+  }
+  .dc-part-card,.dc-spec,.dc-status,.dc-edu-card,.dc-theory-item,.dc-exp-parts span {
+    border-color: var(--ll-glass-border);
+    border-radius: var(--ll-radius-md);
+    background: var(--ll-surface-secondary);
+    color: var(--site-text);
+    box-shadow: var(--ll-shadow-xs);
+  }
+  .dc-part-card:hover {
+    border-color: var(--site-accent);
+    background: var(--ll-surface-active);
+    box-shadow: var(--ll-shadow-sm);
+  }
+  .dc-toolbar,.dc-chart-controls {
+    border-color: var(--ll-glass-border);
+    border-radius: var(--ll-radius-md);
+    background: var(--ll-surface-secondary);
+    box-shadow: var(--ll-shadow-xs);
+  }
+  .dc-btn {
+    border-radius: var(--ll-radius-sm);
+    transition: var(--ll-transition-color), var(--ll-transition-surface);
+  }
+  .dc-btn:focus-visible,.dc-ribbon-tab:focus-visible,.dc-ribbon-command:focus-visible,
+  .dc-panel-collapse:focus-visible,.dc-bottom-tabs button:focus-visible {
+    outline: 2px solid var(--ll-focus);
+    outline-offset: 2px;
+  }
+  .dc-stage-wrap {
+    border-radius: var(--ll-radius-lg);
+    box-shadow: var(--ll-shadow-md);
+  }
+  .dc-toast,.dc-probe-readout {
+    border-radius: var(--ll-radius-md);
+    box-shadow: var(--ll-shadow-md);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dc-btn,.dc-part-card,.dc-ribbon-tab { transition: none !important; }
+  }
+}
+
+/* Stage 6: DC-specific controls inherit semantic tokens without changing event behavior. */
+@scope (#tab-dc) {
+  .dc-btn,.dc-ribbon-command,.dc-ribbon-tab,.dc-bottom-tabs button,
+  .dc-panel-collapse,.dc-color-pick {
+    transition: var(--ll-transition-color), var(--ll-transition-surface);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .dc-toolbar select,.dc-field select,.dc-field input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  .dc-chart-controls select {
+    min-height: var(--ll-control-height-md);
+    border-color: var(--site-border);
+    border-radius: var(--ll-radius-sm);
+    background-color: var(--ll-surface-primary);
+    color: var(--site-text);
+  }
+  .dc-field input[type="range"] { accent-color: var(--site-accent); }
+  .dc-btn:disabled,.dc-ribbon-command:disabled,.dc-bottom-tabs button:disabled {
+    opacity: .48;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+  .dc-btn:focus-visible,.dc-ribbon-command:focus-visible,.dc-ribbon-tab:focus-visible,
+  .dc-bottom-tabs button:focus-visible,.dc-color-pick:focus-visible {
+    outline: 2px solid var(--ll-focus);
+    outline-offset: 2px;
+  }
+  .dc-color-pick[aria-pressed="true"] {
+    outline: 2px solid var(--site-accent);
+    outline-offset: 3px;
+    box-shadow: var(--ll-shadow-sm);
+  }
+  @media (prefers-reduced-motion:reduce) {
+    .dc-btn,.dc-ribbon-command,.dc-ribbon-tab,.dc-bottom-tabs button,.dc-color-pick {
+      transition: none !important;
+    }
+  }
+}
+
+/* Stage 7: DC workbench feedback motion, driven only by existing UI states. */
+@keyframes ll-dc-toast-enter {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@scope (#tab-dc) {
+  .dc-toast.dc-show {
+    animation: ll-dc-toast-enter var(--ll-motion-base, 200ms) var(--ll-ease-standard, ease-out) both;
+  }
+  .dc-part-card,.dc-ribbon-tab,.dc-ribbon-command,.dc-bottom-tabs button {
+    transition: border-color var(--ll-motion-fast, 140ms) var(--ll-ease-standard, ease-out),
+                background-color var(--ll-motion-fast, 140ms) var(--ll-ease-standard, ease-out),
+                box-shadow var(--ll-motion-fast, 140ms) var(--ll-ease-standard, ease-out),
+                color var(--ll-motion-fast, 140ms) var(--ll-ease-standard, ease-out);
+  }
+  .dc-palette-panel,.dc-inspector {
+    transition: transform var(--ll-motion-slow, 240ms) var(--ll-ease-emphasized, cubic-bezier(.2,.7,.2,1));
+  }
+  @media (prefers-reduced-motion:reduce) {
+    .dc-toast.dc-show { animation: none !important; }
+    .dc-palette-panel,.dc-inspector,.dc-part-card,.dc-ribbon-tab,
+    .dc-ribbon-command,.dc-bottom-tabs button { transition: none !important; }
+  }
+}
+
+
+/* Stage 8: consistent DC information cards and data surfaces; canvas is intentionally excluded. */
+@scope (#tab-dc) {
+  .dc-edu-card,.dc-spec,.dc-status,.dc-theory-item,.dc-exp-parts span,
+  .dc-selection-table-wrap,.dc-chart-controls {
+    min-width: 0;
+    border-color: var(--ll-glass-border, var(--site-border));
+    border-radius: var(--ll-radius-md, 12px);
+    box-shadow: var(--ll-shadow-xs);
+  }
+  .dc-edu-card {
+    padding: clamp(12px, 1.35vw, 18px);
+    background: var(--ll-surface-elevated, var(--site-surface));
+    color: var(--site-text);
+  }
+  .dc-edu-card :where(h3,h4) { color: var(--site-text); }
+  .dc-edu-card :where(p,li) { color: var(--site-muted); }
+  .dc-spec,.dc-status,.dc-theory-item,.dc-exp-parts span {
+    background: var(--ll-surface-secondary, var(--site-surface-2));
+    color: var(--site-text);
+  }
+  .dc-table-scroll { max-width: 100%; border-radius: var(--ll-radius-sm, 8px); }
+  .dc-data-table { border-collapse: separate; border-spacing: 0; }
+  .dc-data-table th {
+    background: var(--ll-surface-secondary, var(--site-surface-2));
+    color: var(--site-text);
+    font-weight: 700;
+  }
+  .dc-data-table td { color: var(--site-text); }
+  .dc-data-table tr:hover td {
+    background: color-mix(in srgb, var(--site-accent) 7%, var(--ll-surface-primary, var(--site-surface)));
+  }
+  .dc-vi-chart { border: 1px solid var(--ll-glass-border, var(--site-border)); }
+  @media (max-width: 520px) {
+    .dc-edu-card { padding: 11px; }
+    .dc-edu-card .dc-table-scroll { margin-inline: -2px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dc-data-table tr,.dc-edu-card,.dc-spec,.dc-status { transition: none !important; }
+  }
+}
+
+/* Stage 8 refinement: education cards override legacy lab palette declarations. */
+#tab-dc .dc-education .dc-panel.dc-edu-card {
+  border: 1px solid var(--ll-glass-border, var(--site-border));
+  border-radius: var(--ll-radius-lg, 16px);
+  background: var(--ll-surface-elevated, var(--site-surface));
+  color: var(--site-text);
+  box-shadow: var(--ll-shadow-sm);
+}
+#tab-dc .dc-education .dc-panel.dc-edu-card :where(h3,h4) { color: var(--site-text); }
+#tab-dc .dc-education .dc-panel.dc-edu-card :where(p,li) { color: var(--site-muted); }
+
+#tab-dc .dc-education .dc-panel.dc-edu-card {
+  border-radius: var(--ll-radius-lg, 16px) !important;
+  box-shadow: var(--ll-shadow-sm) !important;
+}
+
+/* Stage 8: final education-card geometry shared with the global panel system. */
+.dc-education .dc-edu-card {
+  border-radius: var(--ll-radius-lg, 16px) !important;
+  box-shadow: var(--ll-shadow-sm) !important;
+}
+
+/* Stage 8: align the compact education drawer cards with the shared surfaces. */
+.dc-bottom-content .dc-edu-card {
+  border: 1px solid var(--ll-glass-border, var(--site-border)) !important;
+  border-radius: var(--ll-radius-lg, 16px) !important;
+  background: var(--ll-surface-elevated, var(--site-surface)) !important;
+  color: var(--site-text) !important;
+  box-shadow: var(--ll-shadow-sm) !important;
+}
+.dc-bottom-content .dc-edu-card h3 { color: var(--site-text) !important; }
+.dc-bottom-content .dc-edu-card p,.dc-bottom-content .dc-edu-card li { color: var(--site-muted) !important; }
+
+/* Stage 11: DC electrical lab unified premium UI.
+   Scoped to #tab-dc; presentation only. SVG/3D scene, canvas, component geometry and wiring are untouched. */
+#tab-dc {
+  color:var(--site-text);
+  background:var(--site-bg);
+}
+#tab-dc .dc-workbench-shell {
+  overflow:clip;
+  border:1px solid var(--ll-glass-border,var(--site-border));
+  border-radius:22px;
+  background:var(--ll-surface-elevated,var(--site-surface));
+  box-shadow:var(--ll-shadow-md);
+}
+#tab-dc .dc-quick-access {
+  min-height:48px;
+  padding:7px 14px;
+  background:var(--ll-surface-glass,var(--site-surface));
+  border-color:var(--site-border);
+}
+#tab-dc .dc-quick-brand {
+  color:var(--site-accent);
+  letter-spacing:.14em;
+}
+#tab-dc .dc-ribbon-tabs {
+  gap:5px;
+  padding:5px 10px 0;
+  background:var(--ll-surface-secondary,var(--site-surface-2));
+  border-color:var(--site-border);
+}
+#tab-dc .dc-ribbon-tab {
+  min-height:40px;
+  border:1px solid transparent;
+  border-bottom:2px solid transparent;
+  border-radius:12px 12px 8px 8px;
+  color:var(--site-muted);
+  font-weight:700;
+}
+#tab-dc .dc-ribbon-tab:hover {
+  color:var(--site-text);
+  background:color-mix(in srgb,var(--site-accent) 7%,var(--site-surface));
+}
+#tab-dc .dc-ribbon-tab.is-active {
+  color:var(--site-text);
+  border:1px solid var(--ll-glass-border,var(--site-border));
+  border-bottom:2px solid var(--site-accent);
+  background:var(--ll-surface-elevated,var(--site-surface));
+  box-shadow:var(--ll-shadow-xs);
+}
+#tab-dc .dc-ribbon-pages {
+  min-height:104px;
+  padding:10px 12px;
+  background:var(--ll-surface-glass,var(--site-surface));
+  border-color:var(--site-border);
+}
+#tab-dc .dc-ribbon-page { gap:8px; }
+#tab-dc .dc-ribbon-group {
+  border-inline-start-color:var(--site-border);
+}
+#tab-dc .dc-ribbon-group>span {
+  color:var(--site-muted);
+  font-weight:650;
+}
+#tab-dc .dc-ribbon-command {
+  min-width:76px;
+  border:1px solid transparent;
+  border-radius:12px;
+  color:var(--site-text);
+}
+#tab-dc .dc-ribbon-command b {
+  width:32px;
+  height:32px;
+  border:1px solid var(--site-border);
+  border-radius:10px;
+  background:var(--ll-surface-secondary,var(--site-surface-2));
+  color:var(--site-accent);
+}
+#tab-dc .dc-ribbon-command:hover,
+#tab-dc .dc-ribbon-command[aria-pressed="true"] {
+  border-color:var(--site-accent);
+  background:color-mix(in srgb,var(--site-accent) 9%,var(--site-surface));
+}
+#tab-dc .dc-ribbon-note { color:var(--site-muted); }
+#tab-dc .dc-ribbon-group-collapse {
+  border-color:var(--site-border);
+  background:var(--site-surface-2);
+  color:var(--site-muted);
+}
+#tab-dc .dc-ribbon-group-collapse:hover,
+#tab-dc .dc-ribbon-group-collapse:focus-visible {
+  border-color:var(--site-accent);
+  color:var(--site-accent);
+}
+#tab-dc .dc-ribbon-group-body select,
+#tab-dc .dc-placement-field select,
+#tab-dc .dc-view-toggle select {
+  border:1px solid var(--site-border);
+  border-radius:10px;
+  background:var(--ll-surface-primary,var(--site-surface));
+  color:var(--site-text);
+}
+#tab-dc .dc-placement-options {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px;
+}
+#tab-dc .dc-placement-field {
+  display:flex;
+  align-items:center;
+  gap:7px;
+  color:var(--site-muted);
+  font-size:.72rem;
+}
+#tab-dc .dc-placement-field input { accent-color:var(--site-accent); }
+#tab-dc .dc-probe-readout {
+  border-color:color-mix(in srgb,var(--site-accent) 35%,var(--site-border));
+  background:color-mix(in srgb,var(--site-accent) 8%,var(--ll-surface-secondary,var(--site-surface-2)));
+  color:var(--site-text);
+  border-radius:12px;
+  box-shadow:var(--ll-shadow-xs);
+}
+#tab-dc .dc-layout {
+  grid-template-columns:minmax(0,1fr) minmax(245px,310px);
+  align-items:start;
+  gap:12px;
+  min-height:0;
+}
+#tab-dc .dc-workspace-head {
+  color:var(--site-muted);
+  font-size:.74rem;
+}
+#tab-dc .dc-workspace-head b { color:var(--site-text); font-variant-numeric:tabular-nums; }
+#tab-dc .dc-selection-table-wrap {
+  min-width:0;
+  align-self:stretch;
+  padding:12px;
+  border:1px solid var(--ll-glass-border,var(--site-border));
+  border-radius:18px;
+  background:var(--ll-surface-glass,var(--site-surface));
+  box-shadow:var(--ll-shadow-sm);
+}
+#tab-dc .dc-selection-table-head {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding:3px 2px 11px;
+  color:var(--site-text);
+  border-bottom:1px solid var(--site-border);
+}
+#tab-dc .dc-selection-table-head span,
+#tab-dc .dc-selection-table-columns {
+  color:var(--site-muted);
+  font-size:.68rem;
+}
+#tab-dc .dc-selection-table-columns {
+  display:grid;
+  grid-template-columns:1fr 1fr 1fr;
+  gap:6px;
+  padding:10px 2px;
+}
+#tab-dc .dc-panel,
+#tab-dc .dc-inspector {
+  border-color:var(--ll-glass-border,var(--site-border));
+  border-radius:14px;
+  background:var(--ll-surface-elevated,var(--site-surface));
+  color:var(--site-text);
+  box-shadow:var(--ll-shadow-xs);
+}
+#tab-dc .dc-panel h2,
+#tab-dc .dc-panel h3,
+#tab-dc .dc-panel h4 { color:var(--site-text); }
+#tab-dc .dc-inspector-empty { color:var(--site-muted); }
+#tab-dc .dc-field { color:var(--site-muted); }
+#tab-dc .dc-field :where(input:not([type="range"]),select,textarea) {
+  min-height:38px;
+  border:1px solid var(--site-border);
+  border-radius:10px;
+  background:var(--ll-surface-primary,var(--site-surface));
+  color:var(--site-text);
+  padding:7px 10px;
+}
+#tab-dc .dc-field input[type="range"],
+#tab-dc .dc-view-toggle input,
+#tab-dc .dc-placement-field input[type="checkbox"] {
+  accent-color:var(--site-accent);
+}
+#tab-dc .dc-spec-grid { gap:8px; }
+#tab-dc .dc-spec {
+  border-color:var(--site-border);
+  background:var(--ll-surface-secondary,var(--site-surface-2));
+  color:var(--site-text);
+  border-radius:12px;
+}
+#tab-dc .dc-spec small { color:var(--site-muted); }
+#tab-dc .dc-spec strong { color:var(--site-text); }
+#tab-dc .dc-status {
+  border:1px solid var(--site-border);
+  background:var(--ll-surface-secondary,var(--site-surface-2));
+  color:var(--site-text);
+  border-radius:11px;
+}
+#tab-dc .dc-status.dc-warning,
+#tab-dc #dcMeterStatus.dc-warning {
+  border-color:#b7833e;
+  background:color-mix(in srgb,#b7833e 12%,var(--site-surface));
+  color:var(--site-text);
+}
+#tab-dc .dc-btn {
+  min-height:38px;
+  border:1px solid var(--site-border);
+  border-radius:11px;
+  background:var(--ll-surface-secondary,var(--site-surface-2));
+  color:var(--site-text);
+  font-weight:650;
+  box-shadow:var(--ll-shadow-xs);
+}
+#tab-dc .dc-btn:hover:not(:disabled) {
+  border-color:var(--site-accent);
+  background:color-mix(in srgb,var(--site-accent) 10%,var(--site-surface));
+}
+#tab-dc .dc-btn.dc-primary {
+  border-color:color-mix(in srgb,var(--site-accent) 65%,var(--site-border));
+  background:color-mix(in srgb,var(--site-accent) 18%,var(--site-surface));
+  color:var(--site-text);
+}
+#tab-dc .dc-btn.dc-danger {
+  border-color:color-mix(in srgb,#b95a5a 48%,var(--site-border));
+  background:color-mix(in srgb,#b95a5a 11%,var(--site-surface));
+  color:var(--site-text);
+}
+#tab-dc .dc-color-pick {
+  width:24px;
+  height:24px;
+  border-color:var(--site-surface);
+  box-shadow:0 0 0 1px var(--site-border);
+}
+#tab-dc .dc-color-pick[aria-pressed="true"] {
+  outline:2px solid var(--site-accent);
+  outline-offset:3px;
+}
+#tab-dc .dc-component-drawer {
+  border-color:var(--ll-glass-border,var(--site-border));
+  border-radius:18px;
+  background:var(--ll-surface-glass,var(--site-surface));
+  box-shadow:var(--ll-shadow-lg);
+  -webkit-backdrop-filter:blur(var(--ll-glass-blur,18px)) saturate(1.12);
+  backdrop-filter:blur(var(--ll-glass-blur,18px)) saturate(1.12);
+}
+#tab-dc .dc-component-drawer-head button,
+#tab-dc .dc-library-search,
+#tab-dc .dc-library-categories button,
+#tab-dc .dc-part-card {
+  border-color:var(--site-border);
+  background:var(--ll-surface-secondary,var(--site-surface-2));
+  color:var(--site-text);
+  border-radius:12px;
+}
+#tab-dc .dc-library-search::placeholder { color:var(--site-muted); }
+#tab-dc .dc-library-categories button.is-active {
+  border-color:var(--site-accent);
+  background:color-mix(in srgb,var(--site-accent) 14%,var(--site-surface));
+  color:var(--site-text);
+}
+#tab-dc .dc-part-card:hover {
+  border-color:var(--site-accent);
+  background:var(--ll-surface-active,var(--site-surface-2));
+  box-shadow:var(--ll-shadow-sm);
+}
+#tab-dc .dc-part-card-symbol {
+  border:1px solid var(--site-border);
+  background:var(--site-surface);
+  color:var(--site-accent);
+}
+#tab-dc .dc-part-card strong { color:var(--site-text); }
+#tab-dc .dc-part-card small,
+#tab-dc .dc-component-drawer-hint { color:var(--site-muted); }
+#tab-dc .dc-drawer-toggle.dc-drawer-library {
+  border-color:var(--site-border);
+  border-radius:999px;
+  background:var(--ll-surface-elevated,var(--site-surface));
+  color:var(--site-text);
+  box-shadow:var(--ll-shadow-md);
+}
+#tab-dc .dc-drawer-toggle.dc-drawer-library[aria-expanded="true"] {
+  border-color:var(--site-accent);
+  background:color-mix(in srgb,var(--site-accent) 14%,var(--site-surface));
+}
+#tab-dc .dc-education {
+  gap:12px;
+  margin-top:14px;
+}
+#tab-dc .dc-education .dc-edu-card {
+  border:1px solid var(--ll-glass-border,var(--site-border));
+  border-radius:16px;
+  background:var(--ll-surface-elevated,var(--site-surface));
+  color:var(--site-text);
+  box-shadow:var(--ll-shadow-sm);
+}
+#tab-dc .dc-education .dc-edu-card :where(h3,h4) { color:var(--site-text); }
+#tab-dc .dc-education .dc-edu-card :where(p,li) { color:var(--site-muted); }
+#tab-dc .dc-exp-parts span,
+#tab-dc .dc-theory-item {
+  border-color:var(--site-border);
+  border-radius:10px;
+  background:var(--ll-surface-secondary,var(--site-surface-2));
+  color:var(--site-text);
+}
+#tab-dc .dc-table-scroll {
+  border:1px solid var(--site-border);
+  border-radius:12px;
+  background:var(--site-surface);
+}
+#tab-dc .dc-data-table { min-width:620px; }
+#tab-dc .dc-data-table th,
+#tab-dc .dc-data-table td {
+  border-bottom:1px solid var(--site-border);
+  color:var(--site-text);
+}
+#tab-dc .dc-data-table th {
+  position:sticky;
+  top:0;
+  background:var(--ll-surface-secondary,var(--site-surface-2));
+}
+#tab-dc .dc-data-table tr:hover td {
+  background:color-mix(in srgb,var(--site-accent) 7%,var(--site-surface));
+}
+#tab-dc #dcFitStats,
+#tab-dc #dcChartStatus { color:var(--site-muted); font-size:.74rem; line-height:1.8; }
+#tab-dc :where(button,input,select,textarea):focus-visible {
+  outline:2px solid var(--ll-focus,var(--site-accent));
+  outline-offset:2px;
+}
+#tab-dc :where(button,input,select,textarea):disabled {
+  cursor:not-allowed;
+  opacity:.48;
+}
+#tab-dc [role="dialog"] {
+  border:1px solid var(--ll-glass-border,var(--site-border));
+  border-radius:18px;
+  background:var(--ll-surface-elevated,var(--site-surface));
+  color:var(--site-text);
+  box-shadow:var(--ll-shadow-lg);
+}
+@media (max-width:1050px) and (min-width:701px) {
+  #tab-dc .dc-layout {
+    grid-template-columns:minmax(0,1fr) minmax(220px,270px);
+    gap:10px;
+  }
+  #tab-dc .dc-selection-table-wrap { padding:10px; }
+}
+@media (max-width:700px) {
+  #tab-dc .dc-workbench-shell { border-radius:15px; }
+  #tab-dc .dc-ribbon-tabs { gap:3px; padding-inline:5px; }
+  #tab-dc .dc-ribbon-tab { min-width:70px; padding-inline:9px; }
+  #tab-dc .dc-ribbon-pages { padding:8px 6px; }
+  #tab-dc .dc-ribbon-group { padding-inline:6px; }
+  #tab-dc .dc-ribbon-command { min-width:64px; }
+  #tab-dc .dc-layout { grid-template-columns:minmax(0,1fr); gap:9px; }
+  #tab-dc .dc-workspace { grid-row:1; min-width:0; }
+  #tab-dc .dc-selection-table-wrap { grid-row:2; padding:10px; border-radius:14px; }
+  #tab-dc .dc-selection-table-columns { font-size:.62rem; }
+  #tab-dc .dc-education { grid-template-columns:minmax(0,1fr); gap:9px; }
+  #tab-dc .dc-education .dc-edu-card { padding:12px; }
+  #tab-dc .dc-component-drawer { border-radius:15px; }
+  #tab-dc .dc-part-card { min-height:70px; }
+  #tab-dc .dc-data-table { min-width:600px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  #tab-dc :where(.dc-btn,.dc-ribbon-tab,.dc-ribbon-command,.dc-part-card,.dc-component-drawer,.dc-drawer-toggle) {
+    animation:none!important;
+    transition:none!important;
+    scroll-behavior:auto!important;
+    transform:none;
+  }
+}
+
+/* DC-specific Help entry point: legacy global rule hides workspace help buttons. */
+#tab-dc .dc-quick-access .dc-help-trigger {
+  display:inline-flex!important;
+  align-items:center;
+  justify-content:center;
+  min-height:34px;
+  margin-inline-start:auto;
+  padding:6px 12px;
+  border:1px solid var(--site-border);
+  border-radius:11px;
+  background:var(--ll-surface-secondary,var(--site-surface-2));
+  color:var(--site-text);
+  font-size:.72rem;
+  font-weight:750;
+}
+#tab-dc .dc-quick-access .dc-help-trigger:hover {
+  border-color:var(--site-accent);
+  background:color-mix(in srgb,var(--site-accent) 10%,var(--site-surface));
+}
+
+/* DC canvas must display the renderer's native PBR colors in both site themes. */
+#tab-dc #dcStageWrap,
+#tab-dc .dc-stage-wrap {
+  border-color:#66717b!important;
+  background:radial-gradient(ellipse at 50% 32%,#303a44 0%,#20272e 62%,#151b21 100%)!important;
+  box-shadow:inset 0 1px 0 #ffffff12,0 12px 30px #0005!important;
+}
+#tab-dc #dcStageWrap canvas,
+#tab-dc .dc-stage-wrap canvas,
+body[data-site-theme="dark"] #dcStageWrap canvas,
+body[data-site-theme="light"] #dcStageWrap canvas {
+  filter:none!important;
+  -webkit-filter:none!important;
+}
+#tab-dc #dcStageWrap .dc-stage { background:transparent!important; }
+@media(prefers-reduced-motion:reduce) {
+  #tab-dc #dcStageWrap canvas { transition:none!important; }
+}

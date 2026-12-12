@@ -1,0 +1,26 @@
+{
+  "generatedAt": "2026-12-12T18:32:00.937Z",
+  "results": [
+    {
+      "name": "ÙÛŒÙˆØ² mA Ù…Ø³ØªÙ‚Ù„ Ù…ÛŒâ€ŒØ³ÙˆØ²Ø¯ Ùˆ Ù¾Ø³ Ø§Ø² ØªØ¹ÙˆÛŒØ¶ ÙˆØ±ÙˆØ¯ÛŒ mA Ú©Ø§Ø± Ù…ÛŒâ€ŒÚ©Ù†Ø¯",
+      "result": "PASS",
+      "evidence": "mA fuse tripped, replaced; 39.6mA measured; 10A fuse remained healthy"
+    },
+    {
+      "name": "ÙˆØ±ÙˆØ¯ÛŒ Ø§Ø´ØªØ¨Ø§Ù‡ Ù…ÙˆÙ„ØªÛŒâ€ŒÙ…ØªØ± Ø®Ø·Ø§ Ù…ÛŒâ€ŒØ¯Ù‡Ø¯",
+      "result": "PASS",
+      "evidence": "wrong jack shows Err and warning"
+    },
+    {
+      "name": "Ù…ÙˆÙ„ØªÛŒâ€ŒÙ…ØªØ± ACV Ø±ÙˆÛŒ Ù…Ù†Ø¨Ø¹ DC ØµÙØ± Ù†Ø´Ø§Ù† Ù…ÛŒâ€ŒØ¯Ù‡Ø¯",
+      "result": "PASS",
+      "evidence": "ACV display=0.0V"
+    },
+    {
+      "name": "Ø®Ø±ÙˆØ¬ÛŒ ÙˆØ§Ù‚Ø¹ÛŒ Tracking Ø¯Ø± Ø³Ù‡ Ø­Ø§Ù„Øª IndependentØŒ Series Ùˆ Parallel",
+      "result": "PASS",
+      "evidence": "{\"independent\":4,\"series\":8,\"parallel\":4}"
+    }
+  ],
+  "consoleErrors": []
+}

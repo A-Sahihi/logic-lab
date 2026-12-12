@@ -1,0 +1,11 @@
+{
+  "generatedAt": "2026-12-12T18:33:47.387Z",
+  "results": [
+    {
+      "name": "Ø­ÙØ¸ ÙˆØ¶Ø¹ÛŒØª ÙÛŒÙˆØ² Ø¯Ø± Undo/RedoØŒ localStorage Ùˆ JSON",
+      "result": "PASS",
+      "evidence": "both mA and 10A blown states survived undo/redo, localStorage and JSON roundtrip"
+    }
+  ],
+  "consoleErrors": []
+}

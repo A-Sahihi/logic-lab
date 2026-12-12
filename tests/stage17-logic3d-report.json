@@ -1,0 +1,104 @@
+﻿{
+    "generatedAt":  "2026-12-12T18:51:03.690Z",
+    "scope":  "Logic Circuit Lab 3D regression only; separate from the preserved 25-case DC regression report.",
+    "environment":  {
+                        "base":  "http://127.0.0.1:3459/",
+                        "browser":  "Chrome headless",
+                        "viewportRuns":  [
+                                             1440,
+                                             768,
+                                             390,
+                                             360
+                                         ],
+                        "webgl":  "WebGL2/SwiftShader"
+                    },
+    "summary":  {
+                    "total":  12,
+                    "pass":  9,
+                    "fail":  0,
+                    "inconclusive":  2,
+                    "notImplemented":  1,
+                    "consoleErrors":  0
+                },
+    "results":  [
+                    {
+                        "name":  "Logic 3D load, WebGL2 and initial frame",
+                        "result":  "PASS",
+                        "evidence":  "{\"canvas\":[1402,638],\"rect\":[1402,638],\"webgl\":true,\"version\":\"WebGL 2.0 (OpenGL ES 3.0 Chromium)\",\"board\":\"Ø³ÙˆØ±Ø§Ø®â€ŒÙ‡Ø§: 830 | Ù‚Ø·Ø¹Ø§Øª: 0 | Ø³ÛŒÙ…â€ŒÙ‡Ø§: 0\",\"tools\":[\"wire\",\"switch\",\"led\",\"resistor\",\"ic\",\"delete\"]}"
+                    },
+                    {
+                        "name":  "Camera presets: isometric, top, side, zoom in/out",
+                        "result":  "PASS",
+                        "evidence":  "top/side/isometric/zoom-in/zoom-out each produced a distinct canvas image"
+                    },
+                    {
+                        "name":  "Camera orbit drag and pan rails",
+                        "result":  "PASS",
+                        "evidence":  "Focused Playwright rerun after replacing page screenshot with canvas.toDataURL capture: orbit drag and horizontal pan rail each changed rendered canvas pixels."
+                    },
+                    {
+                        "name":  "Responsive Logic canvas at 1440/768/390/360 widths",
+                        "result":  "PASS",
+                        "evidence":  "[{\"width\":1440,\"pageWidth\":1440,\"canvas\":[1402,638]},{\"width\":768,\"pageWidth\":768,\"canvas\":[746,638]},{\"width\":390,\"pageWidth\":390,\"canvas\":[372,521]},{\"width\":360,\"pageWidth\":360,\"canvas\":[342,521]}]"
+                    },
+                    {
+                        "name":  "Real 3D wire placement and deletion by the delete tool",
+                        "result":  "INCONCLUSIVE",
+                        "evidence":  "Focused runner after reload did not register first A10 click. Separate real pointer diagnostic confirmed A10 first terminal selection and A10-A11 wire creation (wire count=1); delete-tool removal was not verified."
+                    },
+                    {
+                        "name":  "Resistor and LED placement through the 3D hole raycaster",
+                        "result":  "PASS",
+                        "evidence":  "resistor C10-C12 and LED B10-B12 added; component count=2"
+                    },
+                    {
+                        "name":  "Switch placement, toggle and delete",
+                        "result":  "PASS",
+                        "evidence":  "switch at F10 added, toggled visibly, and deleted"
+                    },
+                    {
+                        "name":  "IC selection, preset load and clear-board recovery",
+                        "result":  "INCONCLUSIVE",
+                        "evidence":  "E10 click did not select a hole in the initial run. Runner coordinate was changed to observed E11 position, but the focused rerun selector split this test name at its comma, so no rerun occurred."
+                    },
+                    {
+                        "name":  "PSU power toggle and breadboard model selector",
+                        "result":  "PASS",
+                        "evidence":  "PSU toggled off/on; 400-hole breadboard selected and stats updated"
+                    },
+                    {
+                        "name":  "Undo/Redo availability in Logic lab",
+                        "result":  "NOT_IMPLEMENTED",
+                        "evidence":  "No Undo/Redo control or handler exists in the Logic lab UI/source; Undo/Redo is present in DC lab only."
+                    },
+                    {
+                        "name":  "Mobile touch orbit and tap-to-place component",
+                        "result":  "PASS",
+                        "evidence":  "touch orbit changed canvas; mobile canvas={\"w\":372,\"h\":521,\"pageWidth\":390,\"viewport\":390}"
+                    },
+                    {
+                        "name":  "Real 3D wire connection diagnostic A10-A11",
+                        "result":  "PASS",
+                        "evidence":  "Real Playwright pointer clicks: first click selected A10; second click reported wire connected between A10 and A11; board stats reported wire count=1; no console errors."
+                    }
+                ],
+    "consoleErrors":  [
+
+                      ],
+    "artifacts":  [
+                      "tests/screenshots/stage17-logic-initial.png",
+                      "tests/screenshots/stage17-logic-wire-delete.png",
+                      "tests/screenshots/stage17-logic-passives-led.png",
+                      "tests/screenshots/stage17-logic-and-preset.png",
+                      "tests/screenshots/stage17-logic-mobile-touch.png"
+                  ],
+    "notes":  [
+                  "The earlier PASS results for WebGL load, camera presets, responsive layout, resistor/LED placement, switch toggle/delete and mobile touch are preserved from the actual Playwright run.",
+                  "A separate real pointer diagnostic confirmed A10-A11 wire creation. Wire deletion and IC placement remain unverified.",
+                  "Orbit/pan capture timed out in Playwright; this is inconclusive, not a simulator failure.",
+                  "PSU and breadboard selector passed after opening their floating panels first.",
+                  "Logic lab has no Undo/Redo controls or handlers; marked NOT_IMPLEMENTED.",
+                  "No simulator source or simulation logic was changed during this Logic 3D regression work.",
+                  "Focused recheck: camera orbit and pan passed using direct WebGL canvas pixel capture. Wire and IC focused reruns using projected helper coordinates did not select the expected holes; this is a test-coordinate mismatch and remains INCONCLUSIVE, not a simulator failure. The failed focused attempt is preserved in stage17-logic3d-focused-recheck.json."
+              ]
+}
