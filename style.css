@@ -2832,3 +2832,21 @@ svg, .dc-icon { shape-rendering: geometricPrecision; }
 /* Logic lab camera rails: full length along the stage edges. */
 .camera-rail-horizontal { left:0!important; right:0!important; bottom:0!important; width:100%!important; height:8px!important; transform:none!important; }
 .camera-rail-vertical { top:0!important; bottom:0!important; right:0!important; height:100%!important; width:8px!important; transform:none!important; writing-mode:horizontal-tb!important; direction:ltr!important; -webkit-appearance:slider-vertical; appearance:slider-vertical; }
+
+
+/* Titanium Industrial finish: restricted to the Logic 3D viewport. */
+#tab-simulator .board-stage {
+  background: radial-gradient(ellipse at 50% 34%, #3b4650 0%, #252d35 56%, #141a20 100%);
+  border: 1px solid rgba(164, 178, 190, .62);
+  box-shadow: inset 0 1px 0 rgba(244, 248, 251, .12), inset 0 -18px 34px rgba(0, 0, 0, .22), 0 18px 42px rgba(0, 0, 0, .24);
+}
+#tab-simulator .camera-controls .btn {
+  color: #e8edf1;
+  background: linear-gradient(180deg, #47535d, #29333c);
+  border-color: #83909a;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), 0 3px 8px rgba(0, 0, 0, .22);
+}
+#tab-simulator .camera-controls .btn:hover {
+  background: linear-gradient(180deg, #596773, #35414b);
+  border-color: #b4c0c8;
+}
