@@ -4,10 +4,15 @@
   document.addEventListener('DOMContentLoaded', () => {
     // Two site-wide themes: dark and warm light.
     const themeButton=$('#themePickerTrigger'), themeMenu=$('#themePickerMenu');
-    const savedTheme=localStorage.getItem('logicLabTheme');
-    document.body.dataset.siteTheme=['dark','light'].includes(savedTheme)?savedTheme:'light';
+    let savedTheme = null;
+    try { savedTheme = localStorage.getItem('logicLabTheme'); } catch (_) {}
+    const initialTheme = ['dark','light'].includes(savedTheme)
+      ? savedTheme
+      : (document.documentElement.dataset.siteTheme || 'light');
+    document.documentElement.dataset.siteTheme = initialTheme;
+    document.body.dataset.siteTheme = initialTheme;
     themeButton?.addEventListener('click',()=>{const open=themeMenu.hidden;themeMenu.hidden=!open;themeButton.setAttribute('aria-expanded',String(open));});
-    $$('[data-theme-choice]').forEach(b=>b.addEventListener('click',()=>{document.body.dataset.siteTheme=b.dataset.themeChoice;localStorage.setItem('logicLabTheme',b.dataset.themeChoice);themeMenu.hidden=true;themeButton?.setAttribute('aria-expanded','false');}));
+    $$('[data-theme-choice]').forEach(b=>b.addEventListener('click',()=>{document.documentElement.dataset.siteTheme=b.dataset.themeChoice;document.body.dataset.siteTheme=b.dataset.themeChoice;localStorage.setItem('logicLabTheme',b.dataset.themeChoice);themeMenu.hidden=true;themeButton?.setAttribute('aria-expanded','false');}));
     document.addEventListener('click',e=>{if(!e.target.closest('#themePicker')){if(themeMenu)themeMenu.hidden=true;themeButton?.setAttribute('aria-expanded','false');}});
 
     // Catalog: switch between logic and DC component collections and search within the active collection.
@@ -90,32 +95,42 @@
       window.addEventListener('resize',()=>{if(activeAnchoredPanel&&!activeAnchoredPanel.hidden&&activeAnchorButton)placePanelBesideButton(activeAnchoredPanel,activeAnchorButton);});
       addRailButton('logicBreadboardBtn','انتخاب بردبورد','▦',bbPanel);
       addRailButton('logicPowerBtn','انتخاب منبع تغذیه','⏚',psuPanel);
-      addRailButton('logicWireColorBtn','تنظیمات ابزار','◉',wirePanel);
+      [['logicBreadboardBtn',bbPanel],['logicPowerBtn',psuPanel]].forEach(([id,panel])=>{const b=document.getElementById(id);b?.addEventListener('click',()=>{if(!panel.hidden)anchorPanel(panel,b);});});
+      const anchorPanel=(panel,anchor)=>{const s=stage.getBoundingClientRect(),a=anchor.getBoundingClientRect();const pw=panel.offsetWidth||300,ph=panel.offsetHeight||200;let left=a.right-s.left+10;if(left+pw>s.width-8)left=a.left-s.left-pw-10;left=Math.max(8,left);let top=a.top-s.top-6;top=Math.max(8,Math.min(top,s.height-ph-8));panel.style.left=left+'px';panel.style.right='auto';panel.style.top=top+'px';};
       const clear=$('#clearBoardBtn');
-      if(clear){const hint=document.createElement('button');hint.type='button';hint.id='instantGuideBtn';hint.className='instant-guide-btn';hint.textContent='✦ راهنمای لحظه‌ای';hint.title='راهنمای سریع وضعیت فعلی';palette.append(hint);hint.style.setProperty('--guide-glow-hue',String(Math.floor(Math.random()*360))+'deg');hint.addEventListener('click',()=>{const willOpen=statusPanel.hidden;[bbPanel,psuPanel,wirePanel,statusPanel].forEach(p=>p.hidden=true);if(willOpen){statusPanel.hidden=false;placePanelBesideButton(statusPanel,hint);activeAnchoredPanel=statusPanel;activeAnchorButton=hint;}else{activeAnchoredPanel=null;activeAnchorButton=null;}});}
+      // Wire and LED colors now open from their own tool buttons; no separate color button is needed.
       palette.addEventListener('click',e=>{
-        const tool=e.target.closest('.tool-btn:not(.logic-rail-action)');
-        if(!tool)return;
-        [bbPanel,psuPanel,statusPanel].forEach(p=>p.hidden=true);
-        $$('.logic-rail-action',palette).forEach(x=>x.classList.remove('active'));
-        wirePanel.hidden=false;
-        activeAnchoredPanel=wirePanel;activeAnchorButton=tool;
-        queueMicrotask(()=>{if(!wirePanel.hidden&&activeAnchorButton===tool)placePanelBesideButton(wirePanel,tool);});
-      },true);
+        const toolButton=e.target.closest('.tool-btn[data-tool]');
+        if(!toolButton)return;
+        const tool=toolButton.dataset.tool;
+        [bbPanel,psuPanel,wirePanel,statusPanel].forEach(panel=>panel.hidden=true);
+        $$('.logic-rail-action',palette).forEach(button=>button.classList.remove('active'));
+        if(tool==='wire'||tool==='led'){
+          const heading=wirePanel.querySelector('h3');
+          if(heading)heading.textContent=tool==='led'?'انتخاب رنگ LED':'انتخاب رنگ سیم رابط';
+          wirePanel.hidden=false;anchorPanel(wirePanel,toolButton);
+        }
+        if(tool==='ic'||tool==='resistor'){
+          const heading=wirePanel.querySelector('h3');
+          if(heading)heading.textContent=tool==='ic'?'انتخاب آی‌سی (سری 74xx)':'مقدار مقاومت';
+          wirePanel.hidden=false;anchorPanel(wirePanel,toolButton);
+        }
+      });
+      if(clear){const hint=document.createElement('button');hint.type='button';hint.id='instantGuideBtn';hint.className='instant-guide-btn';hint.textContent='✦ راهنمای لحظه‌ای';hint.title='راهنمای سریع وضعیت فعلی';clear.parentElement.append(hint);hint.style.setProperty('--guide-glow-hue',String(Math.floor(Math.random()*360))+'deg');hint.addEventListener('click',()=>{const willOpen=statusPanel.hidden;[bbPanel,psuPanel,wirePanel,statusPanel].forEach(p=>p.hidden=true);statusPanel.hidden=!willOpen;});}
       const toolDrawer=document.querySelector('#toolDrawer'),cameraControls=document.querySelector('#cameraControls');
       if(toolDrawer&&cameraControls){const separator=document.createElement('div');separator.className='drawer-separator';toolDrawer.insertBefore(separator,cameraControls);}
       const toolbar=document.querySelector('#tab-simulator .workspace-toolbar');
-      if(toolbar){const status=document.createElement('div');status.className='logic-status-inline';status.setAttribute('aria-label','اطلاعات زنده بردبرد');const legend=toolbar.querySelector('.legend'),stats=toolbar.querySelector('#boardStats'),help=toolbar.querySelector('[data-help-open="simulator"]'),alert=document.querySelector('#alertBanner');if(legend)status.append(legend);if(stats)status.append(stats);if(help)status.append(help);if(alert)status.append(alert);document.querySelector('#tab-simulator .ribbon-bar')?.append(status);toolbar.remove();document.querySelector('#tab-simulator .bottom-bar')?.remove();}
+      if(toolbar){const alert=document.querySelector('#alertBanner');const stage=document.querySelector('#boardStage');if(alert&&stage){alert.classList.add('board-alert-overlay');stage.append(alert);}toolbar.remove();document.querySelector('#tab-simulator .bottom-bar')?.remove();}
       stage.addEventListener('click',e=>{if(e.target.closest('.logic-float-panel')||e.target.closest('.logic-rail-action'))return; if(!e.target.closest('.tool-palette'))[bbPanel,psuPanel,wirePanel,statusPanel].forEach(p=>p.hidden=true);});
       document.addEventListener('keydown',e=>{if(e.key==='Escape'){[bbPanel,psuPanel,wirePanel,statusPanel].forEach(p=>p.hidden=true);$$('.logic-rail-action',palette).forEach(x=>x.classList.remove('active'));activeAnchoredPanel=null;activeAnchorButton=null;}});
     }
   });
 })();
 
-// Align header controls in RTL reading order: theme to the right of the tabs, catalog and help to their left.
+// Keep the theme control on the Welcome screen; align only the remaining header controls.
 document.addEventListener('DOMContentLoaded',()=>{
  const nav=document.querySelector('.main-tabs');
- if(nav){const theme=document.querySelector('#themePicker'),logic=nav.querySelector('[data-tab="simulator"]'),dc=nav.querySelector('[data-tab="dc"]'),catalog=nav.querySelector('[data-tab="catalog"]'),help=nav.querySelector('.header-help-btn');if(theme&&logic)nav.insertBefore(theme,logic);if(dc&&catalog)nav.insertBefore(catalog,dc.nextSibling);if(help)nav.append(help);}
+ if(nav){const dc=nav.querySelector('[data-tab="dc"]'),catalog=nav.querySelector('[data-tab="catalog"]'),help=nav.querySelector('.header-help-btn');if(dc&&catalog)nav.insertBefore(catalog,dc.nextSibling);if(help)nav.append(help);}
  // Reflow the existing DC inspector API into three readable columns after every selection change.
  const box=document.getElementById('dcInspector');
  if(box){const organize=()=>{

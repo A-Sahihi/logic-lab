@@ -309,6 +309,7 @@ const nextId = (p) => `${p}-${uidCounter++}`;
 // Three.js Scene Globals
 // ============================================================
 let scene, camera, renderer, controls, raycaster, pointer;
+let simRenderCount = 0;
 let boardGroup, holesMesh, componentsGroup;
 let simRaf = 0, simActive = false;
 let psuVccJackPos = new THREE.Vector3(-10, 0.8, -5.5);
@@ -318,9 +319,22 @@ const PITCH = 0.55; // Spacing between breadboard holes in 3D units
 document.addEventListener('DOMContentLoaded', () => {
   initTabManager();
   initSidebarControls();
+  initRibbonCollapse();
   initSidebarCardToggles();
   initViewportDrawers();
   init3DScene();
+  window.logicLabTestAPI = { cameraPose: () => camera.position.toArray(), renderStats: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries }), renderCount: () => simRenderCount, contextLost: () => renderer.getContext().isContextLost(), panBy: panCamera };
+  Object.assign(window.logicLabTestAPI, { recordHistory, undoBoard, redoBoard, boardState: () => state });
+  document.getElementById('logicUndoBtn')?.addEventListener('click', undoBoard);
+  document.getElementById('logicRedoBtn')?.addEventListener('click', redoBoard);
+  document.addEventListener('keydown', (e) => {
+    if (!document.getElementById('tab-simulator')?.classList.contains('active')) return;
+    const t = e.target;
+    if (t?.closest?.('input,select,textarea') || t?.isContentEditable) return;
+    const k = e.key.toLowerCase();
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && k === 'z') { e.preventDefault(); undoBoard(); }
+    else if (((e.ctrlKey || e.metaKey) && k === 'y') || ((e.ctrlKey || e.metaKey) && e.shiftKey && k === 'z')) { e.preventDefault(); redoBoard(); }
+  });
   build3DBreadboard();
   renderSubOptions();
   updateSimulation();
@@ -421,7 +435,7 @@ function initSidebarControls() {
   });
 
   document.getElementById('clearBoardBtn').addEventListener('click', () => {
-    clearBoardData();
+    recordHistory(() => clearBoardData());
     updateSimulation();
     setStatus('تمام قطعات و سیم‌ها از روی بردبرد سه‌بعدی پاک شدند.');
   });
@@ -441,33 +455,29 @@ function initSidebarControls() {
   initCameraRails();
 }
 
-// Scrollbar-style pan rails. Each rail is a real position indicator:
-// the thumb stays where the user leaves it (no snap-back), its centre (50) is the
-// home view, and the view offset follows the thumb. Left-drag on the canvas rotates.
-const RAIL_CENTER = 50;
-const RAIL_PAN_SPAN = 6; // pan strength at full thumb travel (scaled by camera distance)
-const railPan = { x: 0, y: 0 }; // normalised -1..1 offset of each rail
-
+// Absolute-position pan rails: camera movement follows thumb position without accumulated drag drift.
+const RAIL_CENTER = 50; const RAIL_PAN_SPAN = 6; const railPan = { x: 0, y: 0 };
 function initCameraRails() {
-  const horizontal = document.getElementById('cameraPanHorizontal');
-  const vertical = document.getElementById('cameraPanVertical');
-  const bindRail = (rail, axis) => {
-    if (!rail) return;
-    const key = axis === 'horizontal' ? 'x' : 'y';
-    rail.addEventListener('input', () => {
-      const next = (Number(rail.value) - RAIL_CENTER) / RAIL_CENTER;
-      const delta = next - railPan[key];
-      railPan[key] = next;
-      if (Math.abs(delta) < 1e-6) return;
-      // Horizontal: thumb right -> view moves right. Vertical: thumb up -> view moves up.
-      if (axis === 'horizontal') panCamera(delta * RAIL_PAN_SPAN, 0);
-      else panCamera(0, delta * RAIL_PAN_SPAN);
-      // Rail input is a direct positional command, not an orbit animation.
-      // Render synchronously so the viewport follows the thumb without damping lag.
-    });
-  };
-  bindRail(horizontal, 'horizontal');
-  bindRail(vertical, 'vertical');
+ const horizontal=document.getElementById('cameraPanHorizontal'), vertical=document.getElementById('cameraPanVertical');
+ const bindRail=(rail,axis)=>{if(!rail)return;const key=axis==='horizontal'?'x':'y';rail.addEventListener('input',()=>{const next=(Number(rail.value)-RAIL_CENTER)/RAIL_CENTER;const delta=next-railPan[key];railPan[key]=next;if(Math.abs(delta)<1e-6)return;if(axis==='horizontal')panCamera(delta*RAIL_PAN_SPAN,0);else panCamera(0,delta*RAIL_PAN_SPAN);});};
+ bindRail(horizontal,'horizontal');bindRail(vertical,'vertical');
+}
+function resetCameraRails(){railPan.x=0;railPan.y=0;['cameraPanHorizontal','cameraPanVertical'].forEach(id=>{const rail=document.getElementById(id);if(rail)rail.value=String(RAIL_CENTER);});}
+
+function initRibbonCollapse() {
+  const ribbon = document.querySelector('#tab-simulator .ribbon-bar');
+  if (!ribbon || ribbon.querySelector('.ribbon-collapse-toggle')) return;
+  const button = document.createElement('button');
+  button.type = 'button'; button.className = 'ribbon-collapse-toggle';
+  button.setAttribute('aria-controls', 'tab-simulator-ribbon-content');
+  button.setAttribute('aria-expanded', 'true');
+  button.setAttribute('aria-label', 'Collapse toolbar'); button.title = button.getAttribute('aria-label');
+  button.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 10l5-5 5 5"/></svg>';
+  const content = document.createElement('div'); content.className = 'ribbon-collapse-content'; content.id = 'tab-simulator-ribbon-content';
+  [...ribbon.children].forEach(child => content.appendChild(child)); ribbon.append(content, button);
+  let open = true; try { open = localStorage.getItem('logicLabRibbonOpen') !== 'false'; } catch (_) {}
+  const apply = () => { ribbon.classList.toggle('is-collapsed', !open); button.setAttribute('aria-expanded', String(open)); button.setAttribute('aria-label', open ? 'Collapse toolbar' : 'Expand toolbar'); button.title = button.getAttribute('aria-label'); button.querySelector('svg').style.transform = open ? 'none' : 'rotate(180deg)'; };
+  apply(); button.addEventListener('click', () => { open = !open; try { localStorage.setItem('logicLabRibbonOpen', String(open)); } catch (_) {} apply(); });
 }
 
 function resetCameraRails() {
@@ -547,24 +557,13 @@ function initViewportDrawers() {
 }
 
 function panCamera(horizontal, vertical) {
-  const distance = camera.position.distanceTo(controls.target);
-  const forward = new THREE.Vector3();
-  camera.getWorldDirection(forward);
-  const right = new THREE.Vector3().crossVectors(forward, new THREE.Vector3(0, 1, 0)).normalize();
-  if (right.lengthSq() < 0.001) right.set(1, 0, 0);
-  const screenUp = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), right).normalize();
-  const movement = right.multiplyScalar(horizontal * distance * 0.09)
-    .add(screenUp.multiplyScalar(vertical * distance * 0.09));
-  camera.position.add(movement);
-  controls.target.add(movement);
-  // Clear any leftover OrbitControls damping before applying a rail pan. Otherwise
-  // residual orbit deltas are replayed on top of every range-input event, making the
-  // viewport trail behind the thumb and causing repeated depth/shadow re-sampling.
-  const dampingWasEnabled = controls.enableDamping;
-  controls.enableDamping = false;
-  controls.update();
-  controls.enableDamping = dampingWasEnabled;
-  renderSimOnce();
+ const distance=camera.position.distanceTo(controls.target),forward=new THREE.Vector3();camera.getWorldDirection(forward);
+ const right=new THREE.Vector3().crossVectors(forward,new THREE.Vector3(0,1,0)).normalize();if(right.lengthSq()<0.001)right.set(1,0,0);
+ const screenUp=new THREE.Vector3().crossVectors(new THREE.Vector3(0,1,0),right).normalize();
+ const movement=right.multiplyScalar(horizontal*distance*0.025).add(screenUp.multiplyScalar(vertical*distance*0.025));
+ camera.position.add(movement);controls.target.add(movement);
+ // Direct rail movement must not inherit residual OrbitControls damping.
+ const dampingWasEnabled=controls.enableDamping;controls.enableDamping=false;controls.update();controls.enableDamping=dampingWasEnabled;renderSimOnce();
 }
 
 function zoomCamera(factor) {
@@ -577,16 +576,11 @@ function zoomCamera(factor) {
   offset.setLength(nextDist);
   camera.position.copy(controls.target).add(offset);
   controls.update();
+  renderSimOnce();
   animate();
 }
 
-function setCameraView(x, y, z) {
-  camera.position.set(x, y, z);
-  controls.target.set(0, 0, 0);
-  controls.update();
-  resetCameraRails();
-  animate();
-}
+function setCameraView(x,y,z){camera.position.set(x,y,z);controls.target.set(0,0,0);controls.update();resetCameraRails();renderSimOnce();animate();}
 
 function updatePsuDisplay() {
   document.getElementById('psuVoltageText').textContent = `${state.psuVoltage.toFixed(1)}V`;
@@ -710,28 +704,30 @@ function init3DScene() {
   scene = new THREE.Scene();
   scene.background = new THREE.Color('#090e1a');
 
-  // Near plane kept well away from zero: a tiny near value wastes depth precision
-  // and makes the nearly-coplanar board layers shimmer while the view moves.
-  camera = new THREE.PerspectiveCamera(42, stage.clientWidth / stage.clientHeight, 0.5, 400);
+  camera = new THREE.PerspectiveCamera(42, stage.clientWidth / stage.clientHeight, 0.05, 1000000);
   camera.position.set(0, 14, 15);
 
-  // Logarithmic depth removes the remaining z-fighting between the stacked board layers
-  // (holes, rail stripes, ravine) that showed up as shimmer when the view moved.
   renderer = new THREE.WebGLRenderer({ canvas, antialias: true, logarithmicDepthBuffer: true });
   renderer.setSize(stage.clientWidth, stage.clientHeight);
-  renderer.setPixelRatio(getPBRPixelRatio("auto", window.devicePixelRatio, 2));
-  configurePBRRenderer(renderer, { exposure: 1.12, shadowType: "hard" });
+  renderer.setPixelRatio(2);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
 
   controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
   controls.maxPolarAngle = Math.PI / 2 - 0.06;
-  controls.minDistance = 6;
-  controls.maxDistance = 160;
+  controls.minDistance = 0.5;
+  controls.maxDistance = Infinity;
   controls.screenSpacePanning = true;
-  // Left-drag rotates the view. Middle wheel/button zooms, right-drag is left free
-  // (panning is handled by the two scrollbar-style rails only).
   controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: null };
+  // Orbiting does not change the scene, so skip the shadow pass for those frames and render at
+  // pixel ratio 1 while the gesture lasts; full quality returns when it ends.
+  let restorePixelRatio = null;
+  controls.addEventListener('change', () => { if (!renderer) return; renderer.shadowMap.autoUpdate = false; renderSimOnce(); renderer.shadowMap.autoUpdate = true; });
+  controls.addEventListener('start', () => { if (renderer && restorePixelRatio === null) { restorePixelRatio = renderer.getPixelRatio(); renderer.setPixelRatio(1); } });
+  controls.addEventListener('end', () => { if (renderer && restorePixelRatio !== null) { renderer.setPixelRatio(restorePixelRatio); restorePixelRatio = null; renderSimOnce(); } });
+  // Mouse drag rotates the scene; touch gestures are handled by OrbitControls.
   controls.touches.ONE = THREE.TOUCH.ROTATE;
   controls.touches.TWO = THREE.TOUCH.DOLLY_PAN;
   // OrbitControls fires 'change' whenever a drag, wheel or rail move changes the camera.
@@ -751,8 +747,8 @@ function init3DScene() {
 
   const dirLight = studioLights.key;
   dirLight.position.set(10, 22, 14);
-  // Shadow acne: without a bias the shadow map leaves striped/noisy patches on the board's
-  // side faces that crawl as the camera moves. A small bias + normalBias removes them.
+  dirLight.castShadow = true;
+  dirLight.shadow.mapSize.set(2048, 2048);
   dirLight.shadow.bias = -0.0008;
   dirLight.shadow.normalBias = 0.03;
   dirLight.shadow.camera.left = -25;
@@ -761,20 +757,34 @@ function init3DScene() {
   dirLight.shadow.camera.bottom = -15;
   scene.add(dirLight);
 
-  const fillLight = studioLights.fill;
-  fillLight.position.set(-16, 10, -12);
-  scene.add(fillLight);
-
-  // Shared brushed-titanium surface and physically based material used by both labs.
-  const titaniumTexture = createBrushedTitaniumTexture(renderer, { repeatX: 2, repeatY: 1 });
-  const benchGeo = new RoundedBoxGeometry(84, .9, 68, 8, .32);
-  const benchMat = createBrushedTitaniumMaterial(titaniumTexture, { color: 0xd1d7dc, metalness: 0.82, roughness: 0.34, envMapIntensity: 1.15, clearcoat: 0.22 });
+  // Shared Sahihi workbench: warm rounded timber surface, matching the DC lab.
+  const woodCanvas = document.createElement('canvas');
+  woodCanvas.width = 512; woodCanvas.height = 512;
+  const woodContext = woodCanvas.getContext('2d');
+  woodContext.fillStyle = '#b18a62'; woodContext.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 950; i++) {
+    const y = Math.random() * 512;
+    woodContext.strokeStyle = i % 7 === 0 ? 'rgba(255,230,196,.24)' : 'rgba(72,48,28,.055)';
+    woodContext.lineWidth = Math.random() * 1.4 + .25;
+    woodContext.beginPath();
+    woodContext.moveTo(0, y);
+    woodContext.bezierCurveTo(140, y + Math.random() * 5 - 2, 340, y + Math.random() * 5 - 2, 512, y + Math.random() * 5 - 2);
+    woodContext.stroke();
+  }
+  const benchWood = new THREE.CanvasTexture(woodCanvas);
+  benchWood.colorSpace = THREE.SRGBColorSpace;
+  benchWood.wrapS = benchWood.wrapT = THREE.RepeatWrapping;
+  benchWood.repeat.set(4667, 5867);
+  benchWood.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  const benchGeo = new THREE.PlaneGeometry(400000, 400000);
+  const benchMat = new THREE.MeshStandardMaterial({ color: 0xb58a61, map: benchWood, roughness: .48, metalness: .015, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
   const bench = new THREE.Mesh(benchGeo, benchMat);
-  // Bench top sits 5 cm below the board base (y=0). Before, both top faces were at y=0,
-  // so they fought for the same pixels (z-fighting = the shimmer when orbiting).
-  bench.position.y = -.5;
-  bench.castShadow = true;
-  bench.receiveShadow = true;
+  bench.rotation.x = -Math.PI / 2;
+  // Sit well below the parts and never receive shadows: moving a part changes the
+  // shadow map, and a desk that receives it shows the flicker as speckle on the wood.
+  bench.position.y = -1.5;
+  bench.castShadow = false;
+  bench.receiveShadow = false;
   scene.add(bench);
 
   const gridHelper = new THREE.GridHelper(84, 42, 0x74604f, 0x59483d);
@@ -815,12 +825,14 @@ function onWindowResize() {
   if (!stage || !renderer || !camera || stage.clientWidth === 0) return;
   camera.aspect = stage.clientWidth / stage.clientHeight;
   camera.updateProjectionMatrix();
-  renderer.setPixelRatio(getPBRPixelRatio("auto", window.devicePixelRatio, 2));
+  renderer.setPixelRatio(2);
   renderer.setSize(stage.clientWidth, stage.clientHeight);
+  // Resizing clears the canvas buffer; redraw so the board does not stay blank.
+  if (simActive) renderSimOnce();
 }
 
 function renderSimOnce() {
-  if (simActive && renderer && scene && camera) renderer.render(scene, camera);
+  if (simActive && renderer && scene && camera) { renderer.render(scene, camera); simRenderCount++; }
 }
 
 function animate() {
@@ -922,8 +934,6 @@ function build3DBreadboard() {
         new THREE.BoxGeometry(boardWidth - 1.2, 0.02, 0.08),
         new THREE.MeshBasicMaterial({ color: colorHex })
       );
-      // Keep the stripe fully above the board's top plane; the previous -0.005
-      // lower edge intersected the body surface and could shimmer during camera pans.
       stripe.position.set(0, 0.02, z);
       boardGroup.add(stripe);
     };
@@ -978,20 +988,14 @@ function build3DBreadboard() {
   // 3D Lab Power Supply Unit sitting behind the breadboard
   build3DPowerSupply(boardDepth);
 
-  // The board is a clean, matte work surface. Self-shadowing across its dense,
-  // nearly coplanar hole/rail geometry produced crawling shadow acne while panning.
-  // Keep shadows on the surrounding bench, but never cast/receive them on board meshes.
-  boardGroup.traverse((object) => {
-    if (!object.isMesh) return;
-    object.castShadow = false;
-    object.receiveShadow = false;
-  });
+  // Disable dense board self-shadowing to avoid crawling shadow acne during pans.
+  boardGroup.traverse((object) => { if (object.isMesh) { object.castShadow = false; object.receiveShadow = false; } });
 
   // Scale the initial camera distance for both compact and extra-wide boards.
   const verticalHalfFov = THREE.MathUtils.degToRad(camera.fov / 2);
   const fitDistance = Math.max(boardWidth, 84) / (2 * Math.tan(verticalHalfFov) * Math.max(camera.aspect, 0.45));
   const cameraDistance = Math.max(14, fitDistance * 1.12);
-  controls.maxDistance = Math.max(150, boardWidth * 3.2);
+  controls.maxDistance = Infinity;
   setCameraView(0, cameraDistance * 0.62, cameraDistance * 0.78);
 }
 
@@ -1110,11 +1114,13 @@ function onCanvasClick(e) {
     if (obj && obj.userData?.kind) {
       const { kind, id } = obj.userData;
       if (state.activeTool === 'delete') {
-        if (kind === 'wire') state.wires = state.wires.filter(x => x.id !== id);
-        if (kind === 'ic') state.ics = state.ics.filter(x => x.id !== id);
-        if (kind === 'led') state.leds = state.leds.filter(x => x.id !== id);
-        if (kind === 'resistor') state.resistors = state.resistors.filter(x => x.id !== id);
-        if (kind === 'switch') state.switches = state.switches.filter(x => x.id !== id);
+        recordHistory(() => {
+          if (kind === 'wire') state.wires = state.wires.filter(x => x.id !== id);
+          if (kind === 'ic') state.ics = state.ics.filter(x => x.id !== id);
+          if (kind === 'led') state.leds = state.leds.filter(x => x.id !== id);
+          if (kind === 'resistor') state.resistors = state.resistors.filter(x => x.id !== id);
+          if (kind === 'switch') state.switches = state.switches.filter(x => x.id !== id);
+        });
         updateSimulation();
         return;
       }
@@ -1145,6 +1151,10 @@ function onCanvasClick(e) {
 }
 
 function handleHoleClick(holeId) {
+  recordHistory(() => handleHoleClickRaw(holeId));
+}
+
+function handleHoleClickRaw(holeId) {
   // 1. PSU Alligator Clips
   if (state.pendingPsuTerminal) {
     if (state.pendingPsuTerminal === 'vcc') {
@@ -1236,6 +1246,57 @@ function handleHoleClick(holeId) {
   }
 }
 
+// ============================================================
+// Undo / redo for board edits (snapshot of placed parts and wires)
+// ============================================================
+const HISTORY_KEYS = ['wires', 'switches', 'leds', 'resistors', 'ics', 'psuVccHole', 'psuGndHole', 'psuOn', 'psuVoltage'];
+const undoStack = [];
+const redoStack = [];
+const snapshotBoard = () => JSON.stringify(HISTORY_KEYS.reduce((o, k) => { o[k] = state[k]; return o; }, {}));
+function restoreBoard(snap) {
+  const data = JSON.parse(snap);
+  HISTORY_KEYS.forEach(k => { state[k] = data[k]; });
+  state.pendingStartHole = null;
+  state.pendingPsuTerminal = null;
+}
+function refreshBoardUI() {
+  render3DComponents();
+  updateSimulation();
+  updatePsuDisplay();
+  updatePsuTerminalButtons();
+  updateUndoButtons();
+}
+function updateUndoButtons() {
+  const u = document.getElementById('logicUndoBtn');
+  const r = document.getElementById('logicRedoBtn');
+  if (u) u.disabled = undoStack.length === 0;
+  if (r) r.disabled = redoStack.length === 0;
+}
+// Runs an edit and records one undo step only if the board actually changed.
+function recordHistory(mutator) {
+  const before = snapshotBoard();
+  const result = mutator();
+  if (snapshotBoard() !== before) {
+    undoStack.push(before);
+    if (undoStack.length > 100) undoStack.shift();
+    redoStack.length = 0;
+  }
+  updateUndoButtons();
+  return result;
+}
+function undoBoard() {
+  if (!undoStack.length) return;
+  redoStack.push(snapshotBoard());
+  restoreBoard(undoStack.pop());
+  refreshBoardUI();
+}
+function redoBoard() {
+  if (!redoStack.length) return;
+  undoStack.push(snapshotBoard());
+  restoreBoard(redoStack.pop());
+  refreshBoardUI();
+}
+
 function clearBoardData() {
   state.wires = [];
   state.switches = [];
@@ -1301,6 +1362,7 @@ function evalGate(type, inputs) {
 }
 
 function updateSimulation() {
+  if (renderer?.shadowMap) renderer.shadowMap.needsUpdate = true;
   const { find } = buildConnectedGroups();
   const groupState = new Map();
   const alerts = [];
@@ -1394,8 +1456,11 @@ function updateSimulation() {
 
   const cfg = getBoardConfig();
   const compCount = state.ics.length + state.leds.length + state.resistors.length + state.switches.length;
-  document.getElementById('boardStats').textContent =
-    `سوراخ‌ها: ${cfg.totalHoles} | قطعات: ${compCount} | سیم‌ها: ${state.wires.length}`;
+  const boardStats = document.getElementById('boardStats');
+  if (boardStats) {
+    boardStats.textContent =
+      `سوراخ‌ها: ${cfg.totalHoles} | قطعات: ${compCount} | سیم‌ها: ${state.wires.length}`;
+  }
 
   updateHoleColors();
   render3DComponents();
@@ -1703,6 +1768,10 @@ function createIcLabelTexture(code) {
 // Preset Lab Circuits
 // ============================================================
 function loadPreset(name) {
+  recordHistory(() => loadPresetRaw(name));
+}
+
+function loadPresetRaw(name) {
   if (state.boardType === '170') {
     state.boardType = '830';
     document.getElementById('breadboardType').value = '830';

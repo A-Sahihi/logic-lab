@@ -650,7 +650,7 @@ import { createDCView3D } from "./dc-view3d.js";
       const p={x:selected.x,y:selected.y+labelOffset};
       textEl(g,p.x,p.y,selected.id,{class:"dc-label",fill:"#fff","font-size":13,"text-anchor":"middle",stroke:"#201710","stroke-width":3,"paint-order":"stroke"});
     }
-    $("dcZoomLabel").textContent=Math.round(state.zoom*100)+"%";
+    const zoomLabel=$("dcZoomLabel");if(zoomLabel)zoomLabel.textContent=Math.round(state.zoom*100)+"%";
     $("dcComponentCount").textContent=String(state.components.length);
     $("dcWireCount").textContent=String(state.wires.length);
     renderMeterStatus();
@@ -700,6 +700,7 @@ import { createDCView3D } from "./dc-view3d.js";
     box.innerHTML=`<h2>مولتی‌متر ${meter.model}</h2>
       <div class="dc-field"><label for="dcMeterMode">حالت اندازه‌گیری</label><select id="dcMeterMode">${modeOptions}</select></div>
       <div class="dc-field"><label for="dcMeterRange">رنج دستی</label><select id="dcMeterRange">${rangeOptions||'<option value="">بدون رنج</option>'}</select></div>
+      <div class="dc-field"><label for="dcMeterLay">چیدمان مولتی‌متر</label><select id="dcMeterLay"><option value="upright" ${meter.lay!=="flat"?"selected":""}>عمودی (ایستاده)</option><option value="flat" ${meter.lay==="flat"?"selected":""}>افقی (خوابیده)</option></select></div>
       <div class="dc-spec-grid">
         <div class="dc-spec"><small>وضعیت نمایشگر</small><strong>${meter.powered?"روشن":"خاموش"}</strong></div>
         <div class="dc-spec"><small>وضعیت Hold</small><strong>${meter.hold?"فعال":"غیرفعال"}</strong></div>
@@ -723,6 +724,7 @@ import { createDCView3D } from "./dc-view3d.js";
       meter.hold=false;meter.holdSnapshot=null;
       solveAndRender();
     });
+    $("dcMeterLay").addEventListener("change",event=>{pushHistory();meter.lay=event.target.value;solveAndRender();});
     $("dcMeterRange").addEventListener("change",event=>{
       if(!event.target.value)return;
       pushHistory();meter.range=event.target.value;solveAndRender();
@@ -964,6 +966,7 @@ import { createDCView3D } from "./dc-view3d.js";
     if(activeDrag?.kind==="palette")return;
     pointers.delete(event.pointerId);
     if(pinchStart && pointers.size<2)pinchStart=null;
+    if(activeDrag?.kind==="component"&&Math.hypot(event.clientX-activeDrag.startClientX,event.clientY-activeDrag.startClientY)<4)window.dispatchEvent(new CustomEvent("dc:component-clicked",{detail:{id:activeDrag.id}}));
     if(activeDrag?.kind==="component"&&activeDrag.historyPushed){solveAndRender();}
     activeDrag=null;
   });

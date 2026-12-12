@@ -8,18 +8,34 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=UnifrakturMaguntia&family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <meta name="theme-color" content="#0f172a" />
+  <script>
+    // Set the theme on the root before stylesheets are evaluated.
+    try {
+      const initialTheme = localStorage.getItem('logicLabTheme');
+      document.documentElement.dataset.siteTheme = ['dark', 'light'].includes(initialTheme) ? initialTheme : 'light';
+    } catch (_) {
+      document.documentElement.dataset.siteTheme = 'light';
+    }
+  </script>
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="dc/dc-lab.css" />
+  <link rel="stylesheet" href="glass-theme.css" />
+  <link rel="stylesheet" href="music-player.css" />
+  <link rel="stylesheet" href="motion.css" />
+  <link rel="stylesheet" href="fullscreen-fill.css" />
   <link rel="stylesheet" href="help.css" />
   <link rel="icon" href="data:,">
 </head>
-<body>
+<body><script>document.body.dataset.siteTheme = document.documentElement.dataset.siteTheme || 'light';</script>
   <div class="welcome-gate" id="welcomeGate" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
-    <video class="welcome-background-video" id="welcomeBackgroundVideo" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>
-    <span class="welcome-blob welcome-blob-a" aria-hidden="true"></span>
-    <span class="welcome-blob welcome-blob-b" aria-hidden="true"></span>
+    <video class="welcome-background-video" id="welcomeBackgroundVideo" muted autoplay loop playsinline preload="auto" aria-hidden="true"></video>
+    <div class="welcome-video-shade" aria-hidden="true"></div>
     <div class="welcome-card">
-      <img class="welcome-logo" src="assets/logo-sahihi.jpg" alt="لوگوی آزمایشگاه مجازی مدار منطقی" />
+      <div class="welcome-logo-frame" aria-hidden="true">
+        <span class="welcome-logo-orbit welcome-logo-orbit-a"></span>
+        <span class="welcome-logo-orbit welcome-logo-orbit-b"></span>
+        <img class="welcome-logo" src="assets/welcome-logo-new.png" alt="لوگوی سه‌بعدی Sahihi" />
+      </div>
       <h1 id="welcomeTitle">آزمایشگاه مجازی مدار منطقی</h1>
       <p class="welcome-desc">شبیه‌ساز بردبرد، کاتالوگ قطعات و آزمایشگاه مدار الکتریکی سه‌بعدی</p>
       <button type="button" class="welcome-enter" id="welcomeEnter">ورود به سایت</button>
@@ -37,35 +53,20 @@
       </button>
       <button class="tab-btn" data-tab="dc" role="tab" aria-selected="false">آزمایشگاه مدار الکتریکی</button>
       <button class="header-help-btn" type="button" data-help-open="start">راهنما</button>
-      <div class="theme-picker" id="themePicker"><button class="theme-picker-trigger" id="themePickerTrigger" type="button" aria-expanded="false" aria-controls="themePickerMenu">◐ تم</button><div class="theme-picker-menu" id="themePickerMenu" hidden role="group" aria-label="انتخاب پوسته سایت"><button type="button" data-theme-choice="dark">تاریک</button><button type="button" data-theme-choice="light">روشن</button></div></div>
     </nav>
 
+    <div class="theme-picker" id="themePicker">
+      <button class="theme-picker-trigger" id="themePickerTrigger" type="button" aria-expanded="false" aria-label="Change site theme" aria-controls="themePickerMenu">&#9680;</button>
+      <div class="theme-picker-menu" id="themePickerMenu" hidden role="group" aria-label="Theme options">
+        <button type="button" data-theme-choice="dark">Dark</button>
+        <button type="button" data-theme-choice="light">Light</button>
+      </div>
+    </div>
   </header>
   <main class="app-shell">
     <!-- TAB 1: INTERACTIVE SIMULATOR -->
     <section id="tab-simulator" class="tab-panel active dock-top" role="tabpanel" aria-labelledby="tab-trigger-simulator">
-<div class="ribbon-bar" role="toolbar" aria-label="فرمان‌های اصلی آزمایشگاه">
-    <div class="ribbon-group">
-      <span class="ribbon-group-title">مدارهای آماده</span>
-      <div class="topbar-actions">
-        <select id="presetSelect" class="select-control" title="مدارهای آماده">
-          <option value="">-- بارگذاری مدار نمونه --</option>
-          <option value="and_gate">آزمایش گیت AND (آی‌سی 7408)</option>
-          <option value="not_gate">آزمایش گیت NOT (آی‌سی 7404)</option>
-          <option value="nand_gate">آزمایش گیت NAND (آی‌سی 7400)</option>
-        </select>
-      </div>
-    </div>
-    <div class="ribbon-group">
-      <span class="ribbon-group-title">مدیریت برد</span>
-      <div class="topbar-actions">
-        <button id="clearBoardBtn" class="btn btn-danger-outline">پاک کردن برد</button>
-      </div>
-    </div>
-  </div>
-
-
-      <aside class="sidebar">
+<aside class="sidebar">
         <div class="panel-card">
           <div class="panel-header">
             <h2>۱. منبع تغذیه و بردبرد</h2>
@@ -168,6 +169,17 @@
             </div>
             <div class="drawer-section-label">نمای دوربین</div>
 <div class="camera-controls" id="cameraControls" aria-label="حالت‌های دوربین"><button class="btn btn-sm" id="camIsoBtn" title="نمای سه‌بعدی">3D</button><button class="btn btn-sm" id="camTopBtn" title="نمای بالا">بالا</button><button class="btn btn-sm" id="camSideBtn" title="نمای زاویه‌دار">زاویه</button><button class="btn btn-sm" id="camZoomInBtn" title="بزرگ‌نمایی" aria-label="بزرگ‌نمایی">＋</button><button class="btn btn-sm" id="camZoomOutBtn" title="کوچک‌نمایی" aria-label="کوچک‌نمایی">－</button></div>
+            <div class="drawer-board-label">مدارهای آماده و برد</div>
+            <div class="drawer-board-actions">
+              <select id="presetSelect" class="select-control" title="مدارهای آماده" aria-label="مدارهای آماده">
+          <option value="">-- بارگذاری مدار نمونه --</option>
+          <option value="and_gate">آزمایش گیت AND (آی‌سی 7408)</option>
+          <option value="not_gate">آزمایش گیت NOT (آی‌سی 7404)</option>
+          <option value="nand_gate">آزمایش گیت NAND (آی‌سی 7400)</option>
+        </select>
+              <div class="drawer-history-row"><button id="logicUndoBtn" class="btn btn-sm" title="واگرد (Ctrl+Z)" disabled>↶ واگرد</button><button id="logicRedoBtn" class="btn btn-sm" title="ازنو (Ctrl+Y)" disabled>↷ ازنو</button></div>
+              <button id="clearBoardBtn" class="btn btn-danger-outline" title="پاک کردن برد">پاک کردن برد</button>
+            </div>
           </div>
           <div class="camera-rails" aria-label="کشوهای جابه‌جایی نمای سه‌بعدی">
             <input id="cameraPanHorizontal" class="camera-rail camera-rail-horizontal" type="range" min="0" max="100" value="50" aria-label="کشیدن دوربین به چپ و راست" title="برای جابه‌جایی چپ و راست بکشید">
@@ -202,9 +214,9 @@
           </nav>
           <div class="dc-ribbon-pages">
             <section class="dc-ribbon-page is-active" role="tabpanel" data-dc-ribbon-page="home">
-
+              <div class="dc-ribbon-group"><div class="dc-ribbon-group-body" data-dc-slot="edit"></div><span>ویرایش</span></div>
               <div class="dc-ribbon-group"><div class="dc-ribbon-group-body" data-dc-slot="wiring"><div class="dc-color-picks" aria-label="انتخاب رنگ سیم"><button class="dc-color-pick" style="background:#e33b42" data-wire-color="red" aria-label="قرمز" aria-pressed="true"></button><button class="dc-color-pick" style="background:#20242a" data-wire-color="black" aria-label="مشکی" aria-pressed="false"></button><button class="dc-color-pick" style="background:#3478c8" data-wire-color="blue" aria-label="آبی" aria-pressed="false"></button><button class="dc-color-pick" style="background:#edc83d" data-wire-color="yellow" aria-label="زرد" aria-pressed="false"></button><button class="dc-color-pick" style="background:#20a7a1" data-wire-color="teal" aria-label="سبزآبی" aria-pressed="false"></button><button class="dc-color-pick" style="background:#a66a42" data-wire-color="brown" aria-label="قهوه‌ای" aria-pressed="false"></button></div></div><span>سیم‌کشی</span></div>
-
+              <div class="dc-ribbon-group"><div class="dc-ribbon-group-body" data-dc-slot="files"></div><span>فایل و میز</span></div>
               <div class="dc-ribbon-group"><div class="dc-ribbon-group-body"><div class="dc-probe-readout" id="dcMeterStatus">مولتی‌متر را اضافه کنید، حالت اندازه‌گیری و رنج را انتخاب کنید و سیم‌ها را به ورودی‌های درست وصل کنید.</div></div><span>مولتی‌متر</span></div>
             </section>
             <section class="dc-ribbon-page" role="tabpanel" data-dc-ribbon-page="insert" hidden>
@@ -222,11 +234,8 @@
               <div class="dc-ribbon-note">شش مدار آموزشی آماده، همراه با هدف و مراحل انجام.</div>
             </section>
             <section class="dc-ribbon-page" role="tabpanel" data-dc-ribbon-page="view" hidden>
-              <div class="dc-ribbon-group dc-view-primary-group"><div class="dc-ribbon-group-body dc-zoom-controls"><button class="dc-btn" id="dcZoomIn" type="button" title="بزرگ‌نمایی">+</button><button class="dc-btn" id="dcZoomOut" type="button" title="کوچک‌نمایی">−</button><button class="dc-btn" id="dcZoomReset" type="button" title="بازگشت به مقیاس اصلی">نمای اصلی</button></div><span>بزرگ‌نمایی و مقیاس</span></div>
-              <div class="dc-ribbon-group"><div class="dc-ribbon-group-body" data-dc-slot="camera"></div><span>زاویه و حرکت دوربین</span></div>
-              <div class="dc-ribbon-group"><div class="dc-ribbon-group-body dc-view-edit-actions" data-dc-slot="history"></div><span>واگرد و ازنو</span></div>
-              <div class="dc-ribbon-group"><div class="dc-ribbon-group-body dc-view-edit-actions" data-dc-slot="edit"></div><span>ویرایش محیط</span></div>
-              <div class="dc-ribbon-group"><div class="dc-ribbon-group-body dc-view-file-actions" data-dc-slot="files"></div><span>مدیریت و فایل پروژه</span></div>
+              <div class="dc-ribbon-group"><div class="dc-ribbon-group-body" data-dc-slot="camera"></div><span>دوربین</span></div>
+              <div class="dc-ribbon-group"><div class="dc-ribbon-group-body dc-zoom-controls"><button class="dc-btn" id="dcZoomOut">−</button><button class="dc-btn" id="dcZoomReset">نمای اصلی</button><button class="dc-btn" id="dcZoomIn">+</button></div><span>بزرگ‌نمایی</span></div>
               <div class="dc-ribbon-group"><div class="dc-ribbon-group-body">
                 <label class="dc-view-toggle"><input type="checkbox" id="dcLabelsToggle" checked> برچسب‌ها</label>
                 <label class="dc-view-toggle">کیفیت <select id="dcQuality"><option value="auto">خودکار</option><option value="high">بالا</option><option value="low">پایین</option></select></label>
@@ -235,7 +244,7 @@
             <section class="dc-ribbon-page" role="tabpanel" data-dc-ribbon-page="analysis" hidden>
               <div class="dc-ribbon-group"><div class="dc-ribbon-group-body">
                 <button type="button" class="dc-ribbon-command" data-dc-bottom-tab="table"><b>▤</b><span>جدول داده</span></button>
-                <button type="button" class="dc-ribbon-command" data-dc-bottom-tab="chart"><b>⌁</b><span>نمودار V-I</span></button>
+                <button type="button" class="dc-ribbon-command" data-dc-bottom-tab="chart"><b>⌁</b><span>نمودارها</span></button>
                 <button type="button" class="dc-ribbon-command" data-dc-bottom-tab="theory"><b>ƒ</b><span>محاسبهٔ تئوری</span></button>
                 <button type="button" class="dc-ribbon-command" data-dc-bottom-tab="explanation"><b>i</b><span>توضیح آزمایش</span></button>
               </div><span>تحلیل و آموزش</span></div>
@@ -318,7 +327,7 @@
           </div></section>
         </div>
       </div>
-      <section class="dc-education"><article class="dc-panel dc-edu-card"><h3 id="dcExpTitle">آزمایش آماده</h3><p id="dcExpGoal">یکی از شش آزمایش را از منوی بالا بارگذاری کنید.</p><div id="dcExpParts" class="dc-exp-parts"></div><ol id="dcExpSteps"></ol><p id="dcExpTheory"></p></article><article class="dc-panel dc-edu-card"><h3>محاسبه تئوری و مقایسه</h3><div id="dcTheoryCompare"></div><p>مقاومت داخلی آمپرمتر در ورودی 10A برابر 0.01Ω و در ورودی mA برابر 1Ω است و به‌صورت سری بر جریان اثر می‌گذارد.</p></article><article class="dc-panel dc-edu-card"><div class="dc-edu-head"><h3>جدول ثبت داده</h3><div><button class="dc-btn" id="dcRecord">ثبت</button><button class="dc-btn" id="dcClearData">پاک کردن</button><button class="dc-btn" id="dcCsv">خروجی CSV</button></div></div><div class="dc-table-scroll"><table class="dc-data-table"><thead><tr><th>#</th><th>آزمایش</th><th>منبع V</th><th>جریان mA</th><th>ولتاژ V</th><th>زمان</th><th></th></tr></thead><tbody id="dcDataRows"></tbody></table></div></article><article class="dc-panel dc-edu-card"><h3>نمودار V-I</h3><svg id="dcViChart" viewBox="0 0 640 300" class="dc-vi-chart"></svg><div id="dcFitStats"></div></article><article class="dc-panel dc-edu-card"><h3>راهنما و ایمنی</h3><ol><li>ابتدا خروجی منبع را خاموش و سپس سیم‌کشی کنید.</li><li>آمپرمتر فقط سری و ولت‌متر فقط موازی متصل شود.</li><li>اتصال موازی آمپرمتر به منبع فیوز را می‌سوزاند.</li><li>برای تعویض فیوز خروجی منبع را خاموش کنید.</li><li>اهم‌متر فقط روی مدار خاموش و جدا از منبع استفاده شود.</li><li>ورودی مناسب COM، VΩ، mA یا 10A را بررسی کنید.</li></ol></article></section>
+      <section class="dc-education"><article class="dc-panel dc-edu-card"><h3 id="dcExpTitle">آزمایش آماده</h3><p id="dcExpGoal">یکی از شش آزمایش را از منوی بالا بارگذاری کنید.</p><div id="dcExpParts" class="dc-exp-parts"></div><ol id="dcExpSteps"></ol><p id="dcExpTheory"></p></article><article class="dc-panel dc-edu-card"><h3>محاسبه تئوری و مقایسه</h3><div id="dcTheoryCompare"></div><div id="dcChartTheory" class="dc-chart-theory"></div><p>مقاومت داخلی آمپرمتر در ورودی 10A برابر 0.01Ω و در ورودی mA برابر 1Ω است و به‌صورت سری بر جریان اثر می‌گذارد.</p></article><article class="dc-panel dc-edu-card"><div class="dc-edu-head"><h3>جدول ثبت داده</h3><div><button class="dc-btn" id="dcRecord">ثبت</button><button class="dc-btn" id="dcClearData">پاک کردن</button><button class="dc-btn" id="dcCsv">خروجی CSV</button></div></div><div class="dc-table-scroll"><table class="dc-data-table"><thead><tr id="dcDataHead"></tr></thead><tbody id="dcDataRows"></tbody></table></div></article><article class="dc-panel dc-edu-card"><div class="dc-chart-head"><h3>نمودار</h3><select id="dcChartType" aria-label="انتخاب نمودار"></select></div><p id="dcChartCount" class="dc-chart-count"></p><svg id="dcViChart" viewBox="0 0 640 300" class="dc-vi-chart"></svg><div id="dcFitStats"></div></article><article class="dc-panel dc-edu-card"><h3>راهنما و ایمنی</h3><ol><li>ابتدا خروجی منبع را خاموش و سپس سیم‌کشی کنید.</li><li>آمپرمتر فقط سری و ولت‌متر فقط موازی متصل شود.</li><li>اتصال موازی آمپرمتر به منبع فیوز را می‌سوزاند.</li><li>برای تعویض فیوز خروجی منبع را خاموش کنید.</li><li>اهم‌متر فقط روی مدار خاموش و جدا از منبع استفاده شود.</li><li>ورودی مناسب COM، VΩ، mA یا 10A را بررسی کنید.</li></ol></article></section>
     </section>
 
     <!-- TAB 2: CONCISE COMPONENT CATALOG -->
@@ -368,41 +377,32 @@
   <script type="module" src="help.js"></script>
   <script type="module" src="simulator3d.js"></script>
   <script src="fullscreen-stage.js"></script>
+  <script src="splash.js"></script>
+  <script src="motion.js"></script>
+  <script src="music-player.js"></script>
   <script>
     (() => {
       const gate = document.getElementById('welcomeGate');
       const enter = document.getElementById('welcomeEnter');
-      const video = document.getElementById('welcomeBackgroundVideo');
       if (!gate || !enter) return;
-      const playlist = ['assets/splash/splash-1.mp4', 'assets/splash/splash-2.mp4', 'assets/splash/splash-3.mp4', 'assets/splash/splash-4.mp4'];
-      const sessionKey = 'sahihiSplashVideoForSession';
-      const lastKey = 'sahihiLastSplashVideo';
-      let selectedIndex = -1;
-      try {
-        const savedValue = sessionStorage.getItem(sessionKey);
-        const savedIndex = savedValue === null ? -1 : Number(savedValue);
-        if (Number.isInteger(savedIndex) && savedIndex >= 0 && savedIndex < playlist.length) selectedIndex = savedIndex;
-      } catch (_) {}
-      if (selectedIndex < 0) {
-        let lastIndex = -1;
-        try { const lastValue = localStorage.getItem(lastKey); lastIndex = lastValue === null ? -1 : Number(lastValue); } catch (_) {}
-        const choices = playlist.map((_, index) => index).filter(index => index !== lastIndex);
-        selectedIndex = choices[Math.floor(Math.random() * choices.length)];
-        try { sessionStorage.setItem(sessionKey, String(selectedIndex)); localStorage.setItem(lastKey, String(selectedIndex)); } catch (_) {}
+      // Prevent the welcome screen from revealing the unenhanced HTML while modules load.
+      enter.disabled = true;
+      enter.setAttribute('aria-disabled', 'true');
+      const enableEntry = () => {
+        enter.disabled = false;
+        enter.setAttribute('aria-disabled', 'false');
+        enter.focus();
+      };
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', enableEntry, { once: true });
+      } else {
+        enableEntry();
       }
       document.body.classList.add('gate-open');
-      if (video) {
-        video.src = playlist[selectedIndex];
-        video.load();
-        const playback = video.play();
-        if (playback && typeof playback.catch === 'function') playback.catch(() => gate.classList.add('video-unavailable'));
-      }
-      enter.focus();
       const close = () => {
-        if (gate.classList.contains('is-leaving')) return;
+        if (enter.disabled || gate.classList.contains('is-leaving')) return;
         gate.classList.add('is-leaving');
         document.body.classList.remove('gate-open');
-        if (video) { video.pause(); video.removeAttribute('src'); video.load(); }
         setTimeout(() => gate.classList.add('is-closed'), 500);
       };
       enter.addEventListener('click', close);

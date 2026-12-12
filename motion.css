@@ -1,0 +1,13 @@
+/* Shared open motion for panels, drawers, menus and dialogs (added by motion.js). */
+@keyframes gl-rise-in {
+  0%   { opacity: 0; translate: 0 -16px; scale: .92; filter: blur(12px); }
+  60%  { opacity: 1; filter: blur(0); }
+  100% { opacity: 1; translate: 0 0; scale: 1; filter: none; }
+}
+.gl-rise-in {
+  transform-origin: top center;
+  animation: gl-rise-in .52s cubic-bezier(.2,.9,.2,1.12) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gl-rise-in { animation: none; }
+}

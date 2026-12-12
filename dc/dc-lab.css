@@ -696,626 +696,186 @@ body[data-site-theme=dark] #tab-dc .dc-live-guide li::marker{color:#63c1e8}
   inset-inline-start: 58px !important;
   inset-inline-end: auto !important;
 }
-
-/* Stage 5: DC workbench premium surfaces; deliberately excludes .dc-canvas3d and SVG/3D objects. */
-@scope (#tab-dc) {
-  .dc-workbench-shell {
-    border-color: var(--ll-glass-border);
-    border-radius: var(--ll-radius-xl);
-    background: var(--ll-surface-elevated);
-    box-shadow: var(--ll-shadow-lg);
-  }
-  .dc-quick-access,.dc-ribbon-pages,.dc-ribbon-tabs {
-    background: var(--ll-surface-glass);
-    border-color: var(--ll-glass-border);
-    -webkit-backdrop-filter: blur(var(--ll-glass-blur)) saturate(1.12);
-    backdrop-filter: blur(var(--ll-glass-blur)) saturate(1.12);
-  }
-  .dc-ribbon-tab { border-radius: var(--ll-radius-sm) var(--ll-radius-sm) 0 0; }
-  .dc-ribbon-tab.is-active {
-    color: var(--site-text);
-    border-bottom-color: var(--site-accent);
-    background: var(--ll-surface-active);
-  }
-  .dc-panel {
-    border-color: var(--ll-glass-border);
-    border-radius: var(--ll-radius-lg);
-    background: var(--ll-surface-glass);
-    box-shadow: var(--ll-shadow-md);
-    -webkit-backdrop-filter: blur(14px) saturate(1.08);
-    backdrop-filter: blur(14px) saturate(1.08);
-  }
-  .dc-part-card,.dc-spec,.dc-status,.dc-edu-card,.dc-theory-item,.dc-exp-parts span {
-    border-color: var(--ll-glass-border);
-    border-radius: var(--ll-radius-md);
-    background: var(--ll-surface-secondary);
-    color: var(--site-text);
-    box-shadow: var(--ll-shadow-xs);
-  }
-  .dc-part-card:hover {
-    border-color: var(--site-accent);
-    background: var(--ll-surface-active);
-    box-shadow: var(--ll-shadow-sm);
-  }
-  .dc-toolbar,.dc-chart-controls {
-    border-color: var(--ll-glass-border);
-    border-radius: var(--ll-radius-md);
-    background: var(--ll-surface-secondary);
-    box-shadow: var(--ll-shadow-xs);
-  }
-  .dc-btn {
-    border-radius: var(--ll-radius-sm);
-    transition: var(--ll-transition-color), var(--ll-transition-surface);
-  }
-  .dc-btn:focus-visible,.dc-ribbon-tab:focus-visible,.dc-ribbon-command:focus-visible,
-  .dc-panel-collapse:focus-visible,.dc-bottom-tabs button:focus-visible {
-    outline: 2px solid var(--ll-focus);
-    outline-offset: 2px;
-  }
-  .dc-stage-wrap {
-    border-radius: var(--ll-radius-lg);
-    box-shadow: var(--ll-shadow-md);
-  }
-  .dc-toast,.dc-probe-readout {
-    border-radius: var(--ll-radius-md);
-    box-shadow: var(--ll-shadow-md);
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .dc-btn,.dc-part-card,.dc-ribbon-tab { transition: none !important; }
-  }
+/* The drawer adds one navigation rail beside the 3D workspace. Existing component, inspector and analysis styles stay untouched. */
+#tab-dc .dc-layout.dc-has-tool-drawer { display:grid!important; direction:ltr; grid-template-columns:56px minmax(0,1fr)!important; align-items:stretch; gap:10px; }
+#tab-dc .dc-layout.dc-has-tool-drawer > .dc-tool-drawer { direction:rtl; position:relative; z-index:25; display:flex; align-self:stretch; width:56px; min-width:0; min-height:560px; overflow:hidden; border:1px solid var(--site-border, #526477); border-radius:12px; background:var(--site-panel, transparent); transition:width .2s ease; }
+#tab-dc .dc-tool-drawer:not(.is-collapsed) { width:310px!important; }
+#tab-dc .dc-tool-rail { display:flex; flex:0 0 54px; flex-direction:column; align-items:stretch; gap:5px; padding:7px 5px; border-inline-end:1px solid var(--site-border, #526477); }
+#tab-dc .dc-tool-drawer-toggle,#tab-dc .dc-tool-category { display:flex; flex:0 0 auto; flex-direction:column; align-items:center; justify-content:center; gap:3px; min-width:42px; min-height:44px; padding:5px 2px; border:1px solid transparent; border-radius:8px; background:transparent; color:inherit; font:inherit; cursor:pointer; }
+#tab-dc .dc-tool-drawer-toggle { min-height:34px; border-color:var(--site-border, #526477); font-size:1.1rem; }
+#tab-dc .dc-tool-category b { display:grid; place-items:center; width:26px; height:25px; border-radius:7px; border:1px solid var(--site-border, #526477); font-size:.82rem; }
+#tab-dc .dc-tool-category span { display:none; font-size:.57rem; line-height:1.2; }
+#tab-dc .dc-tool-drawer:not(.is-collapsed) .dc-tool-category span { display:block; }
+#tab-dc .dc-tool-category.is-active { border-color:var(--site-accent, currentColor); }
+#tab-dc .dc-tool-panels { display:none; flex:1 1 auto; min-width:0; min-height:0; }
+#tab-dc .dc-tool-drawer:not(.is-collapsed) .dc-tool-panels { display:flex; }
+#tab-dc .dc-tool-panel { display:flex; flex:1 1 auto; flex-direction:column; gap:9px; min-width:0; min-height:0; padding:11px; overflow:auto; }
+#tab-dc .dc-tool-panel[hidden] { display:none!important; }
+#tab-dc .dc-tool-panel-title { margin:0; font-size:.85rem; }
+#tab-dc .dc-tool-panel-body { min-width:0; min-height:0; }
+@media(max-width:1050px) and (min-width:701px) {
+  #tab-dc .dc-layout.dc-has-tool-drawer:has(.dc-tool-drawer:not(.is-collapsed)) { grid-template-columns:285px minmax(0,1fr)!important; }
+  #tab-dc .dc-tool-drawer:not(.is-collapsed) { width:285px!important; }
+}
+@media(max-width:700px) {
+  #tab-dc .dc-layout.dc-has-tool-drawer { display:block!important; position:relative; }
+  #tab-dc .dc-layout.dc-has-tool-drawer > .dc-tool-drawer { position:absolute; z-index:70; top:0; bottom:0; left:0; width:54px; min-height:440px; border-radius:12px; }
+  #tab-dc .dc-layout.dc-has-tool-drawer > .dc-tool-drawer:not(.is-collapsed) { width:min(86vw,330px)!important; max-width:calc(100% - 16px); }
+  #tab-dc .dc-tool-rail { flex-basis:52px; }
+  #tab-dc .dc-tool-category { min-height:42px; }
+  #tab-dc .dc-tool-panel { padding:9px; }
+}
+@media(prefers-reduced-motion:reduce) { #tab-dc .dc-tool-drawer { transition:none; } }
+#tab-dc .dc-layout.dc-has-tool-drawer > .dc-tool-drawer.is-collapsed { width:56px!important; }
+@media(max-width:700px) { #tab-dc .dc-layout.dc-has-tool-drawer > .dc-tool-drawer.is-collapsed { width:54px!important; } }
+#tab-dc .dc-layout.dc-has-tool-drawer > .dc-tool-drawer.is-collapsed { box-sizing:border-box!important; width:56px!important; min-width:56px!important; max-width:56px!important; flex:0 0 56px!important; }
+#tab-dc .dc-layout.dc-has-tool-drawer > .dc-tool-drawer.is-collapsed > .dc-tool-rail { box-sizing:border-box; width:54px; min-width:54px; max-width:54px; flex:0 0 54px; }
+@media(max-width:700px) {
+  #tab-dc .dc-layout.dc-has-tool-drawer > .dc-tool-drawer.is-collapsed { width:54px!important; min-width:54px!important; max-width:54px!important; flex:0 0 54px!important; }
+  #tab-dc .dc-layout.dc-has-tool-drawer > .dc-tool-drawer.is-collapsed > .dc-tool-rail { width:52px; min-width:52px; max-width:52px; flex-basis:52px; }
+}
+/* Integrated DC tool drawer content layout. Existing component styles are retained. */
+#tab-dc .dc-layout.dc-has-tool-drawer { grid-template-columns:56px minmax(0,1fr)!important; }
+#tab-dc .dc-tool-drawer:not(.is-collapsed) { width:360px!important; max-width:42vw; }
+#tab-dc .dc-tool-drawer:not(.is-collapsed) .dc-tool-panels { overflow:hidden; }
+#tab-dc .dc-tool-panel-body { display:flex; flex-direction:column; gap:10px; overflow:auto; }
+#tab-dc .dc-tool-panel-body > * { width:100%; max-width:100%; min-width:0; box-sizing:border-box; }
+#tab-dc .dc-tool-panel-body .dc-palette-panel { position:relative!important; inset:auto!important; transform:none!important; width:100%!important; max-width:none!important; min-width:0!important; max-height:none!important; overflow:visible!important; padding:0!important; border:0!important; border-radius:0!important; box-shadow:none!important; background:transparent!important; }
+#tab-dc .dc-tool-panel-body .dc-palette-panel:not(.is-open) { display:none!important; }
+#tab-dc .dc-tool-panel-body .dc-palette-panel.is-open { display:block!important; }
+#tab-dc .dc-tool-panel-body .dc-palette-panel.is-open > * { display:revert; }
+#tab-dc .dc-library-inline-toggle { width:100%; min-height:38px; }
+#tab-dc .dc-tool-panel-body #dcInspector { position:relative!important; inset:auto!important; transform:none!important; width:100%!important; max-width:none!important; min-width:0!important; max-height:none!important; overflow:visible!important; padding:12px!important; border-radius:10px!important; box-shadow:none!important; }
+#tab-dc .dc-tool-panel-body .dc-edu-card { width:100%; max-width:none; min-width:0; margin:0; }
+#tab-dc .dc-tool-panel-body .dc-data-table { min-width:560px; }
+#tab-dc .dc-tool-panel-body .dc-placement-options { flex-direction:column; align-items:stretch; padding:8px 0; border:0; }
+#tab-dc .dc-tool-panel-body .dc-placement-field { justify-content:space-between; flex-wrap:wrap; white-space:normal; }
+#tab-dc .dc-tool-panel-body .dc-placement-field select { min-width:110px; }
+#tab-dc .dc-tool-panel-body .dc-camera-presets { position:static; display:flex; max-width:none; }
+#tab-dc .dc-tool-panel-body .dc-camera-presets .dc-btn { flex:1 1 45%; }
+#tab-dc .dc-tool-panel-body .dc-zoom-controls { display:flex; gap:6px; }
+#tab-dc .dc-tool-panel-body .dc-zoom-controls .dc-btn { flex:1; }
+#tab-dc .dc-tool-panel-body .dc-view-toggle { display:flex; align-items:center; gap:8px; margin:7px 0; }
+#tab-dc .dc-tool-panel-body .dc-camera-rails { position:static; display:flex; flex-direction:column; gap:8px; padding:8px 0; }
+#tab-dc .dc-tool-panel-body .dc-camera-rail { width:100%; }
+#tab-dc .dc-tool-panel-body .dc-quick-slot { display:flex; flex-wrap:wrap; gap:6px; }
+#tab-dc .dc-tool-panel-body .dc-quick-slot > * { flex:1 1 42%; }
+#tab-dc .dc-tool-panel-body .dc-help-quick { width:100%; }
+#tab-dc .dc-tool-panel-body .dc-probe-readout { width:100%; }
+#tab-dc .dc-tool-drawer:not(.is-collapsed) .dc-tool-category span { display:block; }
+@media(max-width:700px) {
+  #tab-dc .dc-tool-drawer:not(.is-collapsed) { width:min(88vw,360px)!important; max-width:calc(100vw - 66px); }
+  #tab-dc .dc-tool-panel { padding:9px; }
+  #tab-dc .dc-tool-panel-body .dc-edu-head { flex-direction:column; }
+  #tab-dc .dc-tool-panel-body .dc-edu-head > div { width:100%; }
+}
+#tab-dc .dc-tool-panel-body { display:flex; flex-direction:column; align-items:stretch; gap:10px; }
+#tab-dc .dc-tool-panel-body > .dc-ribbon-group { display:flex; flex-direction:column; align-items:stretch; justify-content:flex-start; min-width:0; width:100%; padding:8px; border:1px solid var(--site-border, #526477); border-radius:9px; }
+#tab-dc .dc-tool-panel-body > .dc-ribbon-group > span { text-align:right; }
+#tab-dc .dc-tool-panel-body .dc-ribbon-group-body { min-height:0; align-items:center; }
+#tab-dc .dc-tool-panel-body .dc-ribbon-command { min-height:40px; }
+#tab-dc .dc-tool-panel-body .dc-edu-card { width:100%; min-width:0; }
+#tab-dc .dc-tool-panel-body .dc-education { display:contents; }
+#tab-dc .dc-tool-panel-body .dc-component-drawer { position:relative!important; inset:auto!important; transform:none!important; width:100%!important; max-width:none!important; min-width:0!important; max-height:none!important; overflow:visible!important; padding:0!important; border:0!important; border-radius:0!important; box-shadow:none!important; background:transparent!important; }
+#tab-dc .dc-tool-panel-body .dc-component-drawer:not(.is-open) { display:none!important; }
+#tab-dc .dc-tool-panel-body .dc-component-drawer.is-open { display:block!important; }
+#tab-dc .dc-tool-panel-body .dc-drawer-toggle { position:static!important; }
+#tab-dc .dc-tool-panel-body .dc-camera-presets { position:static!important; display:flex; flex-wrap:wrap; gap:6px; }
+#tab-dc .dc-tool-panel-body .dc-camera-rails { position:static!important; display:flex; flex-direction:column; width:100%; }
+#tab-dc .dc-tool-panel-body .dc-quick-slot { display:flex; flex-wrap:wrap; gap:6px; }
+#tab-dc .dc-quick-insert-tools { display:flex; flex-wrap:wrap; gap:6px; }
+#tab-dc .dc-quick-insert-tools h4 { flex:1 0 100%; margin:4px 0; font-size:.76rem; }
+#tab-dc .dc-quick-insert-tools .dc-ribbon-command { flex:1 1 44%; min-width:110px; }
+#tab-dc .dc-tool-panel-body > .dc-ribbon-note { margin:4px 0; white-space:normal; line-height:1.7; font-size:.68rem; }
+#tab-dc .dc-tool-panel-body .dc-camera-rails { position:relative!important; inset:auto!important; z-index:1; display:flex!important; flex-direction:column; gap:8px; width:100%; height:auto!important; padding:8px 0; pointer-events:auto; }
+#tab-dc .dc-tool-panel-body .dc-camera-rail { position:static!important; inset:auto!important; transform:none!important; display:block!important; width:100%!important; max-width:100%; height:auto!important; margin:0; }
+#tab-dc .dc-tool-panel-body .dc-camera-presets { position:relative!important; inset:auto!important; z-index:2; display:flex!important; flex-wrap:wrap; gap:5px; width:100%; }
+#tab-dc .dc-tool-panel-body .dc-camera-presets .dc-btn { position:relative; z-index:2; }
+/* Reserve the expanded drawer's real width so it never covers the 3D work area. */
+@media(min-width:1051px) {
+  #tab-dc .dc-layout.dc-has-tool-drawer:has(> .dc-tool-drawer:not(.is-collapsed)) { grid-template-columns:370px minmax(0,1fr)!important; }
+}
+@media(max-width:1050px) and (min-width:701px) {
+  #tab-dc .dc-layout.dc-has-tool-drawer:has(> .dc-tool-drawer:not(.is-collapsed)) { grid-template-columns:295px minmax(0,1fr)!important; }
+  #tab-dc .dc-layout.dc-has-tool-drawer > .dc-tool-drawer:not(.is-collapsed) { width:285px!important; max-width:285px!important; }
 }
 
-/* Stage 6: DC-specific controls inherit semantic tokens without changing event behavior. */
-@scope (#tab-dc) {
-  .dc-btn,.dc-ribbon-command,.dc-ribbon-tab,.dc-bottom-tabs button,
-  .dc-panel-collapse,.dc-color-pick {
-    transition: var(--ll-transition-color), var(--ll-transition-surface);
-    -webkit-tap-highlight-color: transparent;
-  }
-  .dc-toolbar select,.dc-field select,.dc-field input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
-  .dc-chart-controls select {
-    min-height: var(--ll-control-height-md);
-    border-color: var(--site-border);
-    border-radius: var(--ll-radius-sm);
-    background-color: var(--ll-surface-primary);
-    color: var(--site-text);
-  }
-  .dc-field input[type="range"] { accent-color: var(--site-accent); }
-  .dc-btn:disabled,.dc-ribbon-command:disabled,.dc-bottom-tabs button:disabled {
-    opacity: .48;
-    cursor: not-allowed;
-    transform: none;
-    box-shadow: none;
-  }
-  .dc-btn:focus-visible,.dc-ribbon-command:focus-visible,.dc-ribbon-tab:focus-visible,
-  .dc-bottom-tabs button:focus-visible,.dc-color-pick:focus-visible {
-    outline: 2px solid var(--ll-focus);
-    outline-offset: 2px;
-  }
-  .dc-color-pick[aria-pressed="true"] {
-    outline: 2px solid var(--site-accent);
-    outline-offset: 3px;
-    box-shadow: var(--ll-shadow-sm);
-  }
-  @media (prefers-reduced-motion:reduce) {
-    .dc-btn,.dc-ribbon-command,.dc-ribbon-tab,.dc-bottom-tabs button,.dc-color-pick {
-      transition: none !important;
-    }
-  }
-}
+/* DC tool drawer: flush-left, full-height inside the 3D stage (same placement as the logic lab drawer). */
+#tab-dc .dc-layout { display:grid!important; grid-template-columns:minmax(0,1fr)!important; }
+#tab-dc #dcStageWrap > .dc-tool-drawer { position:absolute!important; top:0!important; bottom:0!important; left:0!important; right:auto!important; z-index:30!important; display:flex!important; flex-direction:row!important; align-items:stretch!important; direction:ltr!important; width:54px!important; min-width:54px!important; max-width:54px!important; height:auto!important; min-height:0!important; margin:0!important; padding:0!important; border:0!important; border-inline-end:1px solid var(--site-border,#526477)!important; border-radius:0!important; background:var(--site-surface,#1b2633)!important; box-shadow:none!important; overflow:hidden!important; transform:none!important; transition:width .18s ease!important; }
+#tab-dc #dcStageWrap > .dc-tool-drawer:not(.is-collapsed) { width:var(--dc-tool-w,min(300px,88%))!important; min-width:0!important; max-width:85%!important; }
+#tab-dc #dcStageWrap > .dc-tool-drawer.is-resizing { transition:none!important; user-select:none; }
+#tab-dc #dcStageWrap > .dc-tool-drawer .dc-tool-resize { position:absolute; top:0; bottom:0; right:0; width:7px; cursor:ew-resize; z-index:5; touch-action:none; }
+#tab-dc #dcStageWrap > .dc-tool-drawer .dc-tool-resize:hover,#tab-dc #dcStageWrap > .dc-tool-drawer.is-resizing .dc-tool-resize { background:color-mix(in srgb,var(--site-accent,#58b6d5) 45%,transparent); }
+#tab-dc #dcStageWrap > .dc-tool-drawer.is-collapsed .dc-tool-resize { display:none; }
+#tab-dc #dcStageWrap > .dc-tool-drawer .dc-tool-rail,#tab-dc #dcStageWrap > .dc-tool-drawer .dc-tool-panel { direction:rtl; }
+#tab-dc #dcStageWrap > .dc-tool-drawer .dc-tool-panels { direction:rtl; }
+#tab-dc #dcStageWrap > .dc-tool-drawer .dc-tool-rail { flex:0 0 54px!important; width:54px; height:100%; box-sizing:border-box; border-inline-end:1px solid var(--site-border,#526477); background:transparent; }
+#tab-dc #dcStageWrap > .dc-tool-drawer .dc-tool-drawer-toggle { width:100%; box-sizing:border-box; }
+#tab-dc #dcStageWrap > .dc-tool-drawer.is-collapsed .dc-tool-panels { display:none!important; }
+#tab-dc .dc-tool-panel-body .dc-view-toggle { display:flex; align-items:center; gap:6px; min-height:30px; color:inherit; font-size:.74rem; }
+#tab-dc .dc-tool-panel-body .dc-view-toggle select { min-height:30px; }
 
-/* Stage 7: DC workbench feedback motion, driven only by existing UI states. */
-@keyframes ll-dc-toast-enter {
-  from { opacity: 0; transform: translateY(7px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-@scope (#tab-dc) {
-  .dc-toast.dc-show {
-    animation: ll-dc-toast-enter var(--ll-motion-base, 200ms) var(--ll-ease-standard, ease-out) both;
-  }
-  .dc-part-card,.dc-ribbon-tab,.dc-ribbon-command,.dc-bottom-tabs button {
-    transition: border-color var(--ll-motion-fast, 140ms) var(--ll-ease-standard, ease-out),
-                background-color var(--ll-motion-fast, 140ms) var(--ll-ease-standard, ease-out),
-                box-shadow var(--ll-motion-fast, 140ms) var(--ll-ease-standard, ease-out),
-                color var(--ll-motion-fast, 140ms) var(--ll-ease-standard, ease-out);
-  }
-  .dc-palette-panel,.dc-inspector {
-    transition: transform var(--ll-motion-slow, 240ms) var(--ll-ease-emphasized, cubic-bezier(.2,.7,.2,1));
-  }
-  @media (prefers-reduced-motion:reduce) {
-    .dc-toast.dc-show { animation: none !important; }
-    .dc-palette-panel,.dc-inspector,.dc-part-card,.dc-ribbon-tab,
-    .dc-ribbon-command,.dc-bottom-tabs button { transition: none !important; }
-  }
-}
+/* Crisper DC icons */
+.dc-icon, .dc-office-command svg { shape-rendering: geometricPrecision; }
+.dc-icon path, .dc-office-command svg path { stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 
+/* Inspector inside the drawer's Properties (مشخصات) category: stack its columns to the panel width. */
+#tab-dc .dc-tool-panel-body #dcInspector .dc-inspector-columns { grid-template-columns:minmax(0,1fr)!important; padding:0!important; }
+#tab-dc .dc-tool-panel-body #dcInspector .dc-inspector-column { min-width:0; width:100%; }
+#tab-dc .dc-tool-panel-body #dcInspector .dc-inspector-columns .dc-btn { white-space:normal; }
 
-/* Stage 8: consistent DC information cards and data surfaces; canvas is intentionally excluded. */
-@scope (#tab-dc) {
-  .dc-edu-card,.dc-spec,.dc-status,.dc-theory-item,.dc-exp-parts span,
-  .dc-selection-table-wrap,.dc-chart-controls {
-    min-width: 0;
-    border-color: var(--ll-glass-border, var(--site-border));
-    border-radius: var(--ll-radius-md, 12px);
-    box-shadow: var(--ll-shadow-xs);
-  }
-  .dc-edu-card {
-    padding: clamp(12px, 1.35vw, 18px);
-    background: var(--ll-surface-elevated, var(--site-surface));
-    color: var(--site-text);
-  }
-  .dc-edu-card :where(h3,h4) { color: var(--site-text); }
-  .dc-edu-card :where(p,li) { color: var(--site-muted); }
-  .dc-spec,.dc-status,.dc-theory-item,.dc-exp-parts span {
-    background: var(--ll-surface-secondary, var(--site-surface-2));
-    color: var(--site-text);
-  }
-  .dc-table-scroll { max-width: 100%; border-radius: var(--ll-radius-sm, 8px); }
-  .dc-data-table { border-collapse: separate; border-spacing: 0; }
-  .dc-data-table th {
-    background: var(--ll-surface-secondary, var(--site-surface-2));
-    color: var(--site-text);
-    font-weight: 700;
-  }
-  .dc-data-table td { color: var(--site-text); }
-  .dc-data-table tr:hover td {
-    background: color-mix(in srgb, var(--site-accent) 7%, var(--ll-surface-primary, var(--site-surface)));
-  }
-  .dc-vi-chart { border: 1px solid var(--ll-glass-border, var(--site-border)); }
-  @media (max-width: 520px) {
-    .dc-edu-card { padding: 11px; }
-    .dc-edu-card .dc-table-scroll { margin-inline: -2px; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .dc-data-table tr,.dc-edu-card,.dc-spec,.dc-status { transition: none !important; }
-  }
-}
+/* ===== DC toolbar: flat, quiet controls (replaces the boxed command cards and pill tabs) ===== */
+#tab-dc .dc-tool-subtabs { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:2px; padding:3px; margin:0 0 10px; border-radius:999px; background:color-mix(in srgb,var(--site-text,#1e2a36) 7%,transparent); }
+#tab-dc .dc-tool-subtab { min-height:28px; padding:4px 10px; border:0; border-radius:999px; background:transparent; color:var(--site-muted,#667085); font:inherit; font-size:.76rem; cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#tab-dc .dc-tool-subtab.is-active { background:var(--site-surface,#ffffff); color:var(--site-text,#1e2a36); box-shadow:0 1px 3px #0002; }
+#tab-dc .dc-tool-panel-body .dc-ribbon-group { display:flex; flex-direction:column; gap:6px; padding:0; border:0; background:none; box-shadow:none; }
+#tab-dc .dc-tool-panel-body .dc-ribbon-group-collapse,
+#tab-dc .dc-tool-panel-body .dc-ribbon-group > span { display:none!important; }
+#tab-dc .dc-tool-panel-body .dc-ribbon-group-body { display:flex; flex-direction:column; gap:3px; padding:0; min-width:0; }
+#tab-dc .dc-tool-panel-body .dc-ribbon-command,
+#tab-dc .dc-tool-panel-body .dc-office-command { display:flex; flex-direction:row; align-items:center; justify-content:flex-start; gap:10px; width:100%; min-height:38px; padding:6px 10px; border:0; border-radius:8px; background:transparent; box-shadow:none; color:inherit; font:inherit; font-size:.8rem; text-align:right; cursor:pointer; }
+#tab-dc .dc-tool-panel-body .dc-ribbon-command:hover,
+#tab-dc .dc-tool-panel-body .dc-office-command:hover { background:color-mix(in srgb,var(--site-text,#1e2a36) 7%,transparent); }
+#tab-dc .dc-tool-panel-body .dc-ribbon-command b { display:inline-grid; place-items:center; flex:0 0 26px; width:26px; height:26px; border-radius:6px; background:color-mix(in srgb,var(--site-accent,#58b6d5) 14%,transparent); font-size:.78rem; font-weight:700; }
+#tab-dc .dc-tool-panel-body .dc-ribbon-command span { display:block; min-width:0; white-space:normal; line-height:1.4; }
+#tab-dc .dc-tool-panel-body .dc-office-command svg { flex:0 0 16px; }
+#tab-dc .dc-tool-panel-body .dc-btn { min-height:36px; border-radius:8px; }
+#tab-dc .dc-tool-panel-body .dc-zoom-row { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-bottom:6px; }
+#tab-dc .dc-tool-panel-body .dc-zoom-row .dc-btn { width:100%; }
+#tab-dc .dc-tool-panel-body .dc-placement-options { display:flex; flex-direction:column; gap:8px; padding:4px 10px; border:0; background:none; }
+#tab-dc .dc-tool-panel-body .dc-placement-field { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:.8rem; white-space:normal; }
+#tab-dc .dc-tool-panel-body .dc-placement-field select { min-width:120px; min-height:32px; }
+#tab-dc .dc-tool-panel #dcComponentDrawerToggle { position:static!important; width:100%!important; margin-top:8px; }
+#tab-dc .dc-tool-panel-body .dc-live-guide,
+#tab-dc .dc-tool-panel-body .dc-edu-card { height:auto!important; min-height:0; max-width:100%; box-sizing:border-box; overflow-wrap:anywhere; }
+#tab-dc .dc-tool-panel-body .dc-edu-card p,
+#tab-dc .dc-tool-panel-body .dc-edu-card li,
+#tab-dc .dc-tool-panel-body .dc-live-guide p,
+#tab-dc .dc-tool-panel-body .dc-live-guide li { height:auto!important; min-height:0; }
+#tab-dc .dc-tool-panel-body .dc-chart-head { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+#tab-dc .dc-tool-panel-body .dc-chart-head h3 { margin:0; }
+#tab-dc .dc-tool-panel-body .dc-chart-head select { min-width:0; max-width:65%; min-height:30px; font-size:.74rem; }
 
-/* Stage 8 refinement: education cards override legacy lab palette declarations. */
-#tab-dc .dc-education .dc-panel.dc-edu-card {
-  border: 1px solid var(--ll-glass-border, var(--site-border));
-  border-radius: var(--ll-radius-lg, 16px);
-  background: var(--ll-surface-elevated, var(--site-surface));
-  color: var(--site-text);
-  box-shadow: var(--ll-shadow-sm);
-}
-#tab-dc .dc-education .dc-panel.dc-edu-card :where(h3,h4) { color: var(--site-text); }
-#tab-dc .dc-education .dc-panel.dc-edu-card :where(p,li) { color: var(--site-muted); }
+/* DC camera rails: full length along the stage edges, outside the toolbar. */
+#tab-dc #dcStageWrap .dc-camera-rails { position:absolute; inset:0; z-index:11; pointer-events:none; }
+#tab-dc #dcStageWrap .dc-camera-rail-horizontal { left:0!important; right:0!important; bottom:0!important; width:100%!important; height:8px!important; transform:none!important; }
+#tab-dc #dcStageWrap .dc-camera-rail-vertical { top:0!important; bottom:0!important; right:0!important; height:100%!important; width:8px!important; transform:none!important; -webkit-appearance:slider-vertical; appearance:slider-vertical; }
+#tab-dc .dc-tool-panel-body > * { flex-shrink:0; }
+#tab-dc .dc-tool-panel-body .dc-edu-card { min-height:auto!important; }
+#tab-dc .dc-tool-panel-body .dc-chart-head { flex-direction:column; align-items:stretch; }
+#tab-dc .dc-tool-panel-body .dc-chart-head select { max-width:none; width:100%; }
+#tab-dc .dc-tool-panel #dcComponentDrawerToggle { min-height:36px; border:1px solid var(--site-border,#526477); border-radius:8px; background:transparent; color:inherit; font:inherit; }
+#tab-dc .dc-tool-panel-body .dc-view-block { display:flex; flex-direction:column; gap:4px; padding:8px 0 10px; border-top:1px solid color-mix(in srgb,var(--site-text,#1e2a36) 10%,transparent); }
+#tab-dc .dc-tool-panel-body .dc-view-block h4 { margin:0 2px 4px; font-size:.7rem; font-weight:600; color:var(--site-muted,#667085); }
+#tab-dc .dc-tool-panel-body .dc-view-block .dc-view-toggle { min-height:30px; }
+#tab-dc .dc-tool-panel-body .dc-chart-count { margin:6px 0 0; font-size:.7rem; color:var(--site-muted,#667085); }
+#tab-dc .dc-tool-panel-body .dc-edu-card ol { list-style-position:inside; padding-inline-start:0; margin-inline:0; }
+#tab-dc .dc-tool-panel-body .dc-edu-card li { padding-inline-start:2px; }
 
-#tab-dc .dc-education .dc-panel.dc-edu-card {
-  border-radius: var(--ll-radius-lg, 16px) !important;
-  box-shadow: var(--ll-shadow-sm) !important;
-}
-
-/* Stage 8: final education-card geometry shared with the global panel system. */
-.dc-education .dc-edu-card {
-  border-radius: var(--ll-radius-lg, 16px) !important;
-  box-shadow: var(--ll-shadow-sm) !important;
-}
-
-/* Stage 8: align the compact education drawer cards with the shared surfaces. */
-.dc-bottom-content .dc-edu-card {
-  border: 1px solid var(--ll-glass-border, var(--site-border)) !important;
-  border-radius: var(--ll-radius-lg, 16px) !important;
-  background: var(--ll-surface-elevated, var(--site-surface)) !important;
-  color: var(--site-text) !important;
-  box-shadow: var(--ll-shadow-sm) !important;
-}
-.dc-bottom-content .dc-edu-card h3 { color: var(--site-text) !important; }
-.dc-bottom-content .dc-edu-card p,.dc-bottom-content .dc-edu-card li { color: var(--site-muted) !important; }
-
-/* Stage 11: DC electrical lab unified premium UI.
-   Scoped to #tab-dc; presentation only. SVG/3D scene, canvas, component geometry and wiring are untouched. */
-#tab-dc {
-  color:var(--site-text);
-  background:var(--site-bg);
-}
-#tab-dc .dc-workbench-shell {
-  overflow:clip;
-  border:1px solid var(--ll-glass-border,var(--site-border));
-  border-radius:22px;
-  background:var(--ll-surface-elevated,var(--site-surface));
-  box-shadow:var(--ll-shadow-md);
-}
-#tab-dc .dc-quick-access {
-  min-height:48px;
-  padding:7px 14px;
-  background:var(--ll-surface-glass,var(--site-surface));
-  border-color:var(--site-border);
-}
-#tab-dc .dc-quick-brand {
-  color:var(--site-accent);
-  letter-spacing:.14em;
-}
-#tab-dc .dc-ribbon-tabs {
-  gap:5px;
-  padding:5px 10px 0;
-  background:var(--ll-surface-secondary,var(--site-surface-2));
-  border-color:var(--site-border);
-}
-#tab-dc .dc-ribbon-tab {
-  min-height:40px;
-  border:1px solid transparent;
-  border-bottom:2px solid transparent;
-  border-radius:12px 12px 8px 8px;
-  color:var(--site-muted);
-  font-weight:700;
-}
-#tab-dc .dc-ribbon-tab:hover {
-  color:var(--site-text);
-  background:color-mix(in srgb,var(--site-accent) 7%,var(--site-surface));
-}
-#tab-dc .dc-ribbon-tab.is-active {
-  color:var(--site-text);
-  border:1px solid var(--ll-glass-border,var(--site-border));
-  border-bottom:2px solid var(--site-accent);
-  background:var(--ll-surface-elevated,var(--site-surface));
-  box-shadow:var(--ll-shadow-xs);
-}
-#tab-dc .dc-ribbon-pages {
-  min-height:104px;
-  padding:10px 12px;
-  background:var(--ll-surface-glass,var(--site-surface));
-  border-color:var(--site-border);
-}
-#tab-dc .dc-ribbon-page { gap:8px; }
-#tab-dc .dc-ribbon-group {
-  border-inline-start-color:var(--site-border);
-}
-#tab-dc .dc-ribbon-group>span {
-  color:var(--site-muted);
-  font-weight:650;
-}
-#tab-dc .dc-ribbon-command {
-  min-width:76px;
-  border:1px solid transparent;
-  border-radius:12px;
-  color:var(--site-text);
-}
-#tab-dc .dc-ribbon-command b {
-  width:32px;
-  height:32px;
-  border:1px solid var(--site-border);
-  border-radius:10px;
-  background:var(--ll-surface-secondary,var(--site-surface-2));
-  color:var(--site-accent);
-}
-#tab-dc .dc-ribbon-command:hover,
-#tab-dc .dc-ribbon-command[aria-pressed="true"] {
-  border-color:var(--site-accent);
-  background:color-mix(in srgb,var(--site-accent) 9%,var(--site-surface));
-}
-#tab-dc .dc-ribbon-note { color:var(--site-muted); }
-#tab-dc .dc-ribbon-group-collapse {
-  border-color:var(--site-border);
-  background:var(--site-surface-2);
-  color:var(--site-muted);
-}
-#tab-dc .dc-ribbon-group-collapse:hover,
-#tab-dc .dc-ribbon-group-collapse:focus-visible {
-  border-color:var(--site-accent);
-  color:var(--site-accent);
-}
-#tab-dc .dc-ribbon-group-body select,
-#tab-dc .dc-placement-field select,
-#tab-dc .dc-view-toggle select {
-  border:1px solid var(--site-border);
-  border-radius:10px;
-  background:var(--ll-surface-primary,var(--site-surface));
-  color:var(--site-text);
-}
-#tab-dc .dc-placement-options {
-  display:flex;
-  align-items:center;
-  flex-wrap:wrap;
-  gap:8px;
-}
-#tab-dc .dc-placement-field {
-  display:flex;
-  align-items:center;
-  gap:7px;
-  color:var(--site-muted);
-  font-size:.72rem;
-}
-#tab-dc .dc-placement-field input { accent-color:var(--site-accent); }
-#tab-dc .dc-probe-readout {
-  border-color:color-mix(in srgb,var(--site-accent) 35%,var(--site-border));
-  background:color-mix(in srgb,var(--site-accent) 8%,var(--ll-surface-secondary,var(--site-surface-2)));
-  color:var(--site-text);
-  border-radius:12px;
-  box-shadow:var(--ll-shadow-xs);
-}
-#tab-dc .dc-layout {
-  grid-template-columns:minmax(0,1fr) minmax(245px,310px);
-  align-items:start;
-  gap:12px;
-  min-height:0;
-}
-#tab-dc .dc-workspace-head {
-  color:var(--site-muted);
-  font-size:.74rem;
-}
-#tab-dc .dc-workspace-head b { color:var(--site-text); font-variant-numeric:tabular-nums; }
-#tab-dc .dc-selection-table-wrap {
-  min-width:0;
-  align-self:stretch;
-  padding:12px;
-  border:1px solid var(--ll-glass-border,var(--site-border));
-  border-radius:18px;
-  background:var(--ll-surface-glass,var(--site-surface));
-  box-shadow:var(--ll-shadow-sm);
-}
-#tab-dc .dc-selection-table-head {
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:8px;
-  padding:3px 2px 11px;
-  color:var(--site-text);
-  border-bottom:1px solid var(--site-border);
-}
-#tab-dc .dc-selection-table-head span,
-#tab-dc .dc-selection-table-columns {
-  color:var(--site-muted);
-  font-size:.68rem;
-}
-#tab-dc .dc-selection-table-columns {
-  display:grid;
-  grid-template-columns:1fr 1fr 1fr;
-  gap:6px;
-  padding:10px 2px;
-}
-#tab-dc .dc-panel,
-#tab-dc .dc-inspector {
-  border-color:var(--ll-glass-border,var(--site-border));
-  border-radius:14px;
-  background:var(--ll-surface-elevated,var(--site-surface));
-  color:var(--site-text);
-  box-shadow:var(--ll-shadow-xs);
-}
-#tab-dc .dc-panel h2,
-#tab-dc .dc-panel h3,
-#tab-dc .dc-panel h4 { color:var(--site-text); }
-#tab-dc .dc-inspector-empty { color:var(--site-muted); }
-#tab-dc .dc-field { color:var(--site-muted); }
-#tab-dc .dc-field :where(input:not([type="range"]),select,textarea) {
-  min-height:38px;
-  border:1px solid var(--site-border);
-  border-radius:10px;
-  background:var(--ll-surface-primary,var(--site-surface));
-  color:var(--site-text);
-  padding:7px 10px;
-}
-#tab-dc .dc-field input[type="range"],
-#tab-dc .dc-view-toggle input,
-#tab-dc .dc-placement-field input[type="checkbox"] {
-  accent-color:var(--site-accent);
-}
-#tab-dc .dc-spec-grid { gap:8px; }
-#tab-dc .dc-spec {
-  border-color:var(--site-border);
-  background:var(--ll-surface-secondary,var(--site-surface-2));
-  color:var(--site-text);
-  border-radius:12px;
-}
-#tab-dc .dc-spec small { color:var(--site-muted); }
-#tab-dc .dc-spec strong { color:var(--site-text); }
-#tab-dc .dc-status {
-  border:1px solid var(--site-border);
-  background:var(--ll-surface-secondary,var(--site-surface-2));
-  color:var(--site-text);
-  border-radius:11px;
-}
-#tab-dc .dc-status.dc-warning,
-#tab-dc #dcMeterStatus.dc-warning {
-  border-color:#b7833e;
-  background:color-mix(in srgb,#b7833e 12%,var(--site-surface));
-  color:var(--site-text);
-}
-#tab-dc .dc-btn {
-  min-height:38px;
-  border:1px solid var(--site-border);
-  border-radius:11px;
-  background:var(--ll-surface-secondary,var(--site-surface-2));
-  color:var(--site-text);
-  font-weight:650;
-  box-shadow:var(--ll-shadow-xs);
-}
-#tab-dc .dc-btn:hover:not(:disabled) {
-  border-color:var(--site-accent);
-  background:color-mix(in srgb,var(--site-accent) 10%,var(--site-surface));
-}
-#tab-dc .dc-btn.dc-primary {
-  border-color:color-mix(in srgb,var(--site-accent) 65%,var(--site-border));
-  background:color-mix(in srgb,var(--site-accent) 18%,var(--site-surface));
-  color:var(--site-text);
-}
-#tab-dc .dc-btn.dc-danger {
-  border-color:color-mix(in srgb,#b95a5a 48%,var(--site-border));
-  background:color-mix(in srgb,#b95a5a 11%,var(--site-surface));
-  color:var(--site-text);
-}
-#tab-dc .dc-color-pick {
-  width:24px;
-  height:24px;
-  border-color:var(--site-surface);
-  box-shadow:0 0 0 1px var(--site-border);
-}
-#tab-dc .dc-color-pick[aria-pressed="true"] {
-  outline:2px solid var(--site-accent);
-  outline-offset:3px;
-}
-#tab-dc .dc-component-drawer {
-  border-color:var(--ll-glass-border,var(--site-border));
-  border-radius:18px;
-  background:var(--ll-surface-glass,var(--site-surface));
-  box-shadow:var(--ll-shadow-lg);
-  -webkit-backdrop-filter:blur(var(--ll-glass-blur,18px)) saturate(1.12);
-  backdrop-filter:blur(var(--ll-glass-blur,18px)) saturate(1.12);
-}
-#tab-dc .dc-component-drawer-head button,
-#tab-dc .dc-library-search,
-#tab-dc .dc-library-categories button,
-#tab-dc .dc-part-card {
-  border-color:var(--site-border);
-  background:var(--ll-surface-secondary,var(--site-surface-2));
-  color:var(--site-text);
-  border-radius:12px;
-}
-#tab-dc .dc-library-search::placeholder { color:var(--site-muted); }
-#tab-dc .dc-library-categories button.is-active {
-  border-color:var(--site-accent);
-  background:color-mix(in srgb,var(--site-accent) 14%,var(--site-surface));
-  color:var(--site-text);
-}
-#tab-dc .dc-part-card:hover {
-  border-color:var(--site-accent);
-  background:var(--ll-surface-active,var(--site-surface-2));
-  box-shadow:var(--ll-shadow-sm);
-}
-#tab-dc .dc-part-card-symbol {
-  border:1px solid var(--site-border);
-  background:var(--site-surface);
-  color:var(--site-accent);
-}
-#tab-dc .dc-part-card strong { color:var(--site-text); }
-#tab-dc .dc-part-card small,
-#tab-dc .dc-component-drawer-hint { color:var(--site-muted); }
-#tab-dc .dc-drawer-toggle.dc-drawer-library {
-  border-color:var(--site-border);
-  border-radius:999px;
-  background:var(--ll-surface-elevated,var(--site-surface));
-  color:var(--site-text);
-  box-shadow:var(--ll-shadow-md);
-}
-#tab-dc .dc-drawer-toggle.dc-drawer-library[aria-expanded="true"] {
-  border-color:var(--site-accent);
-  background:color-mix(in srgb,var(--site-accent) 14%,var(--site-surface));
-}
-#tab-dc .dc-education {
-  gap:12px;
-  margin-top:14px;
-}
-#tab-dc .dc-education .dc-edu-card {
-  border:1px solid var(--ll-glass-border,var(--site-border));
-  border-radius:16px;
-  background:var(--ll-surface-elevated,var(--site-surface));
-  color:var(--site-text);
-  box-shadow:var(--ll-shadow-sm);
-}
-#tab-dc .dc-education .dc-edu-card :where(h3,h4) { color:var(--site-text); }
-#tab-dc .dc-education .dc-edu-card :where(p,li) { color:var(--site-muted); }
-#tab-dc .dc-exp-parts span,
-#tab-dc .dc-theory-item {
-  border-color:var(--site-border);
-  border-radius:10px;
-  background:var(--ll-surface-secondary,var(--site-surface-2));
-  color:var(--site-text);
-}
-#tab-dc .dc-table-scroll {
-  border:1px solid var(--site-border);
-  border-radius:12px;
-  background:var(--site-surface);
-}
-#tab-dc .dc-data-table { min-width:620px; }
-#tab-dc .dc-data-table th,
-#tab-dc .dc-data-table td {
-  border-bottom:1px solid var(--site-border);
-  color:var(--site-text);
-}
-#tab-dc .dc-data-table th {
-  position:sticky;
-  top:0;
-  background:var(--ll-surface-secondary,var(--site-surface-2));
-}
-#tab-dc .dc-data-table tr:hover td {
-  background:color-mix(in srgb,var(--site-accent) 7%,var(--site-surface));
-}
-#tab-dc #dcFitStats,
-#tab-dc #dcChartStatus { color:var(--site-muted); font-size:.74rem; line-height:1.8; }
-#tab-dc :where(button,input,select,textarea):focus-visible {
-  outline:2px solid var(--ll-focus,var(--site-accent));
-  outline-offset:2px;
-}
-#tab-dc :where(button,input,select,textarea):disabled {
-  cursor:not-allowed;
-  opacity:.48;
-}
-#tab-dc [role="dialog"] {
-  border:1px solid var(--ll-glass-border,var(--site-border));
-  border-radius:18px;
-  background:var(--ll-surface-elevated,var(--site-surface));
-  color:var(--site-text);
-  box-shadow:var(--ll-shadow-lg);
-}
-@media (max-width:1050px) and (min-width:701px) {
-  #tab-dc .dc-layout {
-    grid-template-columns:minmax(0,1fr) minmax(220px,270px);
-    gap:10px;
-  }
-  #tab-dc .dc-selection-table-wrap { padding:10px; }
-}
-@media (max-width:700px) {
-  #tab-dc .dc-workbench-shell { border-radius:15px; }
-  #tab-dc .dc-ribbon-tabs { gap:3px; padding-inline:5px; }
-  #tab-dc .dc-ribbon-tab { min-width:70px; padding-inline:9px; }
-  #tab-dc .dc-ribbon-pages { padding:8px 6px; }
-  #tab-dc .dc-ribbon-group { padding-inline:6px; }
-  #tab-dc .dc-ribbon-command { min-width:64px; }
-  #tab-dc .dc-layout { grid-template-columns:minmax(0,1fr); gap:9px; }
-  #tab-dc .dc-workspace { grid-row:1; min-width:0; }
-  #tab-dc .dc-selection-table-wrap { grid-row:2; padding:10px; border-radius:14px; }
-  #tab-dc .dc-selection-table-columns { font-size:.62rem; }
-  #tab-dc .dc-education { grid-template-columns:minmax(0,1fr); gap:9px; }
-  #tab-dc .dc-education .dc-edu-card { padding:12px; }
-  #tab-dc .dc-component-drawer { border-radius:15px; }
-  #tab-dc .dc-part-card { min-height:70px; }
-  #tab-dc .dc-data-table { min-width:600px; }
-}
-@media (prefers-reduced-motion:reduce) {
-  #tab-dc :where(.dc-btn,.dc-ribbon-tab,.dc-ribbon-command,.dc-part-card,.dc-component-drawer,.dc-drawer-toggle) {
-    animation:none!important;
-    transition:none!important;
-    scroll-behavior:auto!important;
-    transform:none;
-  }
-}
-
-/* DC-specific Help entry point: legacy global rule hides workspace help buttons. */
-#tab-dc .dc-quick-access .dc-help-trigger {
-  display:inline-flex!important;
-  align-items:center;
-  justify-content:center;
-  min-height:34px;
-  margin-inline-start:auto;
-  padding:6px 12px;
-  border:1px solid var(--site-border);
-  border-radius:11px;
-  background:var(--ll-surface-secondary,var(--site-surface-2));
-  color:var(--site-text);
-  font-size:.72rem;
-  font-weight:750;
-}
-#tab-dc .dc-quick-access .dc-help-trigger:hover {
-  border-color:var(--site-accent);
-  background:color-mix(in srgb,var(--site-accent) 10%,var(--site-surface));
-}
-
-/* DC canvas must display the renderer's native PBR colors in both site themes. */
-#tab-dc #dcStageWrap,
-#tab-dc .dc-stage-wrap {
-  border-color:#66717b!important;
-  background:radial-gradient(ellipse at 50% 32%,#303a44 0%,#20272e 62%,#151b21 100%)!important;
-  box-shadow:inset 0 1px 0 #ffffff12,0 12px 30px #0005!important;
-}
-#tab-dc #dcStageWrap canvas,
-#tab-dc .dc-stage-wrap canvas,
-body[data-site-theme="dark"] #dcStageWrap canvas,
-body[data-site-theme="light"] #dcStageWrap canvas {
-  filter:none!important;
-  -webkit-filter:none!important;
-}
-#tab-dc #dcStageWrap .dc-stage { background:transparent!important; }
-@media(prefers-reduced-motion:reduce) {
-  #tab-dc #dcStageWrap canvas { transition:none!important; }
-}
+/* 3D section: Undo/Redo on top; zoom row and part buttons at the bottom of the camera block. */
+#tab-dc .dc-view-top{display:grid;gap:6px;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid rgba(120,102,79,.18)}
+#tab-dc .dc-view-top > .dc-history-row,
+#tab-dc .dc-view-top > .dc-part-row,
+#tab-dc .dc-view-top > .dc-zoom-row{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0}
+#tab-dc .dc-view-top > .dc-zoom-row{grid-template-columns:repeat(3,minmax(0,1fr))}

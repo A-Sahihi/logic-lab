@@ -1,0 +1,100 @@
+/* Glassmorphism UI layer for the site chrome (header, tabs, buttons, panels, drawers, dialogs).
+   Deliberately excludes the 3D scene: canvases, .board-stage, .dc-stage-wrap, .dc-stage, #dcSvg, .workspace, .dc-workspace. */
+
+:root {
+  --gl-tint: color-mix(in srgb, var(--site-surface) 46%, transparent);
+  --gl-tint-strong: color-mix(in srgb, var(--site-surface) 74%, transparent);
+  --gl-tint-soft: color-mix(in srgb, var(--site-surface) 30%, transparent);
+  --gl-edge: color-mix(in srgb, #ffffff 60%, transparent);
+  --gl-edge-soft: color-mix(in srgb, #ffffff 40%, transparent);
+  --gl-shadow: 0 10px 34px color-mix(in srgb, #0b1220 16%, transparent), inset 0 1px 0 color-mix(in srgb, #ffffff 30%, transparent);
+  --gl-blur: blur(18px) saturate(165%);
+  --gl-radius: 16px;
+}
+body[data-site-theme="dark"] {
+  --gl-edge: color-mix(in srgb, #ffffff 13%, transparent);
+  --gl-edge-soft: color-mix(in srgb, #ffffff 7%, transparent);
+  --gl-shadow: 0 14px 40px color-mix(in srgb, #000 42%, transparent), inset 0 1px 0 color-mix(in srgb, #ffffff 9%, transparent);
+}
+
+/* Soft colour fields behind the glass so the blur has something to refract. */
+body {
+  background:
+    radial-gradient(900px 520px at 8% -12%, color-mix(in srgb, var(--site-accent) 34%, transparent), transparent 62%),
+    radial-gradient(760px 480px at 100% 0%, color-mix(in srgb, #4f8cff 26%, transparent), transparent 58%),
+    radial-gradient(700px 500px at 60% 110%, color-mix(in srgb, #8b5cf6 18%, transparent), transparent 60%),
+    var(--site-bg) !important;
+  background-attachment: fixed !important;
+}
+
+/* Glass panels and bars. */
+.topbar, .panel-card, .workspace-toolbar, .bottom-bar, .catalog-header, .catalog-card,
+.dc-quick-access, .dc-workbench-shell, .dc-panel, .dc-edu-card, .dc-selection-table-wrap,
+.dc-bottom-dock, .dc-palette-panel, .dc-component-drawer, .dc-part-card,
+.help-dialog, .welcome-card, .theme-picker-menu, .legend, .dc-tool-drawer, #toolDrawer, .viewport-drawer {
+  background: var(--gl-tint) !important;
+  border: 1px solid var(--gl-edge-soft) !important;
+  border-radius: var(--gl-radius) !important;
+  box-shadow: var(--gl-shadow) !important;
+  backdrop-filter: var(--gl-blur) !important;
+  -webkit-backdrop-filter: var(--gl-blur) !important;
+}
+/* Inner panels of the DC drawer stay transparent so only one glass layer shows. */
+.dc-tool-panel, .dc-tool-rail, .dc-tool-panel-body, .dc-tool-panels {
+  background: transparent !important;
+  box-shadow: none !important;
+  border-color: transparent !important;
+}
+.dc-tool-panel-body .dc-palette-panel { background: transparent !important; box-shadow: none !important; }
+
+/* Header tabs and header buttons. */
+.main-tabs, .theme-picker-trigger, .header-help-btn {
+  background: var(--gl-tint-soft) !important;
+  border: 1px solid var(--gl-edge-soft) !important;
+  backdrop-filter: var(--gl-blur) !important;
+  -webkit-backdrop-filter: var(--gl-blur) !important;
+  border-radius: 14px !important;
+}
+.tab-btn {
+  border-radius: 11px !important;
+  transition: background .2s ease, color .2s ease, box-shadow .2s ease !important;
+}
+.tab-btn:not(.active):hover { background: color-mix(in srgb, var(--site-accent) 14%, transparent) !important; }
+
+/* Buttons, chips, selects and inputs (active and danger states keep their own colours). */
+.btn, .btn-sm, .dc-btn, .help-trigger, .filter-chip, .select-control, .search-input,
+.tool-btn, .viewport-drawer-toggle, .dc-tool-category, .dc-tool-drawer-toggle,
+.dc-ribbon-command, .dc-color-pick, .camera-controls .btn, .dc-camera-presets .dc-btn, .dc-office-command,
+.dc-workbench-collapse, .dc-drawer-toggle, .dc-panel-collapse, .dc-ribbon-group-collapse, .dc-bottom-tabs button {
+  background: var(--gl-tint-soft) !important;
+  border: 1px solid var(--gl-edge-soft) !important;
+  color: var(--site-text) !important;
+  border-radius: 12px !important;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #ffffff 14%, transparent) !important;
+  transition: background .2s ease, transform .15s ease, box-shadow .2s ease, border-color .2s ease !important;
+}
+.btn:not(.active):not([class*="danger"]):hover,
+.dc-btn:not(.is-active):not([class*="danger"]):hover,
+.filter-chip:not(.active):hover,
+.tool-btn:not(.active):hover,
+.dc-tool-category:not(.is-active):hover,
+.dc-ribbon-command:hover,
+.help-trigger:hover,
+.dc-camera-presets .dc-btn:hover,
+.camera-controls .btn:hover {
+  background: color-mix(in srgb, var(--site-accent) 20%, transparent) !important;
+  border-color: color-mix(in srgb, var(--site-accent) 45%, transparent) !important;
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--site-accent) 24%, transparent) !important;
+}
+.btn:active, .dc-btn:active, .tool-btn:active { transform: translateY(1px) !important; }
+.tool-btn.active, .filter-chip.active, .tab-btn.active, .dc-tool-category.is-active, .dc-ribbon-tab.is-active,
+.dc-btn.is-active, .dc-ribbon-command.is-active {
+  background: color-mix(in srgb, var(--site-accent) 30%, transparent) !important;
+  border-color: color-mix(in srgb, var(--site-accent) 60%, transparent) !important;
+}
+.dc-btn.dc-danger, .btn-danger-outline { background: color-mix(in srgb, #dc2626 12%, transparent) !important; }
+
+/* Headings and small labels read cleanly on glass. */
+.panel-header h2, .drawer-section-label, .drawer-board-label, .dc-tool-panel-title, .dc-ribbon-group > span {
+  letter-spacing: .1px;
+}
