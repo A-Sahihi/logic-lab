@@ -2708,3 +2708,7 @@ body {
 body, .tool-btn, .tool-symbol, .dc-tool-category, .dc-ribbon-command, .dc-btn, .btn, .filter-chip { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: geometricPrecision; }
 .tool-symbol, .dc-tool-category b, .dc-ribbon-command b { font-weight: 800; }
 svg, .dc-icon { shape-rendering: geometricPrecision; }
+
+/* Logic lab camera rails: full length along the stage edges. */
+.camera-rail-horizontal { left:0!important; right:0!important; bottom:0!important; width:100%!important; height:8px!important; transform:none!important; }
+.camera-rail-vertical { top:0!important; bottom:0!important; right:0!important; height:100%!important; width:8px!important; transform:none!important; writing-mode:horizontal-tb!important; direction:ltr!important; -webkit-appearance:slider-vertical; appearance:slider-vertical; }

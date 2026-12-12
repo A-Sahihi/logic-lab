@@ -37,7 +37,7 @@
   const library=$(".dc-palette-panel");
   const dcLayout=$(".dc-layout");
   const toolDrawer=document.createElement("aside");toolDrawer.className="dc-tool-drawer is-collapsed";toolDrawer.setAttribute("aria-label","\u06a9\u0634\u0648\u06cc \u06cc\u06a9\u067e\u0627\u0631\u0686\u0647 \u0627\u0628\u0632\u0627\u0631\u0647\u0627\u06cc \u0622\u0632\u0645\u0627\u06cc\u0634\u06af\u0627\u0647 DC");
-  const toolGroups=[["construction","۱","ساخت مدار",[["parts","قطعات"],["wiring","اتصالات"]]],["testing","۲","ابزار آزمایش",[["measurement","اندازه‌گیری"],["experiments","آزمایش‌ها و راهنما"]]],["analysis","۳","تحلیل و نتایج",[["analysis","تحلیل"]]],["properties","۴","مشخصات",[["inspector","مشخصات و تنظیمات"]]],["view3d","۵","نمای سه‌بعدی",[["view","دوربین و نما"]]],["project","۶","مدیریت پروژه",[["project","پروژه"]]]];
+  const toolGroups=[["view3d","3D","نمای سه‌بعدی",[["view","دوربین و نما"]]],["construction","P","ساخت مدار",[["parts","قطعات"],["wiring","اتصالات"]]],["properties","i","مشخصات",[["inspector","مشخصات و تنظیمات"]]],["testing","V","ابزار آزمایش",[["measurement","اندازه‌گیری"],["experiments","آزمایش‌ها و راهنما"]]],["analysis","A","تحلیل و نتایج",[["analysis","تحلیل"]]],["project","M","مدیریت پروژه",[["project","پروژه"]]]];
   const rail=document.createElement("div");rail.className="dc-tool-rail";rail.setAttribute("role","toolbar");rail.setAttribute("aria-label","\u062f\u0633\u062a\u0647\u200c\u0628\u0646\u062f\u06cc \u0627\u0628\u0632\u0627\u0631\u0647\u0627");
   const toolToggle=document.createElement("button");toolToggle.type="button";toolToggle.className="dc-tool-drawer-toggle";toolToggle.setAttribute("aria-expanded","false");toolToggle.setAttribute("aria-label","\u0628\u0627\u0632 \u06a9\u0631\u062f\u0646 \u06a9\u0634\u0648\u06cc \u0627\u0628\u0632\u0627\u0631\u0647\u0627");toolToggle.textContent="\u2039";rail.append(toolToggle);
   const toolPanels=document.createElement("div");toolPanels.className="dc-tool-panels";
@@ -65,7 +65,7 @@ const stageWrap=$("#dcStageWrap");if(stageWrap){stageWrap.prepend(toolDrawer);}e
   let revealChild=()=>{};
   const showToolCategory=key=>{const gkey=groupOf[key]||key;lastChild[gkey]=key;toolPanels.querySelectorAll("[data-dc-tool-panel]").forEach(panel=>{panel.hidden=panel.dataset.dcToolPanel!==key;});toolCategories.forEach(button=>{const active=button.dataset.dcToolCategory===gkey;button.classList.toggle("is-active",active);button.setAttribute("aria-pressed",String(active));});childButtons.forEach(b=>{const on=b.dataset.dcToolSubtab===key;b.classList.toggle("is-active",on);b.setAttribute("aria-pressed",String(on));});revealChild(key);setToolDrawerOpen(true);};
   toolCategories.forEach(button=>button.addEventListener("click",()=>showToolCategory(lastChild[button.dataset.dcToolCategory])));
-  window.addEventListener("dc:component-selected",()=>showToolCategory("inspector"));toolToggle.addEventListener("click",()=>setToolDrawerOpen(toolDrawer.classList.contains("is-collapsed")));toolDrawer.addEventListener("keydown",event=>{if(event.key==="Escape"&&!toolDrawer.classList.contains("is-collapsed")){event.preventDefault();setToolDrawerOpen(false);toolToggle.focus();}});
+  window.addEventListener("dc:component-clicked",()=>showToolCategory("inspector"));toolToggle.addEventListener("click",()=>setToolDrawerOpen(toolDrawer.classList.contains("is-collapsed")));toolDrawer.addEventListener("keydown",event=>{if(event.key==="Escape"&&!toolDrawer.classList.contains("is-collapsed")){event.preventDefault();setToolDrawerOpen(false);toolToggle.focus();}});
 
 const insertPage=$("[data-dc-ribbon-page=insert]"),insertGroup=$(".dc-ribbon-group",insertPage),insertBody=$(".dc-ribbon-group-body",insertGroup);
 const placement=document.createElement("div");placement.className="dc-placement-options";
@@ -73,6 +73,7 @@ const resistance=$("#dcPlacementResistance",root),tolerance=$("#dcTolerancePlace
 if(resistance){const w=document.createElement("label");w.className="dc-placement-field";w.append("مقاومت بعدی ",resistance);placement.append(w);}
 if(tolerance){const w=document.createElement("label");w.className="dc-placement-field";w.append(tolerance,document.createTextNode(" تلورانس ±۵٪"));placement.append(w);}
 insertBody?.append(placement);
+$$(".dc-placement-options").forEach(n=>{if(n!==placement&&!n.contains(placement)&&!placement.contains(n))n.remove();});
 const filesSlot=$("[data-dc-slot=files]");const advanced=document.createElement("details");advanced.className="dc-advanced-tools";advanced.open=true;advanced.innerHTML="<summary>ابزارهای پیشرفتهٔ JSON</summary><div class=dc-advanced-tools-body></div>";const advancedBody=$(".dc-advanced-tools-body",advanced);["dcExport","dcImportButton","dcImportFile"].forEach(id=>{const n=$("#"+id);if(n)advancedBody.append(n);});filesSlot?.append(advanced);
   const libraryToggle=$("#dcComponentDrawerToggle"),libraryClose=$("#dcComponentDrawerClose"),librarySearch=$(".dc-library-search",library);
   const libraryCategories=$$("[data-dc-category]",library),libraryCards=$$(".dc-part-card",library);
@@ -168,8 +169,8 @@ showBottom("inspector",false);
   cards.forEach((card,index)=>{if(card){card.hidden=false;moveNode(card,index===0||index===4?'experiments':'analysis');}});
   if(liveGuide){liveGuide.hidden=false;moveNode(liveGuide,'experiments');}
   moveSelector('.dc-workspace-head [data-help-open="dc"]','experiments');
-  moveSelector('.dc-camera-presets','view');moveSelector('.dc-camera-rails','view');
-  ['dcViewTop','dcViewPerspective','dcViewReset','dcViewFocus','dcZoomOut','dcZoomReset','dcZoomIn','dcGridToggle','dcLabelsToggle','dcQuality','dcCameraPanHorizontal','dcCameraPanVertical'].forEach(id=>moveSelector('#'+id,'view'));
+  
+  ['dcViewTop','dcViewPerspective','dcViewReset','dcViewFocus','dcZoomOut','dcZoomReset','dcZoomIn','dcGridToggle','dcLabelsToggle','dcQuality'].forEach(id=>moveSelector('#'+id,'view'));
   revealChild=key=>{
     if(key==='analysis'||key==='experiments'||key==='inspector'){
       const nodes=key==='analysis'?cards.slice(1,4):key==='experiments'?[cards[0],cards[4],liveGuide]:[inspector];
@@ -177,6 +178,10 @@ showBottom("inspector",false);
     }
   };
   root.addEventListener('click',event=>{const button=event.target.closest('[data-dc-bottom-tab]');if(!button)return;event.preventDefault();event.stopImmediatePropagation();const key=button.dataset.dcBottomTab;const category=key==='explanation'?'experiments':'analysis';showToolCategory(category);const target=key==='explanation'?cards[0]:({theory:cards[1],table:cards[2],chart:cards[3]})[key];if(target){target.hidden=false;target.scrollIntoView({block:'nearest',behavior:'smooth'});}},true);
+  // 3D section: zoom controls on top, empty headers and placeholders removed, camera rails live in the stage.
+  const viewBody=$('.dc-tool-panel-body[data-dc-tool-slot="view"]');
+  if(viewBody){const zoomRow=document.createElement("div");zoomRow.className="dc-zoom-row";["dcZoomOut","dcZoomReset","dcZoomIn"].forEach(id=>{const n=$("#"+id);if(n)zoomRow.append(n);});viewBody.prepend(zoomRow);viewBody.querySelectorAll(":scope > .dc-ribbon-group").forEach(g=>{const b=g.querySelector(".dc-ribbon-group-body");if(!b||!b.children.length)g.remove();});viewBody.querySelectorAll(".dc-camera-presets").forEach(n=>{if(!n.children.length)n.remove();});}
+  const dcRails=$(".dc-camera-rails"),dcStage=$("#dcStageWrap");if(dcRails&&dcStage)dcStage.append(dcRails);
   // Put each view control inside its own label so the text and the control read together.
   const viewToggles=$$(".dc-view-toggle");[["#dcGridToggle",0],["#dcLabelsToggle",1],["#dcQuality",2]].forEach(([sel,i])=>{const control=$(sel),label=viewToggles[i];if(control&&label)label.prepend(control);});
   // Environment counters (parts, wires, zoom) move into the 3D panel; the top stats strip is removed.

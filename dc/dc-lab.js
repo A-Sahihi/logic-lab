@@ -747,12 +747,9 @@ import { createDCView3D } from "./dc-view3d.js";
     }));
   }
 
-  let lastInspectedId=null;
   function renderInspector() {
     const box=$("dcInspector");
     const c=componentById(state.selectedId);
-    if (c && c.id!==lastInspectedId) window.dispatchEvent(new CustomEvent("dc:component-selected",{detail:{id:c.id}}));
-    lastInspectedId=c?c.id:null;
     if (!c) {
       box.innerHTML=`<h2>مشخصات و کنترل‌ها</h2>
         <p class="dc-inspector-empty">یک قطعه را انتخاب کنید تا مشخصات و کنترل‌های آن نمایش داده شود. برای اتصال، ابتدا رنگ سیم را انتخاب و سپس دو ترمینال را کلیک کنید.</p>
@@ -969,6 +966,7 @@ import { createDCView3D } from "./dc-view3d.js";
     if(activeDrag?.kind==="palette")return;
     pointers.delete(event.pointerId);
     if(pinchStart && pointers.size<2)pinchStart=null;
+    if(activeDrag?.kind==="component"&&Math.hypot(event.clientX-activeDrag.startClientX,event.clientY-activeDrag.startClientY)<4)window.dispatchEvent(new CustomEvent("dc:component-clicked",{detail:{id:activeDrag.id}}));
     if(activeDrag?.kind==="component"&&activeDrag.historyPushed){solveAndRender();}
     activeDrag=null;
   });

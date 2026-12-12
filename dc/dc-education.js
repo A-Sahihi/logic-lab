@@ -68,13 +68,29 @@ function csv(){
  const data="\uFEFF"+rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
  const blob=new Blob([data],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="logic-lab-dc-data.csv";a.click();URL.revokeObjectURL(url);
 }
+const CHART_Q={Vs:{label:"ولتاژ منبع",unit:"V",get:r=>Number(r.sourceVoltage)},V:{label:"ولتاژ اندازه‌گیری",unit:"V",get:r=>Number(r.voltage)},I:{label:"جریان",unit:"mA",get:r=>Number(r.currentMA)},R:{label:"مقاومت (V/I)",unit:"Ω",get:r=>Number(r.currentMA)?Number(r.voltage)/(Number(r.currentMA)/1000):NaN},P:{label:"توان (V×I)",unit:"mW",get:r=>Number(r.voltage)*Number(r.currentMA)}};
+let chartPair=["V","I"];
+function fillChartSelect(){const sel=$("dcChartType");if(!sel||sel.options.length)return;Object.keys(CHART_Q).forEach(y=>Object.keys(CHART_Q).forEach(x=>{if(x===y)return;const o=document.createElement("option");o.value=y+"|"+x;o.textContent=CHART_Q[y].label+" در برابر "+CHART_Q[x].label;sel.append(o);}));sel.value="V|I";sel.addEventListener("change",()=>{const [yk,xk]=sel.value.split("|");chartPair=[yk,xk];chart();});}
 function chart(){
- const svg=$("dcViChart"),stats=$("dcFitStats"),rows=state.dataRows.filter(r=>Number.isFinite(Number(r.currentMA))&&Number.isFinite(Number(r.voltage)));svg.innerHTML="";
- const W=640,H=300,L=60,R=20,T=20,B=45,pw=W-L-R,ph=H-T-B,maxI=Math.max(1,...rows.map(r=>Number(r.currentMA))),maxV=Math.max(1,...rows.map(r=>Number(r.voltage))),x=v=>L+v/maxI*pw,y=v=>T+ph-v/maxV*ph;
- const line=(x1,y1,x2,y2,color)=>{const e=document.createElementNS("http://www.w3.org/2000/svg","line");Object.entries({x1,y1,x2,y2,stroke:color,"stroke-width":1.5}).forEach(([k,v])=>e.setAttribute(k,v));svg.appendChild(e);};line(L,T,L,T+ph,"#78664f");line(L,T+ph,L+pw,T+ph,"#78664f");
- rows.forEach(r=>{const e=document.createElementNS("http://www.w3.org/2000/svg","circle");e.setAttribute("cx",x(Number(r.currentMA)));e.setAttribute("cy",y(Number(r.voltage)));e.setAttribute("r",5);e.setAttribute("fill","#e9a94f");svg.appendChild(e);});
- if(rows.length>=2){const xs=rows.map(r=>Number(r.currentMA)),ys=rows.map(r=>Number(r.voltage)),mx=xs.reduce((a,b)=>a+b,0)/xs.length,my=ys.reduce((a,b)=>a+b,0)/ys.length,slope=xs.reduce((a,v,i)=>a+(v-mx)*(ys[i]-my),0)/xs.reduce((a,v)=>a+(v-mx)**2,0),intercept=my-slope*mx,pred=xs.map(v=>slope*v+intercept),ssr=ys.reduce((a,v,i)=>a+(v-pred[i])**2,0),sst=ys.reduce((a,v)=>a+(v-my)**2,0),r2=sst?1-ssr/sst:1;line(x(0),y(intercept),x(maxI),y(slope*maxI+intercept),"#4bc4b1");stats.textContent="شیب V/I = "+(slope*1000).toFixed(2)+" Ω · R² = "+r2.toFixed(5)+" · نقاط: "+rows.length;}
- else stats.textContent="برای برازش خطی دست‌کم دو ردیف داده ثبت کنید.";
+ fillChartSelect();
+ const svg=$("dcViChart"),stats=$("dcFitStats"),[yk,xk]=chartPair,X=CHART_Q[xk],Y=CHART_Q[yk];
+ const pts=state.dataRows.map(r=>({x:X.get(r),y:Y.get(r)})).filter(p=>Number.isFinite(p.x)&&Number.isFinite(p.y));
+ svg.innerHTML="";
+ const W=640,H=300,L=60,R=20,T=20,B=45,pw=W-L-R,ph=H-T-B;
+ const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);
+ const xmin=Math.min(0,...xs),xmax=Math.max(0,...xs),ymin=Math.min(0,...ys),ymax=Math.max(0,...ys);
+ const xr=(xmax-xmin)||1,yr=(ymax-ymin)||1;
+ const x=v=>L+(v-xmin)/xr*pw,y=v=>T+ph-(v-ymin)/yr*ph;
+ const el=(name,attrs)=>{const e=document.createElementNS("http://www.w3.org/2000/svg",name);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));svg.appendChild(e);return e;};
+ el("line",{x1:L,y1:T,x2:L,y2:T+ph,stroke:"#78664f","stroke-width":1.5});el("line",{x1:L,y1:T+ph,x2:L+pw,y2:T+ph,stroke:"#78664f","stroke-width":1.5});
+ el("text",{x:L+pw,y:H-10,"text-anchor":"end",fill:"#78664f","font-size":13}).textContent=X.label+" ("+X.unit+")";
+ el("text",{x:8,y:T+12,fill:"#78664f","font-size":13}).textContent=Y.label+" ("+Y.unit+")";
+ pts.forEach(p=>el("circle",{cx:x(p.x),cy:y(p.y),r:5,fill:"#e9a94f"}));
+ if(pts.length>=2){const mx=xs.reduce((a,b)=>a+b,0)/xs.length,my=ys.reduce((a,b)=>a+b,0)/ys.length,vx=xs.reduce((a,v)=>a+(v-mx)**2,0);
+  if(vx>0){const slope=xs.reduce((a,v,i)=>a+(v-mx)*(ys[i]-my),0)/vx,intercept=my-slope*mx,pred=xs.map(v=>slope*v+intercept),ssr=ys.reduce((a,v,i)=>a+(v-pred[i])**2,0),sst=ys.reduce((a,v)=>a+(v-my)**2,0),r2=sst?1-ssr/sst:1;
+   el("line",{x1:x(xmin),y1:y(slope*xmin+intercept),x2:x(xmax),y2:y(slope*xmax+intercept),stroke:"#4bc4b1","stroke-width":1.5});
+   stats.textContent="شیب = "+slope.toFixed(4)+" "+Y.unit+"/"+X.unit+" · R² = "+r2.toFixed(5)+" · نقاط: "+pts.length;return;}}
+ stats.textContent=pts.length?"برای برازش خطی دست‌کم دو نقطه با مقدار متفاوت لازم است.":"برای این نمودار داده‌ای ثبت نشده است.";
 }
 $("dcExperiments").addEventListener("change",()=>{if($("dcExperiments").value)load($("dcExperiments").value);});
 $("dcRecord").addEventListener("click",record);$("dcClearData").addEventListener("click",()=>{state.dataRows=[];persist();render();});$("dcCsv").addEventListener("click",csv);
