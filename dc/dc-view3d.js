@@ -7,7 +7,7 @@ export function createDCView3D(stage, api) {
   const canvas=document.createElement("canvas");
   canvas.id="dcCanvas3d";canvas.className="dc-canvas3d";canvas.tabIndex=0;canvas.setAttribute("aria-label","میز سه‌بعدی آزمایشگاه DC");
   stage.prepend(canvas);
-  const scene=new THREE.Scene();scene.background=new THREE.Color("#dce5ec");
+  const scene=new THREE.Scene();scene.background=new THREE.Color("#252c33");
   const camera=new THREE.PerspectiveCamera(48,1,.1,1000000);camera.position.set(0,34,44);
   const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:"high-performance",logarithmicDepthBuffer:true});
   renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;
@@ -17,8 +17,32 @@ export function createDCView3D(stage, api) {
   scene.add(new THREE.HemisphereLight(0xf4f8ff,0x78818a,1.25));
   const key=new THREE.DirectionalLight(0xfff3df,2.35);key.position.set(18,34,22);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-45;key.shadow.camera.right=45;key.shadow.camera.top=45;key.shadow.camera.bottom=-45;key.shadow.bias=-.00012;key.shadow.normalBias=.04;scene.add(key);
   const fill=new THREE.DirectionalLight(0xd1e6fa,.72);fill.position.set(-28,20,-24);scene.add(fill);
-  function woodTexture(){const c=document.createElement("canvas");c.width=512;c.height=512;const x=c.getContext("2d");x.fillStyle="#b18a62";x.fillRect(0,0,512,512);for(let i=0;i<950;i++){const y=Math.random()*512;x.strokeStyle=i%7===0?"rgba(255,230,196,.24)":"rgba(72,48,28,.055)";x.lineWidth=Math.random()*1.4+.25;x.beginPath();x.moveTo(0,y);x.bezierCurveTo(140,y+Math.random()*5-2,340,y+Math.random()*5-2,512,y+Math.random()*5-2);x.stroke();}const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,1);return t;}
-  const wood=woodTexture();wood.wrapS=wood.wrapT=THREE.RepeatWrapping;wood.repeat.set(4667,5867);wood.anisotropy=renderer.capabilities.getMaxAnisotropy();const desk=new THREE.Mesh(new THREE.PlaneGeometry(400000,400000),new THREE.MeshStandardMaterial({color:0xb58a61,map:wood,roughness:.48,metalness:.015,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}));desk.rotation.x=-Math.PI/2;desk.position.y=-1.5;desk.receiveShadow=false;scene.add(desk);
+  const titanium=createBrushedTitaniumTexture(renderer,{repeatX:8,repeatY:5});
+  const deskMat=createBrushedTitaniumMaterial(titanium,{color:0xd9e0e5,roughness:.3,metalness:.86,bumpScale:.007,envMapIntensity:1.28,clearcoat:.28,clearcoatRoughness:.22});
+  const benchChassisMat=new THREE.MeshPhysicalMaterial({color:0x252d34,metalness:.74,roughness:.34,clearcoat:.34,clearcoatRoughness:.22});
+  const benchTrimMat=new THREE.MeshPhysicalMaterial({color:0x9aa5ae,metalness:.92,roughness:.24,clearcoat:.48,clearcoatRoughness:.18});
+  const benchAccentMat=new THREE.MeshStandardMaterial({color:0x65727c,metalness:.82,roughness:.3});
+  const workbenchGroup=new THREE.Group();
+  const deskBase=new THREE.Mesh(new RoundedBoxGeometry(144,.72,96,8,.28),benchChassisMat);
+  deskBase.position.set(0,-1.98,0);deskBase.castShadow=false;deskBase.receiveShadow=false;
+  const desk=new THREE.Mesh(new RoundedBoxGeometry(142,.18,94,8,.07),deskMat);
+  desk.position.set(0,-1.53,0);desk.castShadow=false;desk.receiveShadow=false;
+  workbenchGroup.add(deskBase,desk);
+  const addBenchRail=(size,position,material=benchTrimMat)=>{const bevel=Math.min(.055,Math.min(...size)*.42);const rail=new THREE.Mesh(new RoundedBoxGeometry(size[0],size[1],size[2],4,bevel),material);rail.position.set(...position);rail.castShadow=false;rail.receiveShadow=false;workbenchGroup.add(rail);};
+  addBenchRail([138,.065,.14],[0,-1.43,-46.65]);
+  addBenchRail([138,.065,.14],[0,-1.43,46.65]);
+  addBenchRail([.14,.065,90],[-70.65,-1.43,0]);
+  addBenchRail([.14,.065,90],[70.65,-1.43,0]);
+  addBenchRail([130,.025,.045],[0,-1.415,-45.8],benchAccentMat);
+  addBenchRail([130,.025,.045],[0,-1.415,45.8],benchAccentMat);
+  for(const x of [-68.5,68.5])for(const z of [-44.5,44.5]){
+    const fastener=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.105,28),benchTrimMat);
+    fastener.position.set(x,-1.385,z);
+    const slot=new THREE.Mesh(new THREE.BoxGeometry(.34,.018,.055),benchAccentMat);
+    slot.position.set(x,-1.326,z);
+    workbenchGroup.add(fastener,slot);
+  }
+  scene.add(workbenchGroup);
   const grid=new THREE.GridHelper(84,84,0x74604f,0x59483d);grid.position.y=.012;grid.visible=false;scene.add(grid);
   function shadowTexture(){const c=document.createElement("canvas");c.width=c.height=128;const x=c.getContext("2d"),g=x.createRadialGradient(64,64,8,64,64,62);g.addColorStop(0,"rgba(0,0,0,.46)");g.addColorStop(.55,"rgba(0,0,0,.2)");g.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=g;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(c);}
   const contactShadowTexture=shadowTexture();
@@ -379,5 +403,5 @@ export function createDCView3D(stage, api) {
   resize.observe(stage);active=!document.getElementById("tab-dc")?.hidden;
   window.dc3dViewAPI={setGridVisible,setLabelsVisible,setQuality,setZoom,getZoom,panBy,zoomBy,rotateView,topView,perspective,fitAll,focus,getGridVisible:()=>grid.visible,getLabelsVisible:()=>labelsVisible,getQuality:()=>quality,getPixelRatio:()=>renderer.getPixelRatio()};window.dispatchEvent(new Event("dc:view-ready"));
   controls.addEventListener("change",()=>window.dispatchEvent(new CustomEvent("dc:camera-change",{detail:{zoom:getZoom()}})));
-  return {render,dropPoint,topView,perspective,fitAll,focus,rotateView,zoomBy,setZoom,setGridVisible,setLabelsVisible,setQuality,getZoom,getFrameCount:()=>frameCount,dispose(){disposed=true;resize.disconnect();controls.dispose();clearWirePreview();clearSelectionOutline();previewMat.dispose();clear(objectGroup);clear(wireGroup);disposePBRTexture(titanium);contactShadowTexture.dispose();disposePBRTexture(scene.environment);renderer.dispose();}};
+  return {render,dropPoint,topView,perspective,fitAll,focus,rotateView,zoomBy,setZoom,setGridVisible,setLabelsVisible,setQuality,getZoom,getFrameCount:()=>frameCount,dispose(){disposed=true;resize.disconnect();controls.dispose();clearWirePreview();clearSelectionOutline();previewMat.dispose();clear(objectGroup);clear(wireGroup);scene.remove(workbenchGroup);disposeTree(workbenchGroup);contactShadowTexture.dispose();disposePBRTexture(scene.environment);renderer.dispose();}};
 }

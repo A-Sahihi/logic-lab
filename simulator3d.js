@@ -701,7 +701,7 @@ function init3DScene() {
   const stage = document.getElementById('boardStage');
 
   scene = new THREE.Scene();
-  scene.background = new THREE.Color('#090e1a');
+  scene.background = new THREE.Color('#252c33');
 
   camera = new THREE.PerspectiveCamera(42, stage.clientWidth / stage.clientHeight, 0.05, 1000000);
   camera.position.set(0, 14, 15);
@@ -756,35 +756,57 @@ function init3DScene() {
   dirLight.shadow.camera.bottom = -15;
   scene.add(dirLight);
 
-  // Shared Sahihi workbench: warm rounded timber surface, matching the DC lab.
-  const woodCanvas = document.createElement('canvas');
-  woodCanvas.width = 512; woodCanvas.height = 512;
-  const woodContext = woodCanvas.getContext('2d');
-  woodContext.fillStyle = '#b18a62'; woodContext.fillRect(0, 0, 512, 512);
-  for (let i = 0; i < 950; i++) {
-    const y = Math.random() * 512;
-    woodContext.strokeStyle = i % 7 === 0 ? 'rgba(255,230,196,.24)' : 'rgba(72,48,28,.055)';
-    woodContext.lineWidth = Math.random() * 1.4 + .25;
-    woodContext.beginPath();
-    woodContext.moveTo(0, y);
-    woodContext.bezierCurveTo(140, y + Math.random() * 5 - 2, 340, y + Math.random() * 5 - 2, 512, y + Math.random() * 5 - 2);
-    woodContext.stroke();
-  }
-  const benchWood = new THREE.CanvasTexture(woodCanvas);
-  benchWood.colorSpace = THREE.SRGBColorSpace;
-  benchWood.wrapS = benchWood.wrapT = THREE.RepeatWrapping;
-  benchWood.repeat.set(4667, 5867);
-  benchWood.anisotropy = renderer.capabilities.getMaxAnisotropy();
-  const benchGeo = new THREE.PlaneGeometry(400000, 400000);
-  const benchMat = new THREE.MeshStandardMaterial({ color: 0xb58a61, map: benchWood, roughness: .48, metalness: .015, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+  // Shared industrial workbench: brushed titanium deck, graphite chassis and machined edge hardware.
+  const benchGroup = new THREE.Group();
+  const benchTitaniumTexture = createBrushedTitaniumTexture(renderer, { repeatX: 8, repeatY: 5 });
+  const benchMat = createBrushedTitaniumMaterial(benchTitaniumTexture, {
+    color: 0xd9e0e5, roughness: 0.3, metalness: 0.86, bumpScale: 0.007,
+    envMapIntensity: 1.28, clearcoat: 0.28, clearcoatRoughness: 0.22
+  });
+  const benchChassisMat = new THREE.MeshPhysicalMaterial({
+    color: 0x252d34, metalness: 0.74, roughness: 0.34, clearcoat: 0.34, clearcoatRoughness: 0.22
+  });
+  const benchTrimMat = new THREE.MeshPhysicalMaterial({
+    color: 0x9aa5ae, metalness: 0.92, roughness: 0.24, clearcoat: 0.48, clearcoatRoughness: 0.18
+  });
+  const benchAccentMat = new THREE.MeshStandardMaterial({ color: 0x65727c, metalness: 0.82, roughness: 0.3 });
+  const benchBase = new THREE.Mesh(new RoundedBoxGeometry(144, 0.72, 96, 8, 0.28), benchChassisMat);
+  benchBase.position.set(0, -1.98, 0);
+  benchBase.castShadow = false;
+  benchBase.receiveShadow = false;
+  const benchGeo = new RoundedBoxGeometry(142, 0.18, 94, 8, 0.07);
   const bench = new THREE.Mesh(benchGeo, benchMat);
-  bench.rotation.x = -Math.PI / 2;
-  // Sit well below the parts and never receive shadows: moving a part changes the
-  // shadow map, and a desk that receives it shows the flicker as speckle on the wood.
-  bench.position.y = -1.5;
+  bench.position.set(0, -1.53, 0);
   bench.castShadow = false;
   bench.receiveShadow = false;
-  scene.add(bench);
+  benchGroup.add(benchBase, bench);
+
+  const addBenchRail = (size, position, material = benchTrimMat) => {
+    const bevel = Math.min(0.055, Math.min(...size) * 0.42);
+    const rail = new THREE.Mesh(new RoundedBoxGeometry(size[0], size[1], size[2], 4, bevel), material);
+    rail.position.set(...position);
+    rail.castShadow = false;
+    rail.receiveShadow = false;
+    benchGroup.add(rail);
+  };
+  addBenchRail([138, 0.065, 0.14], [0, -1.43, -46.65]);
+  addBenchRail([138, 0.065, 0.14], [0, -1.43, 46.65]);
+  addBenchRail([0.14, 0.065, 90], [-70.65, -1.43, 0]);
+  addBenchRail([0.14, 0.065, 90], [70.65, -1.43, 0]);
+  addBenchRail([130, 0.025, 0.045], [0, -1.415, -45.8], benchAccentMat);
+  addBenchRail([130, 0.025, 0.045], [0, -1.415, 45.8], benchAccentMat);
+
+  for (const x of [-68.5, 68.5]) {
+    for (const z of [-44.5, 44.5]) {
+      const fastener = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.105, 28), benchTrimMat);
+      fastener.position.set(x, -1.385, z);
+      const slot = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.018, 0.055), benchAccentMat);
+      slot.position.set(x, -1.326, z);
+      benchGroup.add(fastener, slot);
+    }
+  }
+  // The deck stays below the interaction plane and does not participate in picking or shadows.
+  scene.add(benchGroup);
 
   const gridHelper = new THREE.GridHelper(84, 42, 0x74604f, 0x59483d);
   gridHelper.position.y = .012;
