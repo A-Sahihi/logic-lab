@@ -1,13 +1,13 @@
 const {spawn,spawnSync}=require("child_process");
 const path=require("path");
-const base="http://127.0.0.1:3456";
+const base=process.env.BASE_URL||"http://127.0.0.1:3456";
 let server=null;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function reachable(){try{return (await fetch(base)).ok;}catch{return false;}}
 (async()=>{
  let ready=await reachable();
  if(!ready){
-  server=spawn(process.execPath,["server.js"],{stdio:"inherit",cwd:path.resolve(__dirname,"..")});
+  server=spawn(process.execPath,["server.js"],{stdio:"inherit",cwd:path.resolve(__dirname,".."),env:{...process.env,PORT:String(new URL(base).port||3456)}});
   server.on("error",e=>console.error("server process error:",e.message));
   for(let i=0;i<60;i++){if(await reachable()){ready=true;break;}await sleep(100);}
  }

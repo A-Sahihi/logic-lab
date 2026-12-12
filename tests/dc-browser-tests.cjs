@@ -10,7 +10,7 @@ let server = null, browser = null, context = null, page = null, consoleErrors = 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function ensureServer() {
   try { const r = await fetch(BASE); if (r.ok) return; } catch {}
-  server = spawn(process.execPath, ['server.js'], { stdio: 'ignore', cwd: path.resolve(__dirname, '..') });
+  server = spawn(process.execPath, ['server.js'], { stdio: 'ignore', cwd: path.resolve(__dirname, '..'), env: { ...process.env, PORT: String(new URL(BASE).port || 3456) } });
   for (let i=0;i<50;i++) { try { const r=await fetch(BASE); if(r.ok)return; } catch {} await sleep(100); }
   throw new Error('local server did not start');
 }
@@ -28,18 +28,21 @@ async function openApp(viewport={width:1440,height:1000}) {
   await page.locator('#welcomeEnter').click();
   await page.waitForTimeout(550);
   await page.locator('.tab-btn[data-tab="dc"]').click();
+  await page.locator('.dc-tool-drawer').waitFor({state:'attached',timeout:10000});
+  await page.waitForTimeout(250);
+  await page.locator('[data-dc-tool-category="parts"]').click();
   await page.locator('#dcComponentDrawerToggle').click();
   await page.locator('#dcCanvas3d').waitFor();
   await page.waitForFunction(()=>window.dc3dTestAPI&&window.dc3dTestAPI.getFrameCount()>0);
 }
 async function add(type, options={}) {
+  await page.locator('[data-dc-tool-category="parts"]').click();
   if(!await page.locator('#dcComponentDrawer').evaluate(e=>e.classList.contains('is-open'))) await page.locator('#dcComponentDrawerToggle').click();
   if(options.resistance) {
-    const activeRibbon=await page.locator('.dc-ribbon-tab.is-active').getAttribute('data-dc-ribbon-tab');
-    await page.locator('[data-dc-ribbon-tab="insert"]').click();
+    await page.locator('[data-dc-tool-category="parts"]').click();
     await page.locator('#dcPlacementResistance').selectOption(String(options.resistance));
-    if(activeRibbon) await page.locator('[data-dc-ribbon-tab="'+activeRibbon+'"]').click();
   }
+  await page.locator('[data-dc-tool-category="parts"]').click();
   const before=Number(await page.locator('#dcComponentCount').innerText());
   const drawer=page.locator('#dcComponentDrawer');
   if(!await drawer.evaluate(e=>e.classList.contains('is-open'))) await page.locator('#dcComponentDrawerToggle').click();
@@ -69,6 +72,7 @@ async function moveComponent(id,x,y) {
 async function selectComponent(id) {
   await page.evaluate(id=>window.dcLabAPI.selectComponent(id),id);
   await page.waitForFunction(id=>window.dcLabAPI.state.selectedId===id,id);
+  await page.locator('[data-dc-tool-category="inspector"]').click();
   await sleep(40);
 }
 async function connect(ownerA,keyA,ownerB,keyB) {
@@ -94,7 +98,8 @@ async function setPsu(id,{voltage=4,currentLimit=1,output=true,tracking}={}) {
   if(output) { const out=page.locator('#dcOutput'); if(!(await out.isChecked())) await out.check(); }
 }
 async function lcd(id) { return page.evaluate(id=>{const c=window.dcLabAPI.state.components.find(x=>x.id===id);return window.dcLabAPI.meterDisplay(c).display;},id); }
-async function resetBench() { await page.locator('[data-dc-ribbon-tab="home"]').click(); await page.locator('#dcClear').click(); await sleep(100); }
+async function resetBench() { await page.locator('[data-dc-tool-category="project"]').click(); await page.locator('#dcClear').click(); await sleep(100); }
+async function clickProjectControl(selector) { await page.locator('[data-dc-tool-category="project"]').click(); await page.locator(selector).click(); }
 
 (async()=>{
   fs.mkdirSync(path.join(__dirname,'screenshots'),{recursive:true});
@@ -140,24 +145,24 @@ async function resetBench() { await page.locator('[data-dc-ribbon-tab="home"]').
   });
   await test('Undo و Redo',async()=>{
     const before=Number(await page.locator('#dcComponentCount').innerText());
-    await page.locator('#dcUndo').click();const undone=Number(await page.locator('#dcWireCount').innerText());
-    await page.locator('#dcRedo').click();const redone=Number(await page.locator('#dcWireCount').innerText());
+    await clickProjectControl('#dcUndo');const undone=Number(await page.locator('#dcWireCount').innerText());
+    await clickProjectControl('#dcRedo');const redone=Number(await page.locator('#dcWireCount').innerText());
     if(before!==3||undone!==3||redone!==2)throw new Error(JSON.stringify({before,undone,redone}));
     return 'undo restored 3 wires; redo restored 2 wires';
   });
   await test('ذخیره و بارگذاری localStorage',async()=>{
     const before=Number(await page.locator('#dcComponentCount').innerText());
-    await page.locator('#dcSave').click();await resetBench();
+    await clickProjectControl('#dcSave');await resetBench();
     if(Number(await page.locator('#dcComponentCount').innerText())!==0)throw new Error('clear failed');
-    await page.locator('#dcLoad').click();
+    await clickProjectControl('#dcLoad');
     const after=Number(await page.locator('#dcComponentCount').innerText());
     if(after!==before)throw new Error('restore count '+after+' expected '+before);
     return 'saved and restored '+after+' components';
   });
   await test('خروجی و ورودی JSON',async()=>{
     const before=Number(await page.locator('#dcComponentCount').innerText());
-    await page.locator('[data-dc-ribbon-tab="home"]').click();
-    const [download]=await Promise.all([page.waitForEvent('download'),page.locator('#dcExport').click()]);
+    await page.locator('[data-dc-tool-category="project"]').click();
+    const [download]=await Promise.all([page.waitForEvent('download'),clickProjectControl('#dcExport')]);
     const file=path.join(__dirname,'screenshots','roundtrip.json');await download.saveAs(file);
     await resetBench();await page.locator('#dcImportFile').setInputFiles(file);await sleep(250);
     const after=Number(await page.locator('#dcComponentCount').innerText());
@@ -178,7 +183,7 @@ async function resetBench() { await page.locator('[data-dc-ribbon-tab="home"]').
     await page.setViewportSize({width:1440,height:1000});return JSON.stringify(evidence);
   });
   await test('تعامل لمسی شبیه‌سازی‌شده',async()=>{
-    const touch=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const p=await touch.newPage();await p.goto(BASE);await p.locator('#welcomeEnter').tap();await p.waitForTimeout(550);await p.locator('.tab-btn[data-tab="dc"]').tap();await p.locator('#dcComponentDrawerToggle').tap();await p.locator('[data-add-component="resistor"]').tap();const n=await p.locator('#dcComponentCount').innerText();await touch.close();if(n!=='1')throw new Error('touch add count='+n);return 'touch tap added one resistor';
+    const touch=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const p=await touch.newPage();await p.goto(BASE);await p.locator('#welcomeEnter').tap();await p.waitForTimeout(550);await p.locator('.tab-btn[data-tab="dc"]').tap();await p.locator('.dc-tool-drawer').waitFor({state:'attached'});await p.locator('[data-dc-tool-category="parts"]').tap();await p.locator('#dcComponentDrawerToggle').tap();await p.locator('[data-add-component="resistor"]').tap();const n=await p.locator('#dcComponentCount').innerText();await touch.close();if(n!=='1')throw new Error('touch add count='+n);return 'touch tap added one resistor';
   });
 
   await test('آزمون‌های پایهٔ حل‌گر DC',async()=>{
@@ -323,19 +328,19 @@ async function resetBench() { await page.locator('[data-dc-ribbon-tab="home"]').
     await connect(psu,'ch1p',m,'a10');await connect(m,'com',psu,'ch1n');
     await selectComponent(m);let txt=await page.locator('#dcInspector').innerText();
     if(!txt.includes('سوخته'))throw new Error('initial fuse trip missing');
-    await page.locator('#dcUndo').click();await selectComponent(m);
+    await clickProjectControl('#dcUndo');await selectComponent(m);
     txt=await page.locator('#dcInspector').innerText();
     if(!txt.includes('فیوز 10A')||!txt.includes('سالم')||Number(await page.locator('#dcWireCount').innerText())!==1)throw new Error('undo did not restore fuse');
-    await page.locator('#dcRedo').click();await selectComponent(m);
+    await clickProjectControl('#dcRedo');await selectComponent(m);
     txt=await page.locator('#dcInspector').innerText();
     if(!txt.includes('فیوز 10A')||!txt.includes('سوخته')||Number(await page.locator('#dcWireCount').innerText())!==2)throw new Error('redo did not restore blown fuse');
     await selectComponent(psu);await page.locator('#dcOutput').uncheck();
     await deleteAllWires();
     await setMeter(m,'DCA','200mA');await connect(psu,'ch1p',m,'ma');await connect(m,'com',psu,'ch1n');await setPsu(psu,{output:true});await selectComponent(m);
     txt=await page.locator('#dcInspector').innerText();if(!txt.includes('فیوز mA\nسوخته')||!txt.includes('فیوز 10A\nسوخته'))throw new Error('both fuse circuits were not blown: '+txt);
-    await page.locator('#dcSave').click();const savedFuses=await page.evaluate(()=>JSON.parse(localStorage.getItem('logic-lab-dc-v1')).components.filter(c=>c.type.startsWith('meter')).map(c=>({fuseMA:c.fuseMA,fuse10A:c.fuse10A})));await resetBench();await page.locator('#dcLoad').click();await selectComponent(m);
+    await clickProjectControl('#dcSave');const savedFuses=await page.evaluate(()=>JSON.parse(localStorage.getItem('logic-lab-dc-v1')).components.filter(c=>c.type.startsWith('meter')).map(c=>({fuseMA:c.fuseMA,fuse10A:c.fuse10A})));await resetBench();await clickProjectControl('#dcLoad');await selectComponent(m);
     txt=await page.locator('#dcInspector').innerText();if(savedFuses.length!==1||savedFuses[0].fuseMA!==false||savedFuses[0].fuse10A!==false||!txt.includes('فیوز mA\nسوخته')||!txt.includes('فیوز 10A\nسوخته'))throw new Error('localStorage lost one or more fuse states: '+JSON.stringify(savedFuses)+' / '+txt);
-    const [download]=await Promise.all([page.waitForEvent('download'),page.locator('#dcExport').click()]);
+    const [download]=await Promise.all([page.waitForEvent('download'),clickProjectControl('#dcExport')]);
     const file=path.join(__dirname,'screenshots','fuse-state-roundtrip.json');await download.saveAs(file);
     await resetBench();await page.locator('#dcImportFile').setInputFiles(file);await page.waitForTimeout(150);await selectComponent(m);
     txt=await page.locator('#dcInspector').innerText();if(!txt.includes('فیوز mA\nسوخته')||!txt.includes('فیوز 10A\nسوخته'))throw new Error('JSON import lost one or more fuse states: '+txt);

@@ -35,6 +35,18 @@
   $$(".dc-ribbon-tab").forEach(t=>t.addEventListener("click",()=>{if(!t.hidden)activateRibbon(t.dataset.dcRibbonTab);}));
   $$("[data-dc-insert]").forEach(b=>b.addEventListener("click",()=>window.dcLabAPI?.addComponent(b.dataset.dcInsert)));
   const library=$(".dc-palette-panel");
+  const dcLayout=$(".dc-layout");
+  const toolDrawer=document.createElement("aside");toolDrawer.className="dc-tool-drawer is-collapsed";toolDrawer.setAttribute("aria-label","\u06a9\u0634\u0648\u06cc \u06cc\u06a9\u067e\u0627\u0631\u0686\u0647 \u0627\u0628\u0632\u0627\u0631\u0647\u0627\u06cc \u0622\u0632\u0645\u0627\u06cc\u0634\u06af\u0627\u0647 DC");
+  const toolDefinitions=[["parts","P","\u0642\u0637\u0639\u0627\u062a"],["wiring","W","\u0627\u062a\u0635\u0627\u0644\u0627\u062a"],["measurement","V","\u0627\u0646\u062f\u0627\u0632\u0647\u200c\u06af\u06cc\u0631\u06cc"],["inspector","i","\u0645\u0634\u062e\u0635\u0627\u062a"],["analysis","A","\u062a\u062d\u0644\u06cc\u0644"],["experiments","E","\u0622\u0632\u0645\u0627\u06cc\u0634"],["view","3D","\u0646\u0645\u0627\u06cc \u0633\u0647\u200c\u0628\u0639\u062f\u06cc"],["project","M","\u0645\u062f\u06cc\u0631\u06cc\u062a \u067e\u0631\u0648\u0698\u0647"]];
+  const rail=document.createElement("div");rail.className="dc-tool-rail";rail.setAttribute("role","toolbar");rail.setAttribute("aria-label","\u062f\u0633\u062a\u0647\u200c\u0628\u0646\u062f\u06cc \u0627\u0628\u0632\u0627\u0631\u0647\u0627");
+  const toolToggle=document.createElement("button");toolToggle.type="button";toolToggle.className="dc-tool-drawer-toggle";toolToggle.setAttribute("aria-expanded","false");toolToggle.setAttribute("aria-label","\u0628\u0627\u0632 \u06a9\u0631\u062f\u0646 \u06a9\u0634\u0648\u06cc \u0627\u0628\u0632\u0627\u0631\u0647\u0627");toolToggle.textContent="\u2039";rail.append(toolToggle);
+  const toolPanels=document.createElement("div");toolPanels.className="dc-tool-panels";const toolCategories=[];
+  toolDefinitions.forEach(([key,icon,label],index)=>{const button=document.createElement("button");button.type="button";button.className="dc-tool-category"+(index===0?" is-active":"");button.dataset.dcToolCategory=key;button.setAttribute("aria-pressed",String(index===0));button.setAttribute("aria-label",label);button.title=label;const mark=document.createElement("b");mark.textContent=icon;const caption=document.createElement("span");caption.textContent=label;button.append(mark,caption);rail.append(button);toolCategories.push(button);const panel=document.createElement("section");panel.className="dc-tool-panel";panel.dataset.dcToolPanel=key;panel.hidden=true;panel.setAttribute("aria-label",label);const heading=document.createElement("h3");heading.className="dc-tool-panel-title";heading.textContent=label;panel.append(heading);const body=document.createElement("div");body.className="dc-tool-panel-body";body.dataset.dcToolSlot=key;panel.append(body);toolPanels.append(panel);});
+  toolDrawer.append(rail,toolPanels);if(dcLayout){dcLayout.classList.add("dc-has-tool-drawer");dcLayout.insertBefore(toolDrawer,dcLayout.firstElementChild);}
+  const setToolDrawerOpen=open=>{toolDrawer.classList.toggle("is-collapsed",!open);toolToggle.setAttribute("aria-expanded",String(open));toolToggle.setAttribute("aria-label",open?"\u0628\u0633\u062a\u0646 \u06a9\u0634\u0648\u06cc \u0627\u0628\u0632\u0627\u0631\u0647\u0627":"\u0628\u0627\u0632 \u06a9\u0631\u062f\u0646 \u06a9\u0634\u0648\u06cc \u0627\u0628\u0632\u0627\u0631\u0647\u0627");toolToggle.textContent=open?"\u2039":"\u203a";toolToggle.title=toolToggle.getAttribute("aria-label");};
+  const showToolCategory=key=>{toolPanels.querySelectorAll("[data-dc-tool-panel]").forEach(panel=>{panel.hidden=panel.dataset.dcToolPanel!==key;});toolCategories.forEach(button=>{const active=button.dataset.dcToolCategory===key;button.classList.toggle("is-active",active);button.setAttribute("aria-pressed",String(active));});setToolDrawerOpen(true);};
+  toolCategories.forEach(button=>button.addEventListener("click",()=>showToolCategory(button.dataset.dcToolCategory)));toolToggle.addEventListener("click",()=>setToolDrawerOpen(toolDrawer.classList.contains("is-collapsed")));toolDrawer.addEventListener("keydown",event=>{if(event.key==="Escape"&&!toolDrawer.classList.contains("is-collapsed")){event.preventDefault();setToolDrawerOpen(false);toolToggle.focus();}});
+
 const insertPage=$("[data-dc-ribbon-page=insert]"),insertGroup=$(".dc-ribbon-group",insertPage),insertBody=$(".dc-ribbon-group-body",insertGroup);
 const placement=document.createElement("div");placement.className="dc-placement-options";
 const resistance=$("#dcPlacementResistance",root),tolerance=$("#dcTolerancePlacement",root);
@@ -106,7 +118,7 @@ showBottom("inspector",false);
    window.addEventListener("dc:camera-change",e=>syncZoom(e.detail?.zoom));
    const bindPanRail=(id,axis)=>{const rail=$("#"+id);if(!rail)return;let previous=Number(rail.value)||50;let active=false;const reset=()=>{rail.value="50";previous=50;active=false;};rail.addEventListener("pointerdown",()=>{previous=Number(rail.value)||50;active=true;});rail.addEventListener("input",()=>{const current=Number(rail.value),delta=current-previous;previous=current;if(delta)window.dc3dViewAPI?.panBy(axis==="horizontal"?delta*.025:0,axis==="vertical"?-delta*.025:0);});rail.addEventListener("pointerup",reset);rail.addEventListener("pointercancel",reset);rail.addEventListener("change",()=>{if(active)reset();});};bindPanRail("dcCameraPanHorizontal","horizontal");bindPanRail("dcCameraPanVertical","vertical");
   const contextTab=$(".dc-context-tab");
-  if(inspector&&contextTab){const observer=new MutationObserver(()=>{const selected=!$(".dc-inspector-empty",inspector);contextTab.hidden=!selected;const target=$('[data-dc-slot="context"]');if(selected&&target){const summary=inspector.textContent.replace(/جمع‌کردن/g,"").trim();contextTab.textContent=summary.includes("مولتی‌متر")?"ابزار مولتی‌متر":summary.includes("منبع")?"ابزار منبع تغذیه":"ابزار مقاومت";target.textContent=summary;if(activeBottomKey==="inspector"||dock.classList.contains("is-collapsed"))showBottom("inspector",true);}else{target?.replaceChildren();if($('[data-dc-ribbon-tab="context"]').classList.contains("is-active"))activateRibbon("home");}});observer.observe(inspector,{childList:true,subtree:true,characterData:true});}
+  if(inspector&&contextTab){const observer=new MutationObserver(()=>{const selected=!$(".dc-inspector-empty",inspector);contextTab.hidden=!selected;const target=$('[data-dc-slot="context"]');if(selected&&target){const summary=inspector.textContent.replace(/جمع‌کردن/g,"").trim();contextTab.textContent=summary.includes("مولتی‌متر")?"ابزار مولتی‌متر":summary.includes("منبع")?"ابزار منبع تغذیه":"ابزار مقاومت";target.textContent=summary;if(activeBottomKey==="inspector"||dock.classList.contains("is-collapsed"))showBottom("inspector",true);}else{target?.replaceChildren();if($('[data-dc-ribbon-tab="context"]')?.classList.contains("is-active"))activateRibbon("home");}});observer.observe(inspector,{childList:true,subtree:true,characterData:true});}
   const active=()=>!document.getElementById("tab-dc")?.hidden&&document.getElementById("tab-dc")?.classList.contains("active")&&root.contains(document.activeElement);
   root.addEventListener("keydown",e=>{if(!active())return;if(["INPUT","SELECT","TEXTAREA"].includes(document.activeElement.tagName)||document.activeElement.isContentEditable)return;const k=e.key.toLowerCase();if((e.ctrlKey||e.metaKey)&&k==="s"){e.preventDefault();document.getElementById("dcSave")?.click();}else if(k==="f"){document.getElementById("dcViewFocus")?.click();}else if(k==="escape"){if(library?.classList.contains("is-open")){setLibraryOpen(false);libraryToggle?.focus();}else if(!dock.classList.contains("is-collapsed"))setDockOpen(false);}});
   root.addEventListener("focusin",e=>{if(e.target.matches("button,input,select,[tabindex]"))e.target.classList.add("dc-focus-visible");});root.addEventListener("focusout",e=>e.target.classList.remove("dc-focus-visible"));
@@ -114,4 +126,38 @@ showBottom("inspector",false);
   $$("input,select",root).forEach(c=>{if(!c.title)c.title=c.getAttribute("aria-label")||c.previousElementSibling?.textContent?.trim()||"تنظیم آزمایشگاه";});
   $("#dcExperiments").title="بارگذاری یکی از شش آزمایش آماده";$("#dcQuality").title="تنظیم کیفیت گرافیک صحنه";
   activateRibbon("home");
+  // Move original controls and panels to their drawer categories without cloning.
+  const drawerSlot=key=>toolDrawer.querySelector('[data-dc-tool-slot="'+key+'"]');
+  const moveNode=(node,key)=>{const target=drawerSlot(key);if(node&&target){target.append(node);return node;}return null;};
+  const moveSelector=(selector,key)=>moveNode($(selector,root),key);
+  const moveGroup=(selector,key)=>moveNode($(selector,workbenchShell),key);
+  const quickSlot=$('[data-dc-slot="quick"]',workbenchShell),projectSlot=drawerSlot('project');
+  if(quickSlot&&projectSlot)while(quickSlot.firstChild)projectSlot.append(quickSlot.firstChild);
+  moveGroup('[data-dc-ribbon-page="home"] .dc-ribbon-group:has([data-dc-slot="edit"])','project');
+  moveGroup('[data-dc-ribbon-page="home"] .dc-ribbon-group:has([data-dc-slot="wiring"])','wiring');
+  moveGroup('[data-dc-ribbon-page="home"] .dc-ribbon-group:has(#dcMeterStatus)','measurement');
+  moveGroup('[data-dc-ribbon-page="home"] .dc-ribbon-group:has([data-dc-slot="files"])','project');
+  moveGroup('[data-dc-ribbon-page="insert"] .dc-ribbon-group','parts');
+  moveGroup('[data-dc-ribbon-page="view"] .dc-ribbon-group:has([data-dc-slot="camera"])','view');
+  moveGroup('[data-dc-ribbon-page="view"] .dc-ribbon-group:has(#dcZoomOut)','view');
+  moveGroup('[data-dc-ribbon-page="view"] .dc-ribbon-group:has(#dcGridToggle)','view');
+  moveGroup('[data-dc-ribbon-page="analysis"] .dc-ribbon-group','analysis');
+  moveGroup('[data-dc-ribbon-page="experiments"] .dc-ribbon-group','experiments');
+  moveSelector('#dcComponentDrawerToggle','parts');moveSelector('#dcComponentDrawer','parts');
+  moveSelector('#dcInspector','inspector');moveSelector('#dcExperiments','experiments');
+  cards.forEach((card,index)=>{if(card){card.hidden=false;moveNode(card,index===0||index===4?'experiments':'analysis');}});
+  if(liveGuide){liveGuide.hidden=false;moveNode(liveGuide,'experiments');}
+  moveSelector('.dc-workspace-head [data-help-open="dc"]','experiments');
+  moveSelector('.dc-camera-presets','view');moveSelector('.dc-camera-rails','view');
+  ['dcViewTop','dcViewPerspective','dcViewReset','dcViewFocus','dcZoomOut','dcZoomReset','dcZoomIn','dcGridToggle','dcLabelsToggle','dcQuality','dcCameraPanHorizontal','dcCameraPanVertical'].forEach(id=>moveSelector('#'+id,'view'));
+  toolCategories.forEach(button=>button.addEventListener('click',()=>{
+    const key=button.dataset.dcToolCategory;
+    if(key==='analysis'||key==='experiments'||key==='inspector'){
+      const nodes=key==='analysis'?cards.slice(1,4):key==='experiments'?[cards[0],cards[4],liveGuide]:[inspector];
+      nodes.forEach(node=>{if(node)node.hidden=false;});if(key==='experiments')updateLiveGuide();
+    }
+  }));
+  root.addEventListener('click',event=>{const button=event.target.closest('[data-dc-bottom-tab]');if(!button)return;event.preventDefault();event.stopImmediatePropagation();const key=button.dataset.dcBottomTab;const category=key==='explanation'?'experiments':'analysis';showToolCategory(category);const target=key==='explanation'?cards[0]:({theory:cards[1],table:cards[2],chart:cards[3]})[key];if(target){target.hidden=false;target.scrollIntoView({block:'nearest',behavior:'smooth'});}},true);
+  dock.remove();workbenchShell.querySelector('.dc-quick-access')?.remove();workbenchShell.querySelector('.dc-ribbon-tabs')?.remove();workbenchShell.querySelector('.dc-ribbon-pages')?.remove();workbenchShell.querySelector('.dc-workbench-collapse')?.remove();setLibraryOpen(false);
+
 })();
