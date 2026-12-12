@@ -770,11 +770,11 @@ function init3DScene() {
     color: 0x9aa5ae, metalness: 0.92, roughness: 0.24, clearcoat: 0.48, clearcoatRoughness: 0.18
   });
   const benchAccentMat = new THREE.MeshStandardMaterial({ color: 0x65727c, metalness: 0.82, roughness: 0.3 });
-  const benchBase = new THREE.Mesh(new RoundedBoxGeometry(144, 0.72, 96, 8, 1.45), benchChassisMat);
+  const benchBase = new THREE.Mesh(new RoundedBoxGeometry(144, 0.72, 96, 8, 0.28), benchChassisMat);
   benchBase.position.set(0, -1.98, 0);
   benchBase.castShadow = false;
   benchBase.receiveShadow = false;
-  const benchGeo = new RoundedBoxGeometry(142, 0.18, 94, 8, 1.35);
+  const benchGeo = new RoundedBoxGeometry(142, 0.18, 94, 8, 0.07);
   const bench = new THREE.Mesh(benchGeo, benchMat);
   bench.position.set(0, -1.53, 0);
   bench.castShadow = false;
@@ -782,7 +782,8 @@ function init3DScene() {
   benchGroup.add(benchBase, bench);
 
   const addBenchRail = (size, position, material = benchTrimMat) => {
-    const rail = new THREE.Mesh(new RoundedBoxGeometry(size[0], size[1], size[2], 4, 0.055), material);
+    const bevel = Math.min(0.055, Math.min(...size) * 0.42);
+    const rail = new THREE.Mesh(new RoundedBoxGeometry(size[0], size[1], size[2], 4, bevel), material);
     rail.position.set(...position);
     rail.castShadow = false;
     rail.receiveShadow = false;

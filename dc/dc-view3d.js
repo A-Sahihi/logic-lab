@@ -23,12 +23,12 @@ export function createDCView3D(stage, api) {
   const benchTrimMat=new THREE.MeshPhysicalMaterial({color:0x9aa5ae,metalness:.92,roughness:.24,clearcoat:.48,clearcoatRoughness:.18});
   const benchAccentMat=new THREE.MeshStandardMaterial({color:0x65727c,metalness:.82,roughness:.3});
   const workbenchGroup=new THREE.Group();
-  const deskBase=new THREE.Mesh(new RoundedBoxGeometry(144,.72,96,8,1.45),benchChassisMat);
+  const deskBase=new THREE.Mesh(new RoundedBoxGeometry(144,.72,96,8,.28),benchChassisMat);
   deskBase.position.set(0,-1.98,0);deskBase.castShadow=false;deskBase.receiveShadow=false;
-  const desk=new THREE.Mesh(new RoundedBoxGeometry(142,.18,94,8,1.35),deskMat);
+  const desk=new THREE.Mesh(new RoundedBoxGeometry(142,.18,94,8,.07),deskMat);
   desk.position.set(0,-1.53,0);desk.castShadow=false;desk.receiveShadow=false;
   workbenchGroup.add(deskBase,desk);
-  const addBenchRail=(size,position,material=benchTrimMat)=>{const rail=new THREE.Mesh(new RoundedBoxGeometry(size[0],size[1],size[2],4,.055),material);rail.position.set(...position);rail.castShadow=false;rail.receiveShadow=false;workbenchGroup.add(rail);};
+  const addBenchRail=(size,position,material=benchTrimMat)=>{const bevel=Math.min(.055,Math.min(...size)*.42);const rail=new THREE.Mesh(new RoundedBoxGeometry(size[0],size[1],size[2],4,bevel),material);rail.position.set(...position);rail.castShadow=false;rail.receiveShadow=false;workbenchGroup.add(rail);};
   addBenchRail([138,.065,.14],[0,-1.43,-46.65]);
   addBenchRail([138,.065,.14],[0,-1.43,46.65]);
   addBenchRail([.14,.065,90],[-70.65,-1.43,0]);
