@@ -819,3 +819,8 @@ body[data-site-theme=dark] #tab-dc .dc-live-guide li::marker{color:#63c1e8}
 /* Crisper DC icons */
 .dc-icon, .dc-office-command svg { shape-rendering: geometricPrecision; }
 .dc-icon path, .dc-office-command svg path { stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+
+/* Inspector inside the drawer's Properties (مشخصات) category: stack its columns to the panel width. */
+#tab-dc .dc-tool-panel-body #dcInspector .dc-inspector-columns { grid-template-columns:minmax(0,1fr)!important; padding:0!important; }
+#tab-dc .dc-tool-panel-body #dcInspector .dc-inspector-column { min-width:0; width:100%; }
+#tab-dc .dc-tool-panel-body #dcInspector .dc-inspector-columns .dc-btn { white-space:normal; }
