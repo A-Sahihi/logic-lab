@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="dc/dc-lab.css" />
   <link rel="stylesheet" href="glass-theme.css" />
+  <link rel="stylesheet" href="music-player.css" />
   <link rel="stylesheet" href="fullscreen-fill.css" />
   <link rel="stylesheet" href="help.css" />
   <link rel="icon" href="data:,">
@@ -326,7 +327,7 @@
           </div></section>
         </div>
       </div>
-      <section class="dc-education"><article class="dc-panel dc-edu-card"><h3 id="dcExpTitle">آزمایش آماده</h3><p id="dcExpGoal">یکی از شش آزمایش را از منوی بالا بارگذاری کنید.</p><div id="dcExpParts" class="dc-exp-parts"></div><ol id="dcExpSteps"></ol><p id="dcExpTheory"></p></article><article class="dc-panel dc-edu-card"><h3>محاسبه تئوری و مقایسه</h3><div id="dcTheoryCompare"></div><p>مقاومت داخلی آمپرمتر در ورودی 10A برابر 0.01Ω و در ورودی mA برابر 1Ω است و به‌صورت سری بر جریان اثر می‌گذارد.</p></article><article class="dc-panel dc-edu-card"><div class="dc-edu-head"><h3>جدول ثبت داده</h3><div><button class="dc-btn" id="dcRecord">ثبت</button><button class="dc-btn" id="dcClearData">پاک کردن</button><button class="dc-btn" id="dcCsv">خروجی CSV</button></div></div><div class="dc-table-scroll"><table class="dc-data-table"><thead><tr><th>#</th><th>آزمایش</th><th>منبع V</th><th>جریان mA</th><th>ولتاژ V</th><th>زمان</th><th></th></tr></thead><tbody id="dcDataRows"></tbody></table></div></article><article class="dc-panel dc-edu-card"><div class="dc-chart-head"><h3>نمودار</h3><select id="dcChartType" aria-label="انتخاب نمودار"></select></div><p id="dcChartCount" class="dc-chart-count"></p><svg id="dcViChart" viewBox="0 0 640 300" class="dc-vi-chart"></svg><div id="dcFitStats"></div></article><article class="dc-panel dc-edu-card"><h3>راهنما و ایمنی</h3><ol><li>ابتدا خروجی منبع را خاموش و سپس سیم‌کشی کنید.</li><li>آمپرمتر فقط سری و ولت‌متر فقط موازی متصل شود.</li><li>اتصال موازی آمپرمتر به منبع فیوز را می‌سوزاند.</li><li>برای تعویض فیوز خروجی منبع را خاموش کنید.</li><li>اهم‌متر فقط روی مدار خاموش و جدا از منبع استفاده شود.</li><li>ورودی مناسب COM، VΩ، mA یا 10A را بررسی کنید.</li></ol></article></section>
+      <section class="dc-education"><article class="dc-panel dc-edu-card"><h3 id="dcExpTitle">آزمایش آماده</h3><p id="dcExpGoal">یکی از شش آزمایش را از منوی بالا بارگذاری کنید.</p><div id="dcExpParts" class="dc-exp-parts"></div><ol id="dcExpSteps"></ol><p id="dcExpTheory"></p></article><article class="dc-panel dc-edu-card"><h3>محاسبه تئوری و مقایسه</h3><div id="dcTheoryCompare"></div><div id="dcChartTheory" class="dc-chart-theory"></div><p>مقاومت داخلی آمپرمتر در ورودی 10A برابر 0.01Ω و در ورودی mA برابر 1Ω است و به‌صورت سری بر جریان اثر می‌گذارد.</p></article><article class="dc-panel dc-edu-card"><div class="dc-edu-head"><h3>جدول ثبت داده</h3><div><button class="dc-btn" id="dcRecord">ثبت</button><button class="dc-btn" id="dcClearData">پاک کردن</button><button class="dc-btn" id="dcCsv">خروجی CSV</button></div></div><div class="dc-table-scroll"><table class="dc-data-table"><thead><tr id="dcDataHead"></tr></thead><tbody id="dcDataRows"></tbody></table></div></article><article class="dc-panel dc-edu-card"><div class="dc-chart-head"><h3>نمودار</h3><select id="dcChartType" aria-label="انتخاب نمودار"></select></div><p id="dcChartCount" class="dc-chart-count"></p><svg id="dcViChart" viewBox="0 0 640 300" class="dc-vi-chart"></svg><div id="dcFitStats"></div></article><article class="dc-panel dc-edu-card"><h3>راهنما و ایمنی</h3><ol><li>ابتدا خروجی منبع را خاموش و سپس سیم‌کشی کنید.</li><li>آمپرمتر فقط سری و ولت‌متر فقط موازی متصل شود.</li><li>اتصال موازی آمپرمتر به منبع فیوز را می‌سوزاند.</li><li>برای تعویض فیوز خروجی منبع را خاموش کنید.</li><li>اهم‌متر فقط روی مدار خاموش و جدا از منبع استفاده شود.</li><li>ورودی مناسب COM، VΩ، mA یا 10A را بررسی کنید.</li></ol></article></section>
     </section>
 
     <!-- TAB 2: CONCISE COMPONENT CATALOG -->
@@ -377,6 +378,7 @@
   <script type="module" src="simulator3d.js"></script>
   <script src="fullscreen-stage.js"></script>
   <script src="splash.js"></script>
+  <script src="music-player.js"></script>
   <script>
     (() => {
       const gate = document.getElementById('welcomeGate');

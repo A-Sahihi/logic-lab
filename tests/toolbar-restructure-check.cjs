@@ -32,18 +32,20 @@ const check = (name, ok, detail) => results.push({ name, ok: !!ok, detail });
   check('3D blocks in priority order', JSON.stringify(blocks) === JSON.stringify(['دوربین', 'نمایش', 'فایل و میز']), JSON.stringify(blocks));
   const layout = await p.evaluate(() => {
     const body = document.querySelector('.dc-tool-panel:not([hidden]) .dc-tool-panel-body[data-dc-tool-slot="view"]');
-    const first = body?.firstElementChild;
+    const top = body?.firstElementChild;
     const cam = [...body.querySelectorAll('.dc-view-block')].find(b => b.querySelector('h4')?.textContent === 'دوربین');
     return {
-      topIsHistory: !!first && first.classList.contains('dc-history-row') && !!first.querySelector('#dcUndo') && !!first.querySelector('#dcRedo'),
-      zoomInCamera: !!cam && !!cam.querySelector('.dc-zoom-row #dcZoomIn'),
-      partsInCamera: !!cam && !!cam.querySelector('.dc-part-row #dcRotate') && !!cam.querySelector('.dc-part-row #dcDelete'),
-      zoomAfterViews: !!cam && cam.querySelector('.dc-zoom-row') === cam.lastElementChild.previousElementSibling
+      topIsControls: !!top && top.classList.contains('dc-view-top'),
+      undoRedoOnTop: !!top?.querySelector('.dc-history-row #dcUndo') && !!top?.querySelector('.dc-history-row #dcRedo'),
+      zoomOnTop: !!top?.querySelector('.dc-zoom-row #dcZoomOut') && !!top?.querySelector('.dc-zoom-row #dcZoomIn'),
+      partsOnTop: !!top?.querySelector('.dc-part-row #dcRotate') && !!top?.querySelector('.dc-part-row #dcDelete'),
+      zoomNotInCamera: !!cam && !cam.querySelector('.dc-zoom-row'),
+      viewsInCamera: !!cam && !!cam.querySelector('#dcViewTop') && !!cam.querySelector('#dcViewReset')
     };
   });
-  check('undo/redo on top of 3D section', layout.topIsHistory, JSON.stringify(layout));
-  check('zoom row at bottom of camera block', layout.zoomInCamera && layout.zoomAfterViews, JSON.stringify(layout));
-  check('rotate/delete beside zoom in camera block', layout.partsInCamera, JSON.stringify(layout));
+  check('undo/redo/zoom/rotate/delete at the top of 3D section', layout.topIsControls && layout.undoRedoOnTop && layout.zoomOnTop && layout.partsOnTop, JSON.stringify(layout));
+  check('camera block keeps its four views', layout.viewsInCamera && layout.zoomNotInCamera, JSON.stringify(layout));
+  
   const helpInDrawer = await p.evaluate(() => document.querySelectorAll('.dc-tool-drawer [data-help-open="dc"]').length);
   check('no help button in drawer', helpInDrawer === 0, String(helpInDrawer));
   const gridVisible = await p.evaluate(() => { const g = document.getElementById('dcGridToggle'); return !!g && g.offsetParent !== null; });
@@ -53,7 +55,12 @@ const check = (name, ok, detail) => results.push({ name, ok: !!ok, detail });
   // charts: 30 ordered pairs, valid ones enabled with data, selecting one draws
   await p.click('.dc-tool-category[data-dc-tool-category="analysis"]'); await p.waitForTimeout(300);
   const opts = await p.evaluate(() => { const o = [...document.querySelectorAll('#dcChartType option')]; return { total: o.length, enabled: o.filter(x => !x.disabled).length }; });
-  check('30 chart options, some enabled with data', opts.total === 30 && opts.enabled > 0, JSON.stringify(opts));
+  check('30 chart options, all selectable even without data', opts.total === 30 && opts.enabled === 30, JSON.stringify(opts));
+  const headsBefore = await p.evaluate(() => [...document.querySelectorAll('#dcDataHead th')].map(e => e.textContent));
+  await p.selectOption('#dcChartType', 'N|Vs'); await p.waitForTimeout(200);
+  const headsAfter = await p.evaluate(() => [...document.querySelectorAll('#dcDataHead th')].map(e => e.textContent));
+  check('table columns follow selected chart', JSON.stringify(headsBefore) !== JSON.stringify(headsAfter) && headsAfter.length >= 6, JSON.stringify(headsAfter));
+  check('theory block names selected chart', (await p.textContent('#dcChartTheory')).includes('در برابر'), '');
   await p.selectOption('#dcChartType', 'P|N'); await p.waitForTimeout(200);
   const drawn = await p.evaluate(() => ({ circles: document.querySelectorAll('#dcViChart circle').length, stats: document.getElementById('dcFitStats').textContent }));
   check('selected chart draws points and fit', drawn.circles === 4 && /شیب/.test(drawn.stats), JSON.stringify(drawn));

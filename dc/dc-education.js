@@ -54,8 +54,17 @@ function renderCompare(){
  [["جریان تئوری",i*1000,mi,"mA"],["ولتاژ تئوری",v,mv,"V"]].forEach(([label,theory,measured,unit])=>{const e=document.createElement("div");e.className="dc-theory-item";e.textContent=label+": "+theory.toFixed(3)+" "+unit;const b=document.createElement("b");const error=Number.isFinite(measured)?Math.abs((measured-theory)/theory)*100:null;b.textContent="اندازه‌گیری: "+(Number.isFinite(measured)?measured.toFixed(3):"—")+" · خطا: "+(error===null?"—":error.toFixed(2)+"٪");e.appendChild(b);box.appendChild(e);});
 }
 function renderRows(){
+ const [yk,xk]=chartPair,X=CHART_Q[xk],Y=CHART_Q[yk],unit=q=>q.label+(q.unit?" ("+q.unit+")":"");
+ const head=$("dcDataHead");if(head){head.innerHTML="";["#","آزمایش",unit(X),unit(Y),"نظری: "+Y.label,"زمان",""].forEach(t=>{const th=document.createElement("th");th.textContent=t;head.append(th);});}
  const body=$("dcDataRows");body.innerHTML="";
- state.dataRows.forEach((r,i)=>{const tr=document.createElement("tr");[i+1,r.experiment,r.sourceVoltage,r.currentMA,r.voltage,(r.meterValues||[]).map(m=>m.mode+":"+(m.value===null?"—":m.value)).join(" | "),r.time].forEach(v=>{const td=document.createElement("td");td.textContent=v??"—";tr.appendChild(td);});const td=document.createElement("td"),b=document.createElement("button");b.className="dc-btn";b.textContent="حذف";b.onclick=()=>{state.dataRows.splice(i,1);persist();render();};td.appendChild(b);tr.appendChild(td);body.appendChild(tr);});
+ const fmt=v=>Number.isFinite(v)?v.toFixed(3):"—";
+ state.dataRows.forEach((r,i)=>{
+  const t=theoryQuantities(Number(r.sourceVoltage));
+  const val=k=>k==="N"?i+1:CHART_Q[k].get(r,i);
+  const cells=[i+1,r.experiment,fmt(val(xk)),fmt(val(yk)),t&&yk!=="N"?fmt(t[yk]):"—",r.time];
+  const tr=document.createElement("tr");cells.forEach(v=>{const td=document.createElement("td");td.textContent=v??"—";tr.appendChild(td);});
+  const td=document.createElement("td"),b=document.createElement("button");b.className="dc-btn";b.textContent="حذف";b.onclick=()=>{state.dataRows.splice(i,1);persist();render();};td.appendChild(b);tr.appendChild(td);body.appendChild(tr);
+ });
 }
 function persist(){localStorage.setItem("logic-lab-dc-data-v1",JSON.stringify(state.dataRows));}
 function record(){
@@ -73,14 +82,48 @@ let chartPair=["V","I"];
 function chartPoints(yk,xk){return state.dataRows.map((r,i)=>({x:CHART_Q[xk].get(r,i),y:CHART_Q[yk].get(r,i)})).filter(p=>Number.isFinite(p.x)&&Number.isFinite(p.y));}
 function fillChartSelect(){
  const sel=$("dcChartType");if(!sel)return;
- const previous=sel.value||"V|I";sel.innerHTML="";let available=0;
- Object.keys(CHART_Q).forEach(y=>Object.keys(CHART_Q).forEach(x=>{if(x===y)return;const n=chartPoints(y,x).length;if(n)available++;const o=document.createElement("option");o.value=y+"|"+x;o.textContent=CHART_Q[y].label+" در برابر "+CHART_Q[x].label+" ("+n+" نقطه)";o.disabled=n===0;sel.append(o);}));
+ const previous=sel.value||"V|I";sel.innerHTML="";let ready=0,total=0;
+ Object.keys(CHART_Q).forEach(y=>Object.keys(CHART_Q).forEach(x=>{if(x===y)return;total++;const n=chartPoints(y,x).length;if(n>=2)ready++;const o=document.createElement("option");o.value=y+"|"+x;o.textContent=CHART_Q[y].label+" در برابر "+CHART_Q[x].label+(n?" ("+n+" نقطه)":" (بدون داده)");sel.append(o);}));
  sel.value=previous;
- const count=$("dcChartCount");if(count)count.textContent="نمودارهای دردسترس: "+available+" از "+(sel.options.length);
+ const count=$("dcChartCount");if(count)count.textContent=total+" نمودار قابل انتخاب · "+ready+" نمودار آمادهٔ رسم";
  if(!sel.dataset.bound){sel.dataset.bound="1";sel.addEventListener("change",()=>{const [yk,xk]=sel.value.split("|");chartPair=[yk,xk];chart();});}
 }
+// Theoretical values of every chart quantity for one source voltage, using the loaded experiment.
+function theoryQuantities(Vs){
+ const cfg=EX[state.experiment];if(!cfg||!Number.isFinite(Vs))return null;
+ let req=cfg.values.reduce((a,b)=>a+b,0);
+ if(cfg.kind==="parallel")req=1/cfg.values.reduce((a,b)=>a+1/b,0);
+ if(cfg.kind==="mixed")req=cfg.values[0]+1/(1/cfg.values[1]+1/cfg.values[2]);
+ const am=state.components.find(c=>c.type.startsWith("meter")&&c.mode==="DCA");
+ const shunt=am&&am.range==="10A"?.01:1;
+ const iA=Vs/(req+shunt),r=cfg.values[cfg.target]||cfg.values[0];
+ const v=cfg.kind==="parallel"?Vs*req/(req+shunt):iA*r;
+ return {Vs,V:v,I:iA*1000,R:iA?v/iA:NaN,P:v*iA*1000,N:NaN};
+}
+function theoryPoints(yk,xk){
+ return state.dataRows.map((r,i)=>{const t=theoryQuantities(Number(r.sourceVoltage));if(!t)return null;const val=k=>k==="N"?i+1:t[k];return {x:val(xk),y:val(yk)};}).filter(p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y));
+}
+function linearFit(pts){
+ if(pts.length<2)return null;const n=pts.length;const mx=pts.reduce((a,p)=>a+p.x,0)/n,my=pts.reduce((a,p)=>a+p.y,0)/n;
+ const vx=pts.reduce((a,p)=>a+(p.x-mx)**2,0);if(!vx)return null;
+ const slope=pts.reduce((a,p)=>a+(p.x-mx)*(p.y-my),0)/vx;return {slope,intercept:my-slope*mx};
+}
+function renderChartTheory(){
+ const box=$("dcChartTheory");if(!box)return;
+ const [yk,xk]=chartPair,X=CHART_Q[xk],Y=CHART_Q[yk];
+ box.innerHTML="";
+ const note=text=>{const p=document.createElement("p");p.textContent=text;box.append(p);};
+ const title=document.createElement("b");title.textContent="نمودار انتخاب‌شده: "+Y.label+" در برابر "+X.label;box.append(title);
+ if(!EX[state.experiment]){note("برای شیب نظری، یک آزمایش آماده بارگذاری کنید. جدول و نمودار با داده‌های ثبت‌شده کار می‌کنند.");return;}
+ const tf=linearFit(theoryPoints(yk,xk)),mf=linearFit(chartPoints(yk,xk));
+ const unit=(Y.unit||"")+"/"+(X.unit||"-");
+ if(!tf){note("شیب نظری برای این نمودار محاسبه نمی‌شود؛ حداقل دو ردیف با منبع ولتاژ متفاوت ثبت کنید.");return;}
+ note("شیب نظری: "+tf.slope.toFixed(4)+" "+unit);
+ if(mf&&tf.slope){const diff=Math.abs(mf.slope-tf.slope)/Math.abs(tf.slope)*100;note("شیب اندازه‌گیری: "+mf.slope.toFixed(4)+" "+unit+" · اختلاف: "+diff.toFixed(2)+"٪");}
+ else note("شیب اندازه‌گیری: حداقل دو نقطهٔ ثبت‌شده لازم است.");
+}
 function chart(){
- fillChartSelect();
+ fillChartSelect();renderChartTheory();renderRows();
  const svg=$("dcViChart"),stats=$("dcFitStats"),[yk,xk]=chartPair,X=CHART_Q[xk],Y=CHART_Q[yk];
  const pts=chartPoints(yk,xk);
  svg.innerHTML="";

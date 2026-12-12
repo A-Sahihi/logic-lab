@@ -701,7 +701,12 @@ function init3DScene() {
   controls.maxDistance = Infinity;
   controls.screenSpacePanning = true;
   controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: null };
-  controls.addEventListener('change', () => renderSimOnce());
+  // Orbiting does not change the scene, so skip the shadow pass for those frames and render at
+  // pixel ratio 1 while the gesture lasts; full quality returns when it ends.
+  let restorePixelRatio = null;
+  controls.addEventListener('change', () => { if (!renderer) return; renderer.shadowMap.autoUpdate = false; renderSimOnce(); renderer.shadowMap.autoUpdate = true; });
+  controls.addEventListener('start', () => { if (renderer && restorePixelRatio === null) { restorePixelRatio = renderer.getPixelRatio(); renderer.setPixelRatio(1); } });
+  controls.addEventListener('end', () => { if (renderer && restorePixelRatio !== null) { renderer.setPixelRatio(restorePixelRatio); restorePixelRatio = null; renderSimOnce(); } });
   // Mouse drag rotates the scene; touch gestures are handled by OrbitControls.
   controls.touches.ONE = THREE.TOUCH.ROTATE;
   controls.touches.TWO = THREE.TOUCH.DOLLY_PAN;

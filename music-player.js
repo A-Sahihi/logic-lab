@@ -1,0 +1,280 @@
+// Background music player: category picker (ایرانی / خارجی / بی‌کلام), random playback,
+// previous / next / pause / resume / stop. Track names are never shown to the listener.
+(() => {
+  const CATEGORIES = [
+    { key: 'iranian', label: 'ایرانی' },
+    { key: 'foreign', label: 'خارجی' },
+    { key: 'instrumental', label: 'بی‌کلام' }
+  ];
+  const MANIFEST_URL = 'assets/music/manifest.json';
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let library = null;          // { iranian: [paths], foreign: [paths], instrumental: [paths] }
+  let libraryPromise = null;
+  let category = null;         // active category key, or null when stopped
+  let current = null;          // path of the track now loaded
+  let history = [];            // previously played paths, for "previous"
+  let anchor = null;           // button that opened the panel
+  let closeTimer = 0;
+
+  const audio = new Audio();
+  audio.preload = 'none';
+
+  const el = (tag, cls, text) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined) n.textContent = text;
+    return n;
+  };
+  const ICON_NOTE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="17" cy="16" r="3" /></svg>';
+  const ICON = {
+    prev: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14" /><path d="M19 6l-9 6 9 6z" /></svg>',
+    next: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14" /><path d="M5 6l9 6-9 6z" /></svg>',
+    play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z" /></svg>',
+    pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" /></svg>',
+    stop: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" /></svg>'
+  };
+
+  // ---- Build the panel once -------------------------------------------------
+  const panel = el('section', 'music-panel');
+  panel.id = 'musicPanel';
+  panel.hidden = true;
+  panel.setAttribute('role', 'dialog');
+  panel.setAttribute('aria-label', 'پخش موسیقی');
+
+  const head = el('div', 'music-head');
+  head.append(el('span', 'music-title', 'پخش موسیقی'), el('span', 'music-eq'));
+  head.querySelector('.music-eq').innerHTML = '<i></i><i></i><i></i><i></i>';
+  const close = el('button', 'music-close', '×');
+  close.type = 'button';
+  close.setAttribute('aria-label', 'بستن');
+  head.append(close);
+
+  const cats = el('div', 'music-cats');
+  cats.setAttribute('role', 'group');
+  cats.setAttribute('aria-label', 'دسته‌بندی موسیقی');
+  const catButtons = CATEGORIES.map(c => {
+    const b = el('button', 'music-cat', c.label);
+    b.type = 'button';
+    b.dataset.cat = c.key;
+    b.addEventListener('click', () => choose(c.key));
+    cats.append(b);
+    return b;
+  });
+
+  const status = el('p', 'music-status', 'یکی از دسته‌ها را انتخاب کنید.');
+  status.setAttribute('aria-live', 'polite');
+
+  const controls = el('div', 'music-controls');
+  const makeBtn = (action, label, icon) => {
+    const b = el('button', 'music-ctl music-ctl-' + action);
+    b.type = 'button';
+    b.dataset.action = action;
+    b.append(el('span', 'music-ico'), el('span', 'music-ctl-label', label));
+    b.querySelector('.music-ico').innerHTML = icon;
+    b.setAttribute('aria-label', label);
+    return b;
+  };
+  const btnPrev = makeBtn('prev', 'قبلی', ICON.prev);
+  const btnToggle = makeBtn('toggle', 'توقف موقت', ICON.pause);
+  const btnStop = makeBtn('stop', 'توقف', ICON.stop);
+  const btnNext = makeBtn('next', 'بعدی', ICON.next);
+  controls.append(btnPrev, btnToggle, btnStop, btnNext);
+
+  panel.append(head, cats, status, controls);
+  document.body.append(panel);
+
+  // ---- Library ----------------------------------------------------------------
+  function loadLibrary() {
+    if (!libraryPromise) {
+      libraryPromise = fetch(MANIFEST_URL, { cache: 'no-cache' })
+        .then(r => (r.ok ? r.json() : null))
+        .catch(() => null)
+        .then(data => {
+          library = { iranian: [], foreign: [], instrumental: [], ...(data || {}) };
+          return library;
+        });
+    }
+    return libraryPromise;
+  }
+
+  // ---- Playback -----------------------------------------------------------------
+  const encodePath = p => p.split('/').map(encodeURIComponent).join('/');
+
+  function setStatus(text) { status.textContent = text; }
+
+  function refreshUi() {
+    const playing = !!current && !audio.paused;
+    const loaded = !!current;
+    catButtons.forEach(b => {
+      const on = b.dataset.cat === category;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+    panel.classList.toggle('is-playing', playing);
+    btnToggle.querySelector('.music-ico').innerHTML = playing ? ICON.pause : ICON.play;
+    btnToggle.querySelector('.music-ctl-label').textContent = playing ? 'توقف موقت' : 'ادامه';
+    btnToggle.setAttribute('aria-label', playing ? 'توقف موقت' : 'ادامه');
+    btnPrev.disabled = !loaded;
+    btnNext.disabled = !loaded;
+    btnToggle.disabled = !loaded;
+    btnStop.disabled = !loaded;
+    if (loaded) {
+      const label = CATEGORIES.find(c => c.key === category)?.label || '';
+      setStatus(playing ? 'در حال پخش · ' + label : 'متوقف شده · ' + label);
+    }
+  }
+
+  function pickRandom(list, avoid) {
+    const pool = list.length > 1 && avoid ? list.filter(p => p !== avoid) : list;
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  function play(track, pushCurrent) {
+    if (pushCurrent && current && current !== track) history.push(current);
+    current = track;
+    audio.src = encodePath(track);
+    audio.play().catch(() => { setStatus('این آهنگ پخش نشد؛ آهنگ دیگری انتخاب می‌شود.'); next(); });
+    refreshUi();
+  }
+
+  function choose(key) {
+    category = key;
+    history = [];
+    loadLibrary().then(() => {
+      const list = library[key] || [];
+      if (!list.length) {
+        current = null;
+        audio.pause();
+        setStatus('برای این دسته هنوز آهنگی اضافه نشده است.');
+        refreshUi();
+        return;
+      }
+      play(pickRandom(list, null), false);
+    });
+    refreshUi();
+  }
+
+  function next() {
+    if (!category) return;
+    const list = (library && library[category]) || [];
+    if (!list.length) return;
+    play(pickRandom(list, current), true);
+  }
+
+  function previous() {
+    if (!current) return;
+    if (history.length) {
+      const prev = history.pop();
+      play(prev, false);
+    } else {
+      audio.currentTime = 0;
+      audio.play().catch(() => {});
+    }
+  }
+
+  function togglePause() {
+    if (!current) return;
+    if (audio.paused) audio.play().catch(() => {});
+    else audio.pause();
+    refreshUi();
+  }
+
+  function stop() {
+    audio.pause();
+    audio.removeAttribute('src');
+    audio.load();
+    current = null;
+    category = null;
+    history = [];
+    setStatus('یکی از دسته‌ها را انتخاب کنید.');
+    refreshUi();
+  }
+
+  audio.addEventListener('ended', next);
+  audio.addEventListener('play', refreshUi);
+  audio.addEventListener('pause', refreshUi);
+  audio.addEventListener('error', () => { if (current) { setStatus('این آهنگ پخش نشد؛ آهنگ بعدی.'); next(); } });
+
+  btnPrev.addEventListener('click', previous);
+  btnNext.addEventListener('click', next);
+  btnToggle.addEventListener('click', togglePause);
+  btnStop.addEventListener('click', stop);
+
+  // ---- Open / close with motion -------------------------------------------------
+  function placePanel() {
+    const rect = anchor ? anchor.getBoundingClientRect() : { left: window.innerWidth / 2, right: window.innerWidth / 2, bottom: 72, width: 0 };
+    const width = Math.min(360, window.innerWidth - 24);
+    const top = Math.min(rect.bottom + 10, window.innerHeight - 200);
+    const centre = rect.left + rect.width / 2;
+    const left = Math.max(12, Math.min(centre - width / 2, window.innerWidth - width - 12));
+    panel.style.width = width + 'px';
+    panel.style.top = top + 'px';
+    panel.style.left = left + 'px';
+  }
+
+  function open(fromButton) {
+    clearTimeout(closeTimer);
+    anchor = fromButton;
+    placePanel();
+    panel.hidden = false;
+    panel.classList.remove('is-closing');
+    void panel.offsetWidth; // restart the transition from its closed state
+    panel.classList.add('is-open');
+    fromButton?.setAttribute('aria-expanded', 'true');
+    loadLibrary();
+    refreshUi();
+    setTimeout(() => (cats.querySelector('button') || close).focus({ preventScroll: true }), reduceMotion ? 0 : 260);
+  }
+
+  function isOpen() { return !panel.hidden && panel.classList.contains('is-open'); }
+
+  function shut() {
+    if (panel.hidden) return;
+    panel.classList.remove('is-open');
+    panel.classList.add('is-closing');
+    document.querySelectorAll('[data-music-launch]').forEach(b => b.setAttribute('aria-expanded', 'false'));
+    clearTimeout(closeTimer);
+    closeTimer = setTimeout(() => { panel.hidden = true; panel.classList.remove('is-closing'); }, reduceMotion ? 0 : 320);
+  }
+
+  function toggle(button) { if (isOpen()) shut(); else open(button); }
+
+  close.addEventListener('click', shut);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen()) shut(); });
+  document.addEventListener('pointerdown', e => {
+    if (!isOpen()) return;
+    if (panel.contains(e.target) || e.target.closest?.('[data-music-launch]')) return;
+    shut();
+  });
+  window.addEventListener('resize', () => { if (isOpen()) placePanel(); });
+
+  // ---- Launchers: header button and welcome-gate button -------------------------
+  function makeLauncher(cls) {
+    const b = el('button', cls);
+    b.type = 'button';
+    b.dataset.musicLaunch = '1';
+    b.setAttribute('aria-haspopup', 'dialog');
+    b.setAttribute('aria-expanded', 'false');
+    b.setAttribute('aria-label', 'موسیقی');
+    b.innerHTML = ICON_NOTE;
+    b.append(el('span', 'music-launch-label', 'موسیقی'));
+    b.addEventListener('click', () => toggle(b));
+    return b;
+  }
+
+  const headerTabs = document.querySelector('.topbar');
+  if (headerTabs) {
+    const launch = makeLauncher('music-launch');
+    launch.id = 'musicBtn';
+    const picker = headerTabs.querySelector('.theme-picker');
+    headerTabs.insertBefore(launch, picker || null);
+  }
+  const welcomeCard = document.querySelector('.welcome-card');
+  if (welcomeCard) {
+    const launch = makeLauncher('music-launch welcome-music');
+    launch.id = 'welcomeMusicBtn';
+    const enter = document.getElementById('welcomeEnter');
+    welcomeCard.insertBefore(launch, enter ? enter.nextSibling : null);
+  }
+})();

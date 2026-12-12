@@ -187,17 +187,17 @@ showBottom("inspector",false);
     const counters=[...viewBody.children].filter(n=>n.tagName==="SPAN");
     const row=(cls,ids)=>{const r=document.createElement("div");r.className=cls;ids.forEach(id=>{const n=pick(id);if(n)r.append(n);});return r;};
     const block=(title,nodes)=>{const d=document.createElement("div");d.className="dc-view-block";const h=document.createElement("h4");h.textContent=title;d.append(h);nodes.filter(Boolean).forEach(n=>d.append(n));viewBody.append(d);return d;};
-    // Undo and Redo sit alone at the top of the section, as buttons without a heading.
-    const history=row("dc-history-row",["dcUndo","dcRedo"]);
-    // Camera block: the four views, then the zoom row and the part buttons at its bottom.
-    const camera=block("دوربین",["dcViewTop","dcViewPerspective","dcViewFocus","dcViewReset"].map(pick));
-    camera.append(row("dc-zoom-row",["dcZoomOut","dcZoomReset","dcZoomIn"]),row("dc-part-row",["dcRotate","dcDelete"]));
+    // Top of the section, first thing the user sees: Undo/Redo, zoom and the selected-part buttons, without headings.
+    const top=document.createElement("div");top.className="dc-view-top";
+    top.append(row("dc-history-row",["dcUndo","dcRedo"]),row("dc-zoom-row",["dcZoomOut","dcZoomReset","dcZoomIn"]),row("dc-part-row",["dcRotate","dcDelete"]));
+    // Camera block: the four views.
+    block("دوربین",["dcViewTop","dcViewPerspective","dcViewFocus","dcViewReset"].map(pick));
     const withText=(control,text)=>{if(!control)return null;const l=document.createElement("label");l.className="dc-view-toggle";const t=document.createElement("span");t.textContent=text;l.append(t,control);return l;};
     block("نمایش",[withText(pick("dcLabelsToggle"),"برچسب‌ها"),withText(pick("dcQuality"),"کیفیت")]);
     block("فایل و میز",["dcSave","dcLoad","dcExport","dcImportButton","dcImportFile","dcClear"].map(pick));
     viewBody.querySelectorAll(":scope > .dc-ribbon-group,:scope > .dc-camera-presets").forEach(n=>n.remove());
     viewBody.querySelectorAll(":scope > input,:scope > select,:scope > label").forEach(n=>n.remove());
-    viewBody.prepend(history);
+    viewBody.prepend(top);
     counters.forEach(n=>viewBody.append(n));
   }
   // The help button and the grid toggle are not part of the drawer.

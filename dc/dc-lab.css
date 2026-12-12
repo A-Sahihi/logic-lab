@@ -874,7 +874,8 @@ body[data-site-theme=dark] #tab-dc .dc-live-guide li::marker{color:#63c1e8}
 #tab-dc .dc-tool-panel-body .dc-edu-card li { padding-inline-start:2px; }
 
 /* 3D section: Undo/Redo on top; zoom row and part buttons at the bottom of the camera block. */
-#tab-dc .dc-history-row,
-#tab-dc .dc-part-row{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
-#tab-dc .dc-history-row{margin-top:0;margin-bottom:6px}
-#tab-dc .dc-view-block .dc-zoom-row{margin-top:8px}
+#tab-dc .dc-view-top{display:grid;gap:6px;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid rgba(120,102,79,.18)}
+#tab-dc .dc-view-top > .dc-history-row,
+#tab-dc .dc-view-top > .dc-part-row,
+#tab-dc .dc-view-top > .dc-zoom-row{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0}
+#tab-dc .dc-view-top > .dc-zoom-row{grid-template-columns:repeat(3,minmax(0,1fr))}
