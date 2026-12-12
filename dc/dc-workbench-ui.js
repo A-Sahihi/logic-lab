@@ -185,17 +185,19 @@ showBottom("inspector",false);
     const toggle=id=>pick(id)?.closest(".dc-view-toggle")||pick(id);
     const grid=pick("dcGridToggle");if(grid){grid.checked=false;grid.dispatchEvent(new Event("change"));(grid.closest("label,.dc-view-toggle")||grid).style.setProperty("display","none");}
     const counters=[...viewBody.children].filter(n=>n.tagName==="SPAN");
-    const zoomRow=document.createElement("div");zoomRow.className="dc-zoom-row";["dcZoomOut","dcZoomReset","dcZoomIn"].forEach(id=>{const n=pick(id);if(n)zoomRow.append(n);});
-    const block=(title,nodes)=>{const d=document.createElement("div");d.className="dc-view-block";const h=document.createElement("h4");h.textContent=title;d.append(h);nodes.filter(Boolean).forEach(n=>d.append(n));viewBody.append(d);};
-    block("دوربین",["dcViewTop","dcViewPerspective","dcViewFocus","dcViewReset"].map(pick));
-    block("قطعهٔ انتخاب‌شده",["dcRotate","dcDelete"].map(pick));
+    const row=(cls,ids)=>{const r=document.createElement("div");r.className=cls;ids.forEach(id=>{const n=pick(id);if(n)r.append(n);});return r;};
+    const block=(title,nodes)=>{const d=document.createElement("div");d.className="dc-view-block";const h=document.createElement("h4");h.textContent=title;d.append(h);nodes.filter(Boolean).forEach(n=>d.append(n));viewBody.append(d);return d;};
+    // Undo and Redo sit alone at the top of the section, as buttons without a heading.
+    const history=row("dc-history-row",["dcUndo","dcRedo"]);
+    // Camera block: the four views, then the zoom row and the part buttons at its bottom.
+    const camera=block("دوربین",["dcViewTop","dcViewPerspective","dcViewFocus","dcViewReset"].map(pick));
+    camera.append(row("dc-zoom-row",["dcZoomOut","dcZoomReset","dcZoomIn"]),row("dc-part-row",["dcRotate","dcDelete"]));
     const withText=(control,text)=>{if(!control)return null;const l=document.createElement("label");l.className="dc-view-toggle";const t=document.createElement("span");t.textContent=text;l.append(t,control);return l;};
     block("نمایش",[withText(pick("dcLabelsToggle"),"برچسب‌ها"),withText(pick("dcQuality"),"کیفیت")]);
-    block("تاریخچه",["dcUndo","dcRedo"].map(pick));
     block("فایل و میز",["dcSave","dcLoad","dcExport","dcImportButton","dcImportFile","dcClear"].map(pick));
     viewBody.querySelectorAll(":scope > .dc-ribbon-group,:scope > .dc-camera-presets").forEach(n=>n.remove());
     viewBody.querySelectorAll(":scope > input,:scope > select,:scope > label").forEach(n=>n.remove());
-    viewBody.prepend(zoomRow);
+    viewBody.prepend(history);
     counters.forEach(n=>viewBody.append(n));
   }
   // The help button and the grid toggle are not part of the drawer.

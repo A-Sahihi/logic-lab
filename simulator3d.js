@@ -745,9 +745,11 @@ function init3DScene() {
   const benchMat = new THREE.MeshStandardMaterial({ color: 0xb58a61, map: benchWood, roughness: .48, metalness: .015, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
   const bench = new THREE.Mesh(benchGeo, benchMat);
   bench.rotation.x = -Math.PI / 2;
-  bench.position.y = -0.002;
+  // Sit well below the parts and never receive shadows: moving a part changes the
+  // shadow map, and a desk that receives it shows the flicker as speckle on the wood.
+  bench.position.y = -1.5;
   bench.castShadow = false;
-  bench.receiveShadow = true;
+  bench.receiveShadow = false;
   scene.add(bench);
 
   const gridHelper = new THREE.GridHelper(84, 42, 0x74604f, 0x59483d);

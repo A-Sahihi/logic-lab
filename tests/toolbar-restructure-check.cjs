@@ -29,7 +29,21 @@ const check = (name, ok, detail) => results.push({ name, ok: !!ok, detail });
   check('no project section in drawer', !rail.includes('project'), JSON.stringify(rail));
   await p.click('.dc-tool-category[data-dc-tool-category="view3d"]'); await p.waitForTimeout(400);
   const blocks = await p.$$eval('.dc-tool-panel:not([hidden]) .dc-tool-panel-body[data-dc-tool-slot="view"] .dc-view-block h4', els => els.map(e => e.textContent));
-  check('3D blocks in priority order', JSON.stringify(blocks) === JSON.stringify(['دوربین', 'قطعهٔ انتخاب‌شده', 'نمایش', 'تاریخچه', 'فایل و میز']), JSON.stringify(blocks));
+  check('3D blocks in priority order', JSON.stringify(blocks) === JSON.stringify(['دوربین', 'نمایش', 'فایل و میز']), JSON.stringify(blocks));
+  const layout = await p.evaluate(() => {
+    const body = document.querySelector('.dc-tool-panel:not([hidden]) .dc-tool-panel-body[data-dc-tool-slot="view"]');
+    const first = body?.firstElementChild;
+    const cam = [...body.querySelectorAll('.dc-view-block')].find(b => b.querySelector('h4')?.textContent === 'دوربین');
+    return {
+      topIsHistory: !!first && first.classList.contains('dc-history-row') && !!first.querySelector('#dcUndo') && !!first.querySelector('#dcRedo'),
+      zoomInCamera: !!cam && !!cam.querySelector('.dc-zoom-row #dcZoomIn'),
+      partsInCamera: !!cam && !!cam.querySelector('.dc-part-row #dcRotate') && !!cam.querySelector('.dc-part-row #dcDelete'),
+      zoomAfterViews: !!cam && cam.querySelector('.dc-zoom-row') === cam.lastElementChild.previousElementSibling
+    };
+  });
+  check('undo/redo on top of 3D section', layout.topIsHistory, JSON.stringify(layout));
+  check('zoom row at bottom of camera block', layout.zoomInCamera && layout.zoomAfterViews, JSON.stringify(layout));
+  check('rotate/delete beside zoom in camera block', layout.partsInCamera, JSON.stringify(layout));
   const helpInDrawer = await p.evaluate(() => document.querySelectorAll('.dc-tool-drawer [data-help-open="dc"]').length);
   check('no help button in drawer', helpInDrawer === 0, String(helpInDrawer));
   const gridVisible = await p.evaluate(() => { const g = document.getElementById('dcGridToggle'); return !!g && g.offsetParent !== null; });
