@@ -138,3 +138,62 @@
 - Branch و origin/feat/dc-workbench-ui همگام‌اند؛ main و origin/main بدون تغییر باقی ماندند.
 - PR شامل تاریخچه قبلی شاخه نیز هست؛ مجموع diff نسبت به main در زمان ایجاد PR برابر 126 فایل، 1688 additions و 95 deletions بود.
 - محدودیت نهایی: چند runner قدیمی به سقف 60 ثانیه رسیدند؛ خروجی ناقص آن‌ها در بالا تفکیک شده است. Full suite PASS ادعا نمی‌شود.
+
+
+---
+
+## تصمیم کاربر: تعویق مرحله ۱۷ و حفظ تسک‌ها برای آینده
+- تاریخ ثبت: 2026-12-12
+- تصمیم کاربر: تسک‌های مرحلهٔ ۱۷ با شناسه‌های ۲۴۰ تا ۲۷۳ فعلاً اجرا نمی‌شوند و برای تکمیل در آینده محفوظ می‌مانند.
+- وضعیت همهٔ این ۳۴ تسک: `DEFERRED`.
+- برای این تصمیم هیچ PASS جدیدی صادر نشده است و هیچ‌یک از ۳۴ تسک به‌عنوان تکمیل‌شده محسوب نمی‌شود.
+- گزارش‌ها، Test Runnerها و Evidence موجود نباید حذف شوند. در دسترس نبودن دستگاه محلی به معنای تکمیل یا شکست این تسک‌ها نیست.
+
+### فهرست تسک‌های محفوظ
+| شناسه | شرح عملیاتی | وضعیت |
+|---:|---|---|
+| 240 | تشخیص عنصر واقعی کلیک با elementFromPoint | DEFERRED |
+| 241 | بررسی رویداد pointerdown | DEFERRED |
+| 242 | بررسی رویداد pointerup | DEFERRED |
+| 243 | تطبیق مختصات Hover و Click | DEFERRED |
+| 244 | ایجاد سیم Logic از A10 به A11 | DEFERRED |
+| 245 | حذف سیم Logic از رابط کاربری | DEFERRED |
+| 246 | نصب IC 7408 | DEFERRED |
+| 247 | بارگذاری AND Preset | DEFERRED |
+| 248 | Clear Board | DEFERRED |
+| 249 | بررسی یا تکمیل Undo در Logic | DEFERRED |
+| 250 | بررسی یا تکمیل Redo در Logic | DEFERRED |
+| 251 | Regression سیم‌کشی Logic | DEFERRED |
+| 252 | Regression قطعات Logic | DEFERRED |
+| 253 | Regression دوربین Logic | DEFERRED |
+| 254 | Regression رندر و Flicker در Logic | DEFERRED |
+| 255 | Regression تعامل لمسی Logic | DEFERRED |
+| 256 | Regression موبایل Logic | DEFERRED |
+| 257 | بررسی خطاهای Console در Logic | DEFERRED |
+| 258 | بازیابی فیوز 10A و سناریوی Test 20 | DEFERRED |
+| 259 | تطبیق Evidence بازیابی فیوز | DEFERRED |
+| 260 | Regression حذف سیم DC، Test 4 | DEFERRED |
+| 261 | Regression ابزارهای اندازه‌گیری DC | DEFERRED |
+| 262 | Regression Solver مدار DC | DEFERRED |
+| 263 | Regression فیوزها و حفاظت DC | DEFERRED |
+| 264 | Regression منبع تغذیه DC | DEFERRED |
+| 265 | Regression آزمایش‌های آموزشی DC | DEFERRED |
+| 266 | Regression دوربین DC | DEFERRED |
+| 267 | Regression رندر و Flicker در DC | DEFERRED |
+| 268 | Regression تعامل لمسی DC | DEFERRED |
+| 269 | Regression موبایل DC | DEFERRED |
+| 270 | اعتبارسنجی انتخاب تست‌ها و متغیرهای Runner | DEFERRED |
+| 271 | تولید و تطبیق گزارش‌ها و Evidence مستقل | DEFERRED |
+| 272 | به‌روزرسانی مستند HANDOFF | DEFERRED |
+| 273 | ممیزی نهایی مرحله ۱۷ | DEFERRED |
+
+### وضعیت انتشار و محدودیت دسترسی
+- در زمان ثبت این یادداشت، شاخهٔ Remote `main` روی Commit `36c691a27d2a20b719cab6b95b7c6252c0f5512d` قرار داشت.
+- آخرین GitHub Pages workflow مشاهده‌شده برای این Commit با نتیجهٔ `success` پایان یافته بود.
+- PR #15 قبلاً در 2026-12-11 به `main` Merge شده است؛ از ادغام مجدد شاخهٔ قدیمی خودداری شود.
+- شاخهٔ `fix/site-polish` نسبت به `main` واگراست و نباید بدون بازیابی و بررسی تغییرات محلی، به‌صورت کورکورانه Merge شود.
+- در این نشست دستگاه محلی `SAHIHI` از طریق Remote Commander آفلاین بود؛ بنابراین تغییرات محلی گزارش‌شدهٔ قبلی (۸۰ فایل Modified و ۷۷ فایل Untracked) قابل خواندن یا انتقال نبودند و با این Commit منتشر نشده‌اند.
+- این یادداشت صرفاً تصمیم تعویق و وضعیت دسترسی را ثبت می‌کند؛ انتشار کامل تغییرات محلی تأیید نشده است.
+
+### اقدام آینده
+برای ادامهٔ مرحلهٔ ۱۷، ابتدا دستگاه محلی و نسخهٔ کاری پروژه را بازیابی کن، سپس تسک‌های `240–273` را با حفظ Evidence موجود از سر بگیر. هر نتیجه باید بر اساس اجرای واقعی ثبت شود.
