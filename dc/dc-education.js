@@ -147,7 +147,7 @@ function chart(){
   stats.textContent="برازش خطی: شیب = "+slope.toFixed(4)+" "+(Y.unit||"")+"/"+(X.unit||"-")+" · R² = "+r2.toFixed(5)+" · نقاط: "+pts.length;}
  else stats.textContent="همهٔ نقاط مقدار یکسان روی محور افقی دارند؛ برازش خطی ممکن نیست. نقاط: "+pts.length;
 }
-chartType.addEventListener("change",chart);chartX.addEventListener("change",chart);chartY.addEventListener("change",chart);
+// Chart selection is bound in fillChartSelect() via #dcChartType (value "Y|X").
 $("dcExperiments").addEventListener("change",()=>{if($("dcExperiments").value)load($("dcExperiments").value);});
 $("dcRecord").addEventListener("click",record);$("dcClearData").addEventListener("click",()=>{state.dataRows=[];persist();render();});$("dcCsv").addEventListener("click",csv);
 const saved=localStorage.getItem("logic-lab-dc-data-v1");if(saved){try{state.dataRows=JSON.parse(saved);}catch{state.dataRows=[];}}
