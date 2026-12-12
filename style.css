@@ -2703,3 +2703,8 @@ body {
 
 #tab-simulator #toolDrawer > .drawer-board-actions .drawer-history-row{display:grid!important;grid-template-columns:1fr 1fr;gap:6px}
 #tab-simulator #toolDrawer > .drawer-board-actions .drawer-history-row .btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* Crisper UI glyphs, symbols and text */
+body, .tool-btn, .tool-symbol, .dc-tool-category, .dc-ribbon-command, .dc-btn, .btn, .filter-chip { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: geometricPrecision; }
+.tool-symbol, .dc-tool-category b, .dc-ribbon-command b { font-weight: 800; }
+svg, .dc-icon { shape-rendering: geometricPrecision; }

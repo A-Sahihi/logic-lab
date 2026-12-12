@@ -684,12 +684,12 @@ function init3DScene() {
   scene = new THREE.Scene();
   scene.background = new THREE.Color('#090e1a');
 
-  camera = new THREE.PerspectiveCamera(42, stage.clientWidth / stage.clientHeight, 0.5, 400);
+  camera = new THREE.PerspectiveCamera(42, stage.clientWidth / stage.clientHeight, 0.05, 1000000);
   camera.position.set(0, 14, 15);
 
   renderer = new THREE.WebGLRenderer({ canvas, antialias: true, logarithmicDepthBuffer: true });
   renderer.setSize(stage.clientWidth, stage.clientHeight);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  renderer.setPixelRatio(2);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
 
@@ -697,8 +697,8 @@ function init3DScene() {
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
   controls.maxPolarAngle = Math.PI / 2 - 0.06;
-  controls.minDistance = 6;
-  controls.maxDistance = 160;
+  controls.minDistance = 0.5;
+  controls.maxDistance = Infinity;
   controls.screenSpacePanning = true;
   controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: null };
   controls.addEventListener('change', () => renderSimOnce());
@@ -739,13 +739,14 @@ function init3DScene() {
   const benchWood = new THREE.CanvasTexture(woodCanvas);
   benchWood.colorSpace = THREE.SRGBColorSpace;
   benchWood.wrapS = benchWood.wrapT = THREE.RepeatWrapping;
-  benchWood.repeat.set(2, 1);
+  benchWood.repeat.set(4667, 5867);
   benchWood.anisotropy = renderer.capabilities.getMaxAnisotropy();
-  const benchGeo = new RoundedBoxGeometry(84, .9, 68, 6, .32);
+  const benchGeo = new THREE.PlaneGeometry(400000, 400000);
   const benchMat = new THREE.MeshStandardMaterial({ color: 0xb58a61, map: benchWood, roughness: .48, metalness: .015 });
   const bench = new THREE.Mesh(benchGeo, benchMat);
-  bench.position.y = -.5;
-  bench.castShadow = true;
+  bench.rotation.x = -Math.PI / 2;
+  bench.position.y = -0.002;
+  bench.castShadow = false;
   bench.receiveShadow = true;
   scene.add(bench);
 
@@ -785,7 +786,7 @@ function onWindowResize() {
   if (!stage || !renderer || !camera || stage.clientWidth === 0) return;
   camera.aspect = stage.clientWidth / stage.clientHeight;
   camera.updateProjectionMatrix();
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  renderer.setPixelRatio(2);
   renderer.setSize(stage.clientWidth, stage.clientHeight);
   // Resizing clears the canvas buffer; redraw so the board does not stay blank.
   if (simActive) renderSimOnce();
@@ -954,7 +955,7 @@ function build3DBreadboard() {
   const verticalHalfFov = THREE.MathUtils.degToRad(camera.fov / 2);
   const fitDistance = Math.max(boardWidth, 84) / (2 * Math.tan(verticalHalfFov) * Math.max(camera.aspect, 0.45));
   const cameraDistance = Math.max(14, fitDistance * 1.12);
-  controls.maxDistance = Math.max(150, boardWidth * 3.2);
+  controls.maxDistance = Infinity;
   setCameraView(0, cameraDistance * 0.62, cameraDistance * 0.78);
 }
 

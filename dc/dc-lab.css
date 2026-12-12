@@ -815,3 +815,7 @@ body[data-site-theme=dark] #tab-dc .dc-live-guide li::marker{color:#63c1e8}
 #tab-dc #dcStageWrap > .dc-tool-drawer.is-collapsed .dc-tool-panels { display:none!important; }
 #tab-dc .dc-tool-panel-body .dc-view-toggle { display:flex; align-items:center; gap:6px; min-height:30px; color:inherit; font-size:.74rem; }
 #tab-dc .dc-tool-panel-body .dc-view-toggle select { min-height:30px; }
+
+/* Crisper DC icons */
+.dc-icon, .dc-office-command svg { shape-rendering: geometricPrecision; }
+.dc-icon path, .dc-office-command svg path { stroke-width: 1.5; vector-effect: non-scaling-stroke; }

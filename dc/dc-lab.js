@@ -700,6 +700,7 @@ import { createDCView3D } from "./dc-view3d.js";
     box.innerHTML=`<h2>مولتی‌متر ${meter.model}</h2>
       <div class="dc-field"><label for="dcMeterMode">حالت اندازه‌گیری</label><select id="dcMeterMode">${modeOptions}</select></div>
       <div class="dc-field"><label for="dcMeterRange">رنج دستی</label><select id="dcMeterRange">${rangeOptions||'<option value="">بدون رنج</option>'}</select></div>
+      <div class="dc-field"><label for="dcMeterLay">چیدمان مولتی‌متر</label><select id="dcMeterLay"><option value="upright" ${meter.lay!=="flat"?"selected":""}>عمودی (ایستاده)</option><option value="flat" ${meter.lay==="flat"?"selected":""}>افقی (خوابیده)</option></select></div>
       <div class="dc-spec-grid">
         <div class="dc-spec"><small>وضعیت نمایشگر</small><strong>${meter.powered?"روشن":"خاموش"}</strong></div>
         <div class="dc-spec"><small>وضعیت Hold</small><strong>${meter.hold?"فعال":"غیرفعال"}</strong></div>
@@ -723,6 +724,7 @@ import { createDCView3D } from "./dc-view3d.js";
       meter.hold=false;meter.holdSnapshot=null;
       solveAndRender();
     });
+    $("dcMeterLay").addEventListener("change",event=>{pushHistory();meter.lay=event.target.value;solveAndRender();});
     $("dcMeterRange").addEventListener("change",event=>{
       if(!event.target.value)return;
       pushHistory();meter.range=event.target.value;solveAndRender();
