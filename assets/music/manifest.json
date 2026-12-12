@@ -1,5 +1,15 @@
 {
-  "iranian": [],
+  "iranian": [
+    "assets/music/iranian/Bahman Behrad - Hamin (Lyric) بهمن بهراد - همین.m4a",
+    "assets/music/iranian/Bahman_Behrad_Be_To_Mirese_Lyric_بهمن_بهراد_به_تو_میرسه.m4a",
+    "assets/music/iranian/Bahman_Behrad_Hamash_Eshghe_Lyric_بهمن_بهراد_همش_عشقه.m4a",
+    "assets/music/iranian/Bahman_Behrad_Joz_To_Unplugged_Version_بهمن_بهراد_جز_تو_نسخه_آنپلاگد.m4a",
+    "assets/music/iranian/Bahman_Behrad_Yejaye_Door_Live_Version_بهمن_بهراد_یه_جای_دور.m4a",
+    "assets/music/iranian/Fall_پاییز_Persian_Soul_Blues_AI_Music_SARV_Music_Sarvmus.mp3",
+    "assets/music/iranian/Scarlette_Laine_Don_t_Break_My_Heart_Soul_Blues_Emotional.m4a",
+    "assets/music/iranian/زلف_بر_باد_مده_حافظ_Metava_Music_Persian_Blues_Folk_Metava.m4a",
+    "assets/music/iranian/غم_تو_حافظ_Persian_Folk_Blues_Metava_Music_Metava_Music_yo.m4a"
+  ],
   "foreign": [],
   "instrumental": []
 }
