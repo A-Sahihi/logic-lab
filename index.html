@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>آزمایشگاه مجازی مدار منطقی | شبیه‌ساز بردبرد و کاتالوگ قطعات</title>
+  <title>Logic Lab | مجموعهٔ آزمایشگاه‌های مهندسی</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=UnifrakturMaguntia&family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -28,16 +28,16 @@
 </head>
 <body><script>document.body.dataset.siteTheme = document.documentElement.dataset.siteTheme || 'light';</script>
   <div class="welcome-gate" id="welcomeGate" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
-    <video class="welcome-background-video" id="welcomeBackgroundVideo" muted autoplay loop playsinline preload="auto" aria-hidden="true"></video>
-    <div class="welcome-video-shade" aria-hidden="true"></div>
+    <img class="welcome-background-image" src="assets/welcome-background-still.jpg" alt="" aria-hidden="true" fetchpriority="high" />
+    <div class="welcome-background-shade" aria-hidden="true"></div>
     <div class="welcome-card">
       <div class="welcome-logo-frame" aria-hidden="true">
         <span class="welcome-logo-orbit welcome-logo-orbit-a"></span>
         <span class="welcome-logo-orbit welcome-logo-orbit-b"></span>
-        <img class="welcome-logo" src="assets/welcome-logo-new.png" alt="لوگوی سه‌بعدی Sahihi" />
+        <img class="welcome-logo" src="assets/welcome-logo-final.png" alt="لوگوی Sahihi" />
       </div>
-      <h1 id="welcomeTitle">آزمایشگاه مجازی مدار منطقی</h1>
-      <p class="welcome-desc">شبیه‌ساز بردبرد، کاتالوگ قطعات و آزمایشگاه مدار الکتریکی سه‌بعدی</p>
+      <h1 id="welcomeTitle">مجموعهٔ آزمایشگاه‌های مهندسی</h1>
+      <div class="welcome-wordmark" aria-label="Logic Lab"><span>Logic Lab</span></div>
       <button type="button" class="welcome-enter" id="welcomeEnter">ورود به سایت</button>
     </div>
   </div>
@@ -378,7 +378,6 @@
   <script type="module" src="help.js"></script>
   <script type="module" src="simulator3d.js"></script>
   <script src="fullscreen-stage.js"></script>
-  <script src="splash.js"></script>
   <script src="motion.js"></script>
   <script src="music-player.js"></script>
   <script>

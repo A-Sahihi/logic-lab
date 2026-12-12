@@ -2734,25 +2734,24 @@ body {
 
 
 
-/* Responsive cinematic Welcome background and Mirror Glass Morphism entry panel. */
+/* Static 4K welcome backdrop with the existing Mirror Glass Morphism entry panel. */
 .welcome-gate { isolation:isolate; background:#080b10; color:#f5f7fa; }
-.welcome-background-video,.welcome-video-shade { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
-.welcome-background-video { z-index:0; object-fit:cover; opacity:1; filter:brightness(1.1) contrast(1.06) saturate(1.14); transform:scale(1.012); transition:opacity .35s ease; }
-.welcome-background-video.is-unavailable { opacity:0; }
-.welcome-video-shade { z-index:1; background:linear-gradient(135deg,rgba(5,9,15,.36),rgba(7,11,18,.08) 48%,rgba(5,8,14,.50)),linear-gradient(0deg,rgba(5,8,14,.35),transparent 60%); }
+.welcome-background-image,.welcome-background-shade { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+.welcome-background-image { z-index:0; display:block; object-fit:cover; object-position:center 52%; filter:brightness(1.06) contrast(1.06) saturate(1.08); }
+.welcome-background-shade { z-index:1; background:linear-gradient(135deg,rgba(5,9,15,.40),rgba(7,11,18,.12) 48%,rgba(5,8,14,.48)),linear-gradient(0deg,rgba(5,8,14,.30),transparent 60%); }
 .welcome-card { position:relative; z-index:2; width:min(480px,100%); padding:clamp(28px,5vw,42px) clamp(22px,4vw,36px); gap:15px; color:#f5f7fa; background:linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.025) 42%,rgba(255,255,255,.05)),rgba(13,20,30,.15); border:1px solid rgba(255,255,255,.20); border-top-color:rgba(255,255,255,.28); border-radius:30px; box-shadow:0 28px 90px rgba(0,0,0,.30),inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(255,255,255,.04); backdrop-filter:blur(7px) saturate(150%); -webkit-backdrop-filter:blur(7px) saturate(150%); }
 .welcome-logo-frame { position:relative; width:min(390px,100%); height:126px; display:grid; place-items:center; isolation:isolate; overflow:visible; border-radius:24px; background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.012) 52%,rgba(199,166,106,.075)); border:1px solid rgba(255,255,255,.12); box-shadow:0 12px 32px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.10); transform:none; }
 .welcome-logo-frame::after { content:""; position:absolute; inset:0; z-index:3; border-radius:24px; pointer-events:none; background:linear-gradient(112deg,transparent 28%,rgba(255,255,255,.055) 43%,transparent 58%); opacity:.28; mix-blend-mode:screen; }
 .welcome-logo { position:relative; z-index:2; display:block; width:calc(100% - 24px); height:auto; max-height:108px; box-sizing:border-box; object-fit:contain; background:transparent; border:0; border-radius:0; padding:0; box-shadow:none; transform:none; filter:contrast(1.14) saturate(1.12) drop-shadow(0 5px 10px rgba(0,0,0,.42)) drop-shadow(0 0 10px rgba(199,166,106,.18)); }
 .welcome-logo-orbit { position:absolute; z-index:1; inset:8px; border:1px solid rgba(255,255,255,.12); border-radius:23px; transform:perspective(500px) rotateY(4deg) rotateZ(1deg); pointer-events:none; }
 .welcome-logo-orbit-b { inset:4px; border-color:rgba(199,166,106,.38); transform:perspective(500px) rotateY(-4deg) rotateZ(-1deg); }
-.welcome-card h1 { color:#fff; text-shadow:0 2px 18px rgba(0,0,0,.32); }
-.welcome-desc { max-width:35ch; color:rgba(245,247,250,.84); text-shadow:0 1px 12px rgba(0,0,0,.30); }
+.welcome-card h1 { color:#fff; font-size:clamp(1.08rem,3.3vw,1.42rem); line-height:1.75; text-shadow:0 2px 18px rgba(0,0,0,.36); }
+.welcome-wordmark { position:relative; display:inline-grid; place-items:center; min-width:min(220px,100%); margin-top:1px; padding:9px 28px 10px; border:1px solid rgba(211,174,112,.62); border-top-color:rgba(255,236,197,.72); border-radius:14px; background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.025) 48%,rgba(9,13,20,.34)); box-shadow:0 10px 28px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.20),inset 0 -2px 0 rgba(0,0,0,.18); }
+.welcome-wordmark span { font-family:'Cinzel',Georgia,serif; font-size:clamp(1.06rem,3.4vw,1.36rem); font-weight:800; letter-spacing:.14em; line-height:1.2; color:#f0d7a5; text-shadow:0 1px 0 rgba(255,255,255,.26),0 2px 0 rgba(80,54,23,.70),0 5px 14px rgba(0,0,0,.48); }
 .welcome-enter { min-height:48px; border:1px solid rgba(255,255,255,.45); background:linear-gradient(135deg,#f1d7a2,#c49a54 52%,#9a7138); color:#21180b; box-shadow:0 12px 32px rgba(183,139,68,.34),inset 0 1px rgba(255,255,255,.62); }
 .welcome-enter:hover { box-shadow:0 16px 38px rgba(183,139,68,.46),inset 0 1px rgba(255,255,255,.68); }
-@media(max-width:760px) { .welcome-gate{padding:18px}.welcome-background-video{object-position:center center}.welcome-logo-frame{width:min(330px,100%);height:108px}.welcome-logo{width:calc(100% - 18px);max-height:92px}.welcome-card{border-radius:26px} }
-@media(prefers-reduced-motion:reduce) { .welcome-background-video{display:none} }
-
+@media(max-width:760px) { .welcome-gate{padding:18px}.welcome-background-image{object-position:center center}.welcome-logo-frame{width:min(330px,100%);height:108px}.welcome-logo{width:calc(100% - 18px);max-height:92px}.welcome-card{border-radius:26px}.welcome-wordmark{padding:8px 22px 9px} }
+@media(prefers-reduced-motion:reduce) { .welcome-background-image{transition:none} }
 
 /* Root theme tokens are set in the document head, before the first paint. */
 :root[data-site-theme="dark"] { color-scheme:dark; --site-bg:#111315; --site-surface:#1a1d20; --site-surface-2:#23272b; --site-text:#e7e9eb; --site-muted:#a2a8ae; --site-border:#343a40; --site-accent:#c7a66a; }
