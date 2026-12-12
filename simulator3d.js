@@ -321,6 +321,17 @@ document.addEventListener('DOMContentLoaded', () => {
   initViewportDrawers();
   init3DScene();
   window.logicLabTestAPI = { cameraPose: () => camera.position.toArray(), renderStats: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries }), renderCount: () => simRenderCount, contextLost: () => renderer.getContext().isContextLost(), panBy: panCamera };
+  Object.assign(window.logicLabTestAPI, { recordHistory, undoBoard, redoBoard, boardState: () => state });
+  document.getElementById('logicUndoBtn')?.addEventListener('click', undoBoard);
+  document.getElementById('logicRedoBtn')?.addEventListener('click', redoBoard);
+  document.addEventListener('keydown', (e) => {
+    if (!document.getElementById('tab-simulator')?.classList.contains('active')) return;
+    const t = e.target;
+    if (t?.closest?.('input,select,textarea') || t?.isContentEditable) return;
+    const k = e.key.toLowerCase();
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && k === 'z') { e.preventDefault(); undoBoard(); }
+    else if (((e.ctrlKey || e.metaKey) && k === 'y') || ((e.ctrlKey || e.metaKey) && e.shiftKey && k === 'z')) { e.preventDefault(); redoBoard(); }
+  });
   build3DBreadboard();
   renderSubOptions();
   updateSimulation();
@@ -413,7 +424,7 @@ function initSidebarControls() {
   });
 
   document.getElementById('clearBoardBtn').addEventListener('click', () => {
-    clearBoardData();
+    recordHistory(() => clearBoardData());
     updateSimulation();
     setStatus('تمام قطعات و سیم‌ها از روی بردبرد سه‌بعدی پاک شدند.');
   });
@@ -776,6 +787,8 @@ function onWindowResize() {
   camera.updateProjectionMatrix();
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.setSize(stage.clientWidth, stage.clientHeight);
+  // Resizing clears the canvas buffer; redraw so the board does not stay blank.
+  if (simActive) renderSimOnce();
 }
 
 function renderSimOnce() {
@@ -1033,11 +1046,13 @@ function onCanvasClick(e) {
     if (obj && obj.userData?.kind) {
       const { kind, id } = obj.userData;
       if (state.activeTool === 'delete') {
-        if (kind === 'wire') state.wires = state.wires.filter(x => x.id !== id);
-        if (kind === 'ic') state.ics = state.ics.filter(x => x.id !== id);
-        if (kind === 'led') state.leds = state.leds.filter(x => x.id !== id);
-        if (kind === 'resistor') state.resistors = state.resistors.filter(x => x.id !== id);
-        if (kind === 'switch') state.switches = state.switches.filter(x => x.id !== id);
+        recordHistory(() => {
+          if (kind === 'wire') state.wires = state.wires.filter(x => x.id !== id);
+          if (kind === 'ic') state.ics = state.ics.filter(x => x.id !== id);
+          if (kind === 'led') state.leds = state.leds.filter(x => x.id !== id);
+          if (kind === 'resistor') state.resistors = state.resistors.filter(x => x.id !== id);
+          if (kind === 'switch') state.switches = state.switches.filter(x => x.id !== id);
+        });
         updateSimulation();
         return;
       }
@@ -1068,6 +1083,10 @@ function onCanvasClick(e) {
 }
 
 function handleHoleClick(holeId) {
+  recordHistory(() => handleHoleClickRaw(holeId));
+}
+
+function handleHoleClickRaw(holeId) {
   // 1. PSU Alligator Clips
   if (state.pendingPsuTerminal) {
     if (state.pendingPsuTerminal === 'vcc') {
@@ -1157,6 +1176,57 @@ function handleHoleClick(holeId) {
     }
     updateSimulation();
   }
+}
+
+// ============================================================
+// Undo / redo for board edits (snapshot of placed parts and wires)
+// ============================================================
+const HISTORY_KEYS = ['wires', 'switches', 'leds', 'resistors', 'ics', 'psuVccHole', 'psuGndHole', 'psuOn', 'psuVoltage'];
+const undoStack = [];
+const redoStack = [];
+const snapshotBoard = () => JSON.stringify(HISTORY_KEYS.reduce((o, k) => { o[k] = state[k]; return o; }, {}));
+function restoreBoard(snap) {
+  const data = JSON.parse(snap);
+  HISTORY_KEYS.forEach(k => { state[k] = data[k]; });
+  state.pendingStartHole = null;
+  state.pendingPsuTerminal = null;
+}
+function refreshBoardUI() {
+  render3DComponents();
+  updateSimulation();
+  updatePsuDisplay();
+  updatePsuTerminalButtons();
+  updateUndoButtons();
+}
+function updateUndoButtons() {
+  const u = document.getElementById('logicUndoBtn');
+  const r = document.getElementById('logicRedoBtn');
+  if (u) u.disabled = undoStack.length === 0;
+  if (r) r.disabled = redoStack.length === 0;
+}
+// Runs an edit and records one undo step only if the board actually changed.
+function recordHistory(mutator) {
+  const before = snapshotBoard();
+  const result = mutator();
+  if (snapshotBoard() !== before) {
+    undoStack.push(before);
+    if (undoStack.length > 100) undoStack.shift();
+    redoStack.length = 0;
+  }
+  updateUndoButtons();
+  return result;
+}
+function undoBoard() {
+  if (!undoStack.length) return;
+  redoStack.push(snapshotBoard());
+  restoreBoard(undoStack.pop());
+  refreshBoardUI();
+}
+function redoBoard() {
+  if (!redoStack.length) return;
+  undoStack.push(snapshotBoard());
+  restoreBoard(redoStack.pop());
+  refreshBoardUI();
 }
 
 function clearBoardData() {
@@ -1620,6 +1690,10 @@ function createIcLabelTexture(code) {
 // Preset Lab Circuits
 // ============================================================
 function loadPreset(name) {
+  recordHistory(() => loadPresetRaw(name));
+}
+
+function loadPresetRaw(name) {
   if (state.boardType === '170') {
     state.boardType = '830';
     document.getElementById('breadboardType').value = '830';

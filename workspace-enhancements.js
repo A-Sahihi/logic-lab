@@ -60,6 +60,11 @@
           if(heading)heading.textContent=tool==='led'?'انتخاب رنگ LED':'انتخاب رنگ سیم رابط';
           wirePanel.hidden=false;
         }
+        if(tool==='ic'||tool==='resistor'){
+          const heading=wirePanel.querySelector('h3');
+          if(heading)heading.textContent=tool==='ic'?'انتخاب آی‌سی (سری 74xx)':'مقدار مقاومت';
+          wirePanel.hidden=false;
+        }
       });
       if(clear){const hint=document.createElement('button');hint.type='button';hint.id='instantGuideBtn';hint.className='instant-guide-btn';hint.textContent='✦ راهنمای لحظه‌ای';hint.title='راهنمای سریع وضعیت فعلی';clear.parentElement.append(hint);hint.style.setProperty('--guide-glow-hue',String(Math.floor(Math.random()*360))+'deg');hint.addEventListener('click',()=>{const willOpen=statusPanel.hidden;[bbPanel,psuPanel,wirePanel,statusPanel].forEach(p=>p.hidden=true);statusPanel.hidden=!willOpen;});}
       const toolDrawer=document.querySelector('#toolDrawer'),cameraControls=document.querySelector('#cameraControls');

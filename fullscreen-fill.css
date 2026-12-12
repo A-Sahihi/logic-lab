@@ -1,0 +1,29 @@
+/* Full-screen (native or pseudo): the 3D stage fills the whole screen instead of leaving space below it. */
+#tab-simulator:is(:fullscreen,.is-pseudo-fullscreen) #boardStage,
+#tab-dc:is(:fullscreen,.is-pseudo-fullscreen) #dcStageWrap {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  z-index: 2600 !important;
+}
+#tab-dc:is(:fullscreen,.is-pseudo-fullscreen) #dcStageWrap .dc-stage {
+  height: 100% !important;
+  min-height: 0 !important;
+}
+/* Fixed positioning breaks inside ancestors that create containing blocks (blur, transform, filter). */
+#tab-dc:is(:fullscreen,.is-pseudo-fullscreen) .dc-lab,
+#tab-dc:is(:fullscreen,.is-pseudo-fullscreen) .dc-workbench-shell,
+#tab-dc:is(:fullscreen,.is-pseudo-fullscreen) .dc-layout,
+#tab-dc:is(:fullscreen,.is-pseudo-fullscreen) .dc-workspace,
+#tab-simulator:is(:fullscreen,.is-pseudo-fullscreen) .workspace {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  filter: none !important;
+  transform: none !important;
+  overflow: visible !important;
+}

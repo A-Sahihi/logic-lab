@@ -2700,3 +2700,6 @@ body {
 #tab-simulator #toolDrawer > .drawer-board-actions{grid-column:2!important;grid-row:6!important;display:grid!important;direction:rtl!important;gap:6px!important;padding:8px 10px 12px!important;margin:0!important}
 #tab-simulator #toolDrawer > .drawer-board-actions .select-control{width:100%!important;min-width:0!important;max-width:none!important}
 #tab-simulator #toolDrawer > .drawer-board-actions .btn{width:100%!important;min-width:0!important;justify-content:center}
+
+#tab-simulator #toolDrawer > .drawer-board-actions .drawer-history-row{display:grid!important;grid-template-columns:1fr 1fr;gap:6px}
+#tab-simulator #toolDrawer > .drawer-board-actions .drawer-history-row .btn:disabled{opacity:.45;cursor:not-allowed}
