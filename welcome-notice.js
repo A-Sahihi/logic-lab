@@ -1,6 +1,5 @@
 // One-time notice shown after the welcome gate closes (both themes).
-// Tells the visitor about the music and full-screen options.
-// "Do not show again" is stored in localStorage; every storage access is guarded.
+// Fullscreen choices here target only the selected 3D laboratory stage.
 (() => {
   const KEY = 'logic-lab-entry-notice-dismissed-v1';
   const gate = document.getElementById('welcomeGate');
@@ -21,10 +20,14 @@
     wrap.innerHTML = `
       <section class="entry-notice" role="dialog" aria-modal="true" aria-label="پیام ورود">
         <p>برای تجربه‌ی متفاوت، از گزینه‌ی <strong>موسیقی</strong> و گزینه‌ی <strong>تمام صفحه</strong> استفاده نمایید.</p>
-        <button type="button" class="entry-notice-fullscreen" id="entryNoticeFullscreen" aria-pressed="false">
+        <button type="button" class="entry-notice-fullscreen" id="entryNoticeFullscreen" aria-expanded="false" aria-controls="entryNoticeFullscreenChoices">
           <span aria-hidden="true">⛶</span>
-          <span>فعال‌سازی حالت تمام‌صفحه</span>
+          <span>انتخاب محیط تمام‌صفحه</span>
         </button>
+        <div class="entry-notice-fullscreen-choices" id="entryNoticeFullscreenChoices" role="group" aria-label="انتخاب محیط سه‌بعدی" hidden>
+          <button type="button" class="entry-notice-fullscreen-choice" data-fullscreen-target="tab-simulator">آزمایشگاه مدار منطقی</button>
+          <button type="button" class="entry-notice-fullscreen-choice" data-fullscreen-target="tab-dc">آزمایشگاه مدار الکتریکی (DC)</button>
+        </div>
         <p class="entry-notice-fullscreen-status" id="entryNoticeFullscreenStatus" role="status" aria-live="polite"></p>
         <label class="entry-notice-check">
           <input type="checkbox" id="entryNoticeNoShow" />
@@ -36,40 +39,55 @@
 
     const ok = wrap.querySelector('#entryNoticeOk');
     const fullscreen = wrap.querySelector('#entryNoticeFullscreen');
-    const fullscreenLabel = fullscreen.querySelector('span:last-child');
+    const choices = wrap.querySelector('#entryNoticeFullscreenChoices');
     const fullscreenStatus = wrap.querySelector('#entryNoticeFullscreenStatus');
-
-    const syncFullscreenButton = () => {
-      const active = Boolean(document.fullscreenElement);
-      fullscreen.setAttribute('aria-pressed', String(active));
-      fullscreenLabel.textContent = active ? 'خروج از حالت تمام‌صفحه' : 'فعال‌سازی حالت تمام‌صفحه';
-    };
-
-    const toggleFullscreen = async () => {
-      fullscreenStatus.textContent = '';
-      try {
-        if (document.fullscreenElement) {
-          await document.exitFullscreen();
-        } else if (document.fullscreenEnabled && document.documentElement.requestFullscreen) {
-          await document.documentElement.requestFullscreen();
-        } else {
-          fullscreenStatus.textContent = 'حالت تمام‌صفحه در این مرورگر پشتیبانی نمی‌شود.';
-        }
-      } catch (_) {
-        fullscreenStatus.textContent = 'فعال‌سازی تمام‌صفحه انجام نشد؛ اجازهٔ مرورگر را بررسی کنید.';
-      }
-      syncFullscreenButton();
-    };
+    const choiceButtons = [...choices.querySelectorAll('[data-fullscreen-target]')];
 
     const close = () => {
-      document.removeEventListener('fullscreenchange', syncFullscreenButton);
       if (wrap.querySelector('#entryNoticeNoShow').checked) writeDismissed();
       wrap.classList.add('is-leaving');
       setTimeout(() => wrap.remove(), 260);
     };
 
-    fullscreen.addEventListener('click', toggleFullscreen);
-    document.addEventListener('fullscreenchange', syncFullscreenButton);
+    fullscreen.addEventListener('click', () => {
+      const expanded = choices.hidden;
+      choices.hidden = !expanded;
+      fullscreen.setAttribute('aria-expanded', String(expanded));
+      fullscreenStatus.textContent = '';
+      if (expanded) choiceButtons[0].focus();
+    });
+
+    choiceButtons.forEach(button => {
+      button.addEventListener('click', async () => {
+        const panelId = button.dataset.fullscreenTarget;
+        const tabName = panelId === 'tab-dc' ? 'dc' : 'simulator';
+        const tabButton = document.querySelector('.main-tabs .tab-btn[data-tab="' + tabName + '"]');
+        const enterFullscreen = window.logicLabFullscreen?.enter;
+
+        if (typeof enterFullscreen !== 'function') {
+          fullscreenStatus.textContent = 'سامانهٔ تمام‌صفحه در دسترس نیست. صفحه را دوباره بارگذاری کنید.';
+          return;
+        }
+
+        choiceButtons.forEach(item => { item.disabled = true; });
+        fullscreenStatus.textContent = 'در حال آماده‌سازی محیط سه‌بعدی…';
+        try {
+          // Activate the selected lab first, then request fullscreen directly from this user action.
+          if (tabButton) tabButton.click();
+          const entered = await enterFullscreen(panelId, { fromEntryNotice: true });
+          if (entered) {
+            close();
+          } else {
+            fullscreenStatus.textContent = 'فعال‌سازی تمام‌صفحه انجام نشد؛ اجازهٔ مرورگر را بررسی کنید.';
+            choiceButtons.forEach(item => { item.disabled = false; });
+          }
+        } catch (_) {
+          fullscreenStatus.textContent = 'فعال‌سازی تمام‌صفحه انجام نشد؛ اجازهٔ مرورگر را بررسی کنید.';
+          choiceButtons.forEach(item => { item.disabled = false; });
+        }
+      });
+    });
+
     ok.addEventListener('click', close);
     wrap.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
     requestAnimationFrame(() => ok.focus());
