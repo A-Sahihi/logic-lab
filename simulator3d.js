@@ -572,10 +572,14 @@ function initViewportDrawers() {
       if (!open) return;
       const target = event.target;
       if (drawer.contains(target) || button.contains(target)) return;
-      open = false;
-      try { localStorage.setItem(key, 'false'); } catch (_) {}
-      apply();
-      requestAnimationFrame(onWindowResize);
+      // Defer until the clicked control has completed its own handler.
+      window.setTimeout(() => {
+        if (!open) return;
+        open = false;
+        try { localStorage.setItem(key, 'false'); } catch (_) {}
+        apply();
+        requestAnimationFrame(onWindowResize);
+      }, 0);
     }, true);
   });
 }
