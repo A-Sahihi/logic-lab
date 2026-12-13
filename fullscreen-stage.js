@@ -1,7 +1,7 @@
 // Full-screen controls for the Logic and DC 3D workspaces.
-// Native fullscreen is requested on the selected lab panel; CSS makes only its 3D stage fill the viewport.
 (() => {
   const CLASS = 'is-pseudo-fullscreen';
+  const MOBILE_OVERRIDE = 'entry-notice-stage-fullscreen';
   const mobileViewport = window.matchMedia('(max-width: 760px), ((pointer: coarse) and (max-height: 560px) and (max-width: 1100px))');
   const targets = [
     { panelId: 'tab-simulator', stageSelector: '#boardStage' },
@@ -13,6 +13,7 @@
   const isOn = panel => !!panel && (document.fullscreenElement === panel || panel.classList.contains(CLASS));
 
   function setMobileGateOverride(active) {
+    document.documentElement.classList.toggle(MOBILE_OVERRIDE, active);
     const accessGate = document.getElementById('mobileAccessGate');
     if (!accessGate) return;
     if (active) {
@@ -42,21 +43,24 @@
       });
     });
     const anyActive = targets.some(({ panelId }) => isOn(getPanel(panelId)));
-    if (!anyActive) setMobileGateOverride(false);
+    if (!anyActive && document.documentElement.classList.contains(MOBILE_OVERRIDE)) {
+      setMobileGateOverride(false);
+    }
   }
 
   function notifyResize() {
     requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
   }
 
-  async function enter(panelId) {
+  async function enter(panelId, options = {}) {
     const target = targets.find(item => item.panelId === panelId);
     const panel = target && getPanel(panelId);
     if (!panel || !panel.querySelector(target.stageSelector)) return false;
     if (isOn(panel)) return true;
 
-    // This override exists only while a user-requested 3D fullscreen session is active.
-    setMobileGateOverride(true);
+    // Only the entry-notice choices may temporarily bypass the phone access gate.
+    if (options.fromEntryNotice === true) setMobileGateOverride(true);
+
     const otherActive = targets.map(item => getPanel(item.panelId)).find(item => item && isOn(item));
     if (otherActive) {
       if (document.fullscreenElement) await document.exitFullscreen().catch(() => {});
@@ -70,7 +74,7 @@
         notifyResize();
         return true;
       } catch (_) {
-        // Use the existing fixed-stage fallback when the browser denies native fullscreen.
+        // Use the fixed-stage fallback when the browser denies native fullscreen.
       }
     }
 
@@ -90,11 +94,8 @@
   }
 
   async function toggle(panel) {
-    if (isOn(panel)) {
-      await exit(panel);
-    } else {
-      await enter(panel.id);
-    }
+    if (isOn(panel)) await exit(panel);
+    else await enter(panel.id);
   }
 
   targets.forEach(({ panelId, stageSelector }) => {
@@ -131,7 +132,6 @@
     });
   });
 
-  // Used only by the welcome notice's explicit Logic/DC choice buttons.
   window.logicLabFullscreen = Object.freeze({ enter });
   sync();
 })();
