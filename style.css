@@ -4642,14 +4642,10 @@ html body[data-site-theme="dark"]:not(#glassA):not(#glassB) .music-panel:not(#gl
   justify-content: center !important;
   z-index: 41 !important;
 }
-/* The stage itself is the Fullscreen element in both labs. Also support
-   pseudo-fullscreen on either the stage or its tab wrapper. */
-#boardStage:fullscreen > .music-stage-launch,
-#dcStageWrap:fullscreen > .music-stage-launch,
-#boardStage.is-pseudo-fullscreen > .music-stage-launch,
-#dcStageWrap.is-pseudo-fullscreen > .music-stage-launch,
-#tab-simulator.is-pseudo-fullscreen #boardStage > .music-stage-launch,
-#tab-dc.is-pseudo-fullscreen #dcStageWrap > .music-stage-launch {
+/* fullscreen-stage.js mirrors the actual tab fullscreen state onto each stage.
+   This avoids relying on :fullscreen matching a nested stage (the tab is fullscreen). */
+#tab-simulator #boardStage.is-fullscreen > .music-stage-launch,
+#tab-dc #dcStageWrap.is-fullscreen > .music-stage-launch {
   display: inline-flex !important;
 }
 #tab-simulator #boardStage:has(> #toolDrawer:not(.is-collapsed)) > .music-stage-launch,
