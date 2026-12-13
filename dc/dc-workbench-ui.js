@@ -66,12 +66,21 @@ const stageWrap=$("#dcStageWrap");if(stageWrap){stageWrap.prepend(toolDrawer);}e
   let revealChild=()=>{};
   const showToolCategory=key=>{const gkey=groupOf[key]||key;lastChild[gkey]=key;toolPanels.querySelectorAll("[data-dc-tool-panel]").forEach(panel=>{panel.hidden=panel.dataset.dcToolPanel!==key;});toolCategories.forEach(button=>{const active=button.dataset.dcToolCategory===gkey;button.classList.toggle("is-active",active);button.setAttribute("aria-pressed",String(active));});childButtons.forEach(b=>{const on=b.dataset.dcToolSubtab===key;b.classList.toggle("is-active",on);b.setAttribute("aria-pressed",String(on));});revealChild(key);setToolDrawerOpen(true);};
   toolCategories.forEach(button=>button.addEventListener("click",()=>showToolCategory(lastChild[button.dataset.dcToolCategory])));
-  window.addEventListener("dc:component-clicked",()=>showToolCategory("inspector"));toolToggle.addEventListener("click",()=>setToolDrawerOpen(toolDrawer.classList.contains("is-collapsed")));toolDrawer.addEventListener("keydown",event=>{if(event.key==="Escape"&&!toolDrawer.classList.contains("is-collapsed")){event.preventDefault();setToolDrawerOpen(false);toolToggle.focus();}});
+  // A component selection is emitted on pointerup, just before the browser's click.
+  // Remember it so the outside-click handler does not undo the Inspector opening.
+  let lastComponentClickAt=0;
+  window.addEventListener("dc:component-clicked",()=>{lastComponentClickAt=performance.now();showToolCategory("inspector");});
+  toolToggle.addEventListener("click",()=>setToolDrawerOpen(toolDrawer.classList.contains("is-collapsed")));
+  toolDrawer.addEventListener("keydown",event=>{if(event.key==="Escape"&&!toolDrawer.classList.contains("is-collapsed")){event.preventDefault();setToolDrawerOpen(false);toolToggle.focus();}});
   // Auto-close the DC tool drawer whenever the user clicks outside the drawer.
   document.addEventListener("click",event=>{
     if(toolDrawer.classList.contains("is-collapsed"))return;
     if(toolDrawer.contains(event.target))return;
-    // Defer until click handlers (including component selection/Inspector) finish.
+    // A 3D part is selected on pointerup; the following click targets the canvas.
+    // Do not interpret that same interaction as a request to close the drawer.
+    const clicked3DCanvas=event.target?.tagName==="CANVAS"&&stageWrap?.contains(event.target);
+    if(clicked3DCanvas&&performance.now()-lastComponentClickAt<500)return;
+    // Defer ordinary outside clicks until the remaining click handlers finish.
     window.setTimeout(()=>{
       if(!toolDrawer.classList.contains("is-collapsed"))setToolDrawerOpen(false);
     },0);
