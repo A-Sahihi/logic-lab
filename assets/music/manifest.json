@@ -1,7 +1,38 @@
 {
   "iranian": [
-    "assets/music/iranian/Scarlette_Laine_Don_t_Break_My_Heart_Soul_Blues_Emotional.m4a"
+    "assets/music/iranian/Bahman Behrad - Hamin (Lyric) بهمن بهراد - همین.ogg",
+    "assets/music/iranian/Bahman_Behrad_Be_To_Mirese_Lyric_بهمن_بهراد_به_تو_میرسه.ogg",
+    "assets/music/iranian/Bahman_Behrad_Hamash_Eshghe_Lyric_بهمن_بهراد_همش_عشقه.ogg",
+    "assets/music/iranian/Bahman_Behrad_Joz_To_Unplugged_Version_بهمن_بهراد_جز_تو_نسخه_آنپلاگد.ogg",
+    "assets/music/iranian/Bahman_Behrad_Yejaye_Door_Live_Version_بهمن_بهراد_یه_جای_دور.ogg",
+    "assets/music/iranian/Fall_پاییز_Persian_Soul_Blues_AI_Music_SARV_Music_Sarvmus.ogg",
+    "assets/music/iranian/Scarlette_Laine_Don_t_Break_My_Heart_Soul_Blues_Emotional.m4a",
+    "assets/music/iranian/زلف_بر_باد_مده_حافظ_Metava_Music_Persian_Blues_Folk_Metava.ogg",
+    "assets/music/iranian/غم_تو_حافظ_Persian_Folk_Blues_Metava_Music_Metava_Music_yo.ogg"
   ],
-  "foreign": [],
-  "instrumental": []
+  "foreign": [
+    "assets/music/foreign/Chicago_Blues_She_Took_My_Love__But_She_Couldn_t_Take_My_Soul___converted_by_soundandgo.com_.ogg",
+    "assets/music/foreign/Entre_Amor__Miedo_y_Blues___B_same_Mucho_Michael_Bennet_Ft_Santana_converted_by_soundandgo.com_.ogg",
+    "assets/music/foreign/Feeling_Good_The_Most_Powerful_Female_Blues_Performance_You_ll_converted_by_soundandgo.com_.ogg",
+    "assets/music/foreign/George_Michael___Careless_Whisper___Soul_Blues_Cover___Midnight_converted_by_soundandgo.com_.ogg",
+    "assets/music/foreign/HAVE_YOU_EVER_SEEN_THE_RAIN_CREEDENCE_CLEARWATER_REVIVAL_SOU_converted_by_soundandgo.com_.ogg",
+    "assets/music/foreign/He_Lost_Everything_But_This_Song___Deep_Emotional_Blues_Official_converted_by_soundandgo.com_.ogg",
+    "assets/music/foreign/House_of_the_Rising_Sun___Acoustic_Delta_Blues_Harmonica_Cover_converted_by_soundandgo.com_.ogg",
+    "assets/music/foreign/I_PUT_A_SPELL_ON_YOU_Dark_Blues_Music_Soulful_Midnight_Blues_converted_by_soundandgo.com_.ogg",
+    "assets/music/foreign/I_Won_t_Let_You_Fall_Benny_Rivers_Official_Lyric_Video__converted_by_soundandgo.com_.ogg",
+    "assets/music/foreign/Memories_Soul_Blues_Deep_Soul_Blues_Deep_Tone_Soul_Aura_So_converted_by_soundandgo.com_.ogg",
+    "assets/music/foreign/Morgan_Luna_I_Chose_Goodbye_Blues_Music_Soul_Blues_Morgan_converted_by_soundandgo.com_.ogg",
+    "assets/music/foreign/Morgan_Luna_Infinite_Love_Soul_Blues_Emotional_Blues_Music__converted_by_soundandgo.com_.ogg",
+    "assets/music/foreign/Morgan_Luna_You_Say_Tomorrow__I_Say_Never_Blues_Music_Soul_B_converted_by_soundandgo.com_.ogg",
+    "assets/music/foreign/Scarlette_Laine_Don_t_Break_My_Heart_Soul_Blues_Emotional_converted_by_soundandgo.com_.ogg",
+    "assets/music/foreign/Skyfall_Adele_Dark_Acoustic_Blues_Harmonica_Cover_converted_by_soundandgo.com_.ogg",
+    "assets/music/foreign/Smooth_Operator_Sade_Dark_Blues_Rock_Cover_Female_Vocals__converted_by_soundandgo.com_.ogg",
+    "assets/music/foreign/Stone_Flower_Blues_Edition_____Beautiful_Persian_Blues_converted_by_soundandgo.com_.ogg",
+    "assets/music/foreign/tpuu9TnbGqMvtWMXIxH5_AGdH6NLXuTY_converted_by_soundandgo.com_.ogg"
+  ],
+  "instrumental": [
+    "assets/music/instrumental/Persian_Jazz_The_Melancholy_of_Segah_1_Hour_Mix_Persian_Jaz_converted_by_soundandgo.com_.ogg",
+    "assets/music/instrumental/The_Night_Feels_Heavy_Slow_Sax_Blues_converted_by_soundandgo.com_.ogg",
+    "assets/music/instrumental/__Slow_Sax___Whiskey_Nights___The_Blues_You_Feel_Alone_converted_by_soundandgo.com_.ogg"
+  ]
 }
