@@ -15,14 +15,14 @@
   };
 
   const syncMobileAccess = () => {
-    const isMobile = mobileViewport.matches;
+    // Only the explicit fullscreen choice in the entry notice may bypass this gate.
+    const entryFullscreenOverride = document.documentElement.classList.contains('entry-notice-stage-fullscreen');
+    const isMobile = mobileViewport.matches && !entryFullscreenOverride;
     accessGate.hidden = !isMobile;
     document.documentElement.classList.toggle('mobile-access-blocked', isMobile);
     document.body.classList.toggle('mobile-access-blocked', isMobile);
 
-    if (!isMobile) {
-      setGuideExpanded(false);
-    }
+    if (!isMobile) setGuideExpanded(false);
   };
 
   guideToggle.addEventListener('click', () => {
