@@ -3830,139 +3830,115 @@ html body .catalog-card .spec-line {
 }
 .camera-rail, #tab-dc .dc-camera-rail { will-change: transform; }
 
-/* ===== Stage drawer (both labs, one shared component) =====
-   Closed: only one small square glass button, flush against the right edge of the 3D frame.
-   Open: the tool panel slides out to the left of that button. The button stays on the edge. */
+/* ===== Stage drawer v3 (both labs, shared): handle on the LEFT edge of the 3D stage =====
+   The handle is a child of the stage, not of the drawer. It stays on the left edge in
+   both states. The drawer opens inward, to the right of the handle. 24 x 34 px. */
+:is(#tab-simulator #boardStage > #toolDrawerToggle.stage-drawer-handle, #tab-dc #dcStageWrap > .dc-drawer-handle.stage-drawer-handle) {
+  position: absolute !important;
+  left: 0 !important;
+  right: auto !important;
+  top: 50% !important;
+  bottom: auto !important;
+  transform: translateY(-50%) !important;
+  z-index: 31 !important;
+  width: 24px !important;
+  min-width: 24px !important;
+  max-width: 24px !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  max-height: 34px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: grid !important;
+  place-items: center !important;
+  border: 1px solid var(--ds-border) !important;
+  border-left: 0 !important;
+  border-radius: 0 10px 10px 0 !important;
+  background: var(--ds-surface-elevated) !important;
+  color: var(--ds-text) !important;
+  box-shadow: var(--ds-rim), 0 8px 18px -10px rgba(0, 0, 0, .45) !important;
+  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  clip-path: none !important;
+  font: inherit;
+  font-size: 1rem !important;
+  line-height: 1 !important;
+  cursor: pointer;
+  transition: background-color 200ms ease, color 200ms ease, box-shadow 200ms ease, border-color 200ms ease !important;
+}
+:is(#tab-simulator #boardStage > #toolDrawerToggle.stage-drawer-handle, #tab-dc #dcStageWrap > .dc-drawer-handle.stage-drawer-handle):hover,
+:is(#tab-simulator #boardStage > #toolDrawerToggle.stage-drawer-handle, #tab-dc #dcStageWrap > .dc-drawer-handle.stage-drawer-handle):focus-visible {
+  background: color-mix(in srgb, var(--ds-accent) 24%, var(--ds-surface-elevated)) !important;
+  border-color: color-mix(in srgb, var(--ds-accent) 45%, transparent) !important;
+  outline: none;
+}
+:is(#tab-simulator #boardStage > #toolDrawerToggle.stage-drawer-handle, #tab-dc #dcStageWrap > .dc-drawer-handle.stage-drawer-handle):active {
+  transform: translateY(-50%) scale(.95) !important;
+}
+/* Chevron: Logic swaps its text (‹ open, › closed) in JS; DC keeps ‹ and rotates it while closed. */
+#tab-dc #dcStageWrap:has(> .dc-tool-drawer.is-collapsed) > .dc-drawer-handle .drawer-chevron {
+  transform: rotate(180deg);
+}
+:is(#tab-simulator #boardStage > #toolDrawerToggle.stage-drawer-handle, #tab-dc #dcStageWrap > .dc-drawer-handle.stage-drawer-handle) .drawer-chevron {
+  display: inline-block;
+  font-size: 1rem;
+  line-height: 1;
+  transition: transform 420ms cubic-bezier(.34, 1.56, .64, 1);
+}
+
+/* The drawer itself: starts right of the handle and opens inward. */
 :is(#tab-simulator #boardStage > #toolDrawer.stage-drawer, #tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer) {
   position: absolute !important;
   top: 50% !important;
   bottom: auto !important;
-  left: auto !important;
-  right: 0 !important;
+  right: auto !important;
+  left: 24px !important;
   transform: translateY(-50%) !important;
   z-index: 30 !important;
   display: flex !important;
   flex-direction: row !important;
   align-items: stretch !important;
   direction: ltr !important;
-  width: var(--stage-handle, 34px) !important;
-  min-width: 0 !important;
-  max-width: none !important;
-  height: var(--stage-handle, 34px) !important;
-  min-height: 0 !important;
-  max-height: none !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  gap: 0 !important;
-  background: transparent !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  overflow: visible !important;
-  transition: none !important;
-}
-:is(#tab-simulator #boardStage > #toolDrawer.stage-drawer, #tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer):not(.is-collapsed) {
-  height: auto !important;
-  min-height: var(--stage-handle, 34px) !important;
   width: auto !important;
-  padding: 10px calc(var(--stage-handle, 34px) + 8px) 10px 10px !important;
+  min-width: 0 !important;
+  max-width: calc(100% - 32px) !important;
+  max-height: calc(100% - 16px) !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 10px !important;
+  gap: 0 !important;
   background: var(--ds-surface-elevated) !important;
   border: 1px solid var(--ds-border) !important;
-  border-inline-end: 0 !important;
-  border-radius: 18px 0 0 18px !important;
+  border-left: 0 !important;
+  border-radius: 0 18px 18px 0 !important;
   backdrop-filter: blur(24px) saturate(1.4) !important;
   -webkit-backdrop-filter: blur(24px) saturate(1.4) !important;
   box-shadow: var(--ds-shadow), var(--ds-rim) !important;
-  animation: stage-drawer-open 520ms cubic-bezier(.2,.8,.25,1) both;
+  overflow: visible !important;
+  transition: none !important;
+}
+:is(#tab-simulator #boardStage > #toolDrawer.stage-drawer, #tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer).is-collapsed {
+  display: none !important;
 }
 #tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer:not(.is-collapsed) {
   width: var(--dc-tool-w, min(300px, 88%)) !important;
 }
-@keyframes stage-drawer-open {
-  0%   { opacity: 0; transform: translateY(-50%) translateX(24px) scale(.94); filter: blur(4px); }
-  60%  { opacity: 1; transform: translateY(-50%) translateX(-4px) scale(1.01); filter: blur(0); }
-  100% { opacity: 1; transform: translateY(-50%) translateX(0) scale(1); }
-}
-/* Closed: hide everything except the handle, so nothing else is visible. */
-:is(#tab-simulator #boardStage > #toolDrawer.stage-drawer, #tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer).is-collapsed > :not(.stage-drawer-handle) {
-  display: none !important;
-}
-/* Open: the contents rise in. */
-:is(#tab-simulator #boardStage > #toolDrawer.stage-drawer, #tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer):not(.is-collapsed) > :not(.stage-drawer-handle) {
-  animation: drawer-item-in 420ms cubic-bezier(.2,.9,.3,1.1) both;
-}
-/* Open panel: never taller than its stage. Contents scroll inside it instead. */
 :is(#tab-simulator #boardStage > #toolDrawer.stage-drawer, #tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer):not(.is-collapsed) {
-  max-height: calc(100% - 16px) !important;
+  animation: stage-drawer-open-in 280ms cubic-bezier(.2, 0, 0, 1) both;
 }
-:is(#tab-simulator #boardStage > #toolDrawer.stage-drawer, #tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer) > :not(.stage-drawer-handle) {
+@keyframes stage-drawer-open-in {
+  from { opacity: 0; transform: translateY(-50%) translateX(-16px) scale(.97); filter: blur(4px); }
+  to   { opacity: 1; transform: translateY(-50%) translateX(0) scale(1); filter: blur(0); }
+}
+:is(#tab-simulator #boardStage > #toolDrawer.stage-drawer, #tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer):not(.is-collapsed) > * {
   max-height: 100%;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
 }
-/* The DC resize grip moves to the open panel's inner (left) edge. */
 #tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer .dc-tool-resize {
-  left: 0 !important;
-  right: auto !important;
-}
-
-/* The square handle itself: glass, fine border, soft shadow, flush to the frame edge. */
-:is(#tab-simulator #boardStage > #toolDrawer.stage-drawer, #tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer) .stage-drawer-handle {
-  position: absolute !important;
-  top: 50% !important;
   right: 0 !important;
   left: auto !important;
-  bottom: auto !important;
-  transform: translateY(-50%) !important;
-  width: var(--stage-handle, 34px) !important;
-  height: var(--stage-handle, 34px) !important;
-  min-width: var(--stage-handle, 34px) !important;
-  min-height: var(--stage-handle, 34px) !important;
-  max-height: var(--stage-handle, 34px) !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  display: grid !important;
-  place-items: center !important;
-  border: 1px solid var(--ds-border) !important;
-  border-radius: 10px 0 0 10px !important;
-  background: var(--ds-surface-elevated) !important;
-  backdrop-filter: blur(16px) saturate(1.4);
-  -webkit-backdrop-filter: blur(16px) saturate(1.4);
-  color: var(--ds-text) !important;
-  box-shadow: var(--ds-rim), 0 8px 18px -10px rgba(0, 0, 0, .45) !important;
-  clip-path: none !important;
-  font: inherit;
-  font-size: 1.15rem !important;
-  line-height: 1 !important;
-  cursor: pointer;
-  z-index: 3;
-  transition: background-color 200ms ease, color 200ms ease, box-shadow 200ms ease, border-color 200ms ease !important;
-}
-:is(#tab-simulator #boardStage > #toolDrawer.stage-drawer, #tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer) .stage-drawer-handle:hover,
-:is(#tab-simulator #boardStage > #toolDrawer.stage-drawer, #tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer) .stage-drawer-handle:focus-visible {
-  background: color-mix(in srgb, var(--ds-accent) 24%, var(--ds-surface-elevated)) !important;
-  color: var(--ds-text) !important;
-  border-color: color-mix(in srgb, var(--ds-accent) 45%, transparent) !important;
-  outline: none;
-}
-:is(#tab-simulator #boardStage > #toolDrawer.stage-drawer, #tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer) .stage-drawer-handle:active {
-  transform: translateY(-50%) scale(.93) !important;
-}
-/* Chevron: "‹" while closed (opens to the left); flips to "›" while open. */
-:is(#tab-simulator #boardStage > #toolDrawer.stage-drawer, #tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer) .stage-drawer-handle .drawer-chevron {
-  display: inline-block;
-  transform: none !important;
-  transition: transform 460ms cubic-bezier(.34, 1.56, .64, 1);
-}
-:is(#tab-simulator #boardStage > #toolDrawer.stage-drawer, #tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer):not(.is-collapsed) .stage-drawer-handle .drawer-chevron {
-  transform: rotate(180deg) !important;
-}
-/* Mobile: keep the same attachment, with a larger touch target. */
-@media (max-width: 700px) {
-  :root { --stage-handle: 40px; }
 }
 @media (prefers-reduced-motion: reduce) {
   :is(#tab-simulator #boardStage > #toolDrawer.stage-drawer, #tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer),
