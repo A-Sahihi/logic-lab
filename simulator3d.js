@@ -566,6 +566,17 @@ function initViewportDrawers() {
       apply();
       requestAnimationFrame(onWindowResize);
     });
+    // Auto-close the Logic tool drawer when the user clicks anywhere outside it.
+    // Capture phase ensures clicks on the 3D canvas and other controls are also handled.
+    document.addEventListener('click', event => {
+      if (!open) return;
+      const target = event.target;
+      if (drawer.contains(target) || button.contains(target)) return;
+      open = false;
+      try { localStorage.setItem(key, 'false'); } catch (_) {}
+      apply();
+      requestAnimationFrame(onWindowResize);
+    }, true);
   });
 }
 
