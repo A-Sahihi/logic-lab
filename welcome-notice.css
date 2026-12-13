@@ -23,6 +23,7 @@
   box-shadow: 0 30px 70px -30px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.3);
   color: var(--ds-text, #222);
   text-align: right;
+  animation: entry-notice-rise 420ms cubic-bezier(.2,.7,.3,1) both;
 }
 .entry-notice p { margin: 0 0 22px; line-height: 2; font-size: 1.3rem; color: var(--ds-text-secondary, #444); }
 .entry-notice p strong { color: var(--ds-text, #222); }
