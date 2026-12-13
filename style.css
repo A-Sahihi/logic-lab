@@ -4574,3 +4574,46 @@ html body[data-site-theme="dark"]:not(#glassA):not(#glassB) .theme-picker-menu:n
 html body[data-site-theme="dark"]:not(#glassA):not(#glassB) .music-panel:not(#glassC) {
   background: rgba(20, 36, 30, .9) !important;
 }
+
+
+/* MAIN hotfix: visually hide stage scrollbars while preserving scrolling; lock zoom controls. */
+/* Keep the scroll containers functional; hide only their scrollbar chrome.
+   These selectors intentionally outrank the earlier scrollbar-width: thin rules. */
+#tab-simulator #boardStage > #toolDrawer.stage-drawer,
+#tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer > .dc-tool-panels {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+#tab-simulator #boardStage > #toolDrawer.stage-drawer::-webkit-scrollbar,
+#tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer > .dc-tool-panels::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* Keep +/− controls horizontal at the bottom-right of both 3D stages. */
+#tab-simulator #boardStage > .viewport-zoom,
+#tab-dc #dcStageWrap > .viewport-zoom {
+  position: absolute !important;
+  top: auto !important;
+  right: 10px !important;
+  bottom: 10px !important;
+  left: auto !important;
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  direction: ltr !important;
+  gap: 6px !important;
+  z-index: 40 !important;
+}
+#tab-simulator #boardStage > .viewport-zoom > .viewport-zoom-btn,
+#tab-dc #dcStageWrap > .viewport-zoom > .viewport-zoom-btn {
+  width: 30px !important;
+  height: 30px !important;
+  min-width: 30px !important;
+  min-height: 30px !important;
+  max-width: 30px !important;
+  max-height: 30px !important;
+  flex: 0 0 30px !important;
+  box-sizing: border-box !important;
+}
