@@ -3769,37 +3769,6 @@ html body .catalog-card .spec-line {
   overflow: visible;
 }
 #tab-dc .dc-tool-drawer.is-collapsed { width: 56px !important; }
-#tab-dc .dc-drawer-handle {
-  position: absolute;
-  top: 50%;
-  left: 100%;
-  transform: translate(-50%, -50%);
-  z-index: 4;
-  width: 22px;
-  height: 46px;
-  padding: 0;
-  border: 0;
-  border-radius: 7px;
-  background: linear-gradient(180deg, var(--site-surface-2), var(--site-surface));
-  color: var(--site-text);
-  cursor: pointer;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 6px 14px -8px rgba(0,0,0,.5);
-  clip-path: polygon(16% 0, 84% 0, 100% 100%, 0 100%);
-  transition: width 240ms cubic-bezier(.2,.8,.3,1), background 200ms, color 200ms;
-}
-#tab-dc .dc-drawer-handle:hover {
-  width: 27px;
-  background: linear-gradient(180deg, var(--site-accent), color-mix(in srgb, var(--site-accent) 55%, #3b8fd0));
-  color: #fff;
-}
-#tab-dc .dc-drawer-handle .drawer-chevron {
-  display: inline-block;
-  font-size: 1rem;
-  line-height: 1;
-  transition: transform 460ms cubic-bezier(.34,1.56,.64,1);
-}
-#tab-dc .dc-tool-drawer.is-collapsed .dc-drawer-handle .drawer-chevron { transform: rotate(180deg); }
-
 /* ===== Camera rails (both labs): short glass sliders, smooth movement ===== */
 .camera-rail-horizontal {
   left: 50% !important;
@@ -3830,16 +3799,122 @@ html body .catalog-card .spec-line {
 }
 .camera-rail, #tab-dc .dc-camera-rail { will-change: transform; }
 
-/* ===== Stage drawer v3 (both labs, shared): handle on the LEFT edge of the 3D stage =====
-   The handle is a child of the stage, not of the drawer. It stays on the left edge in
-   both states. The drawer opens inward, to the right of the handle. 24 x 34 px. */
-:is(#tab-simulator #boardStage > #toolDrawerToggle.stage-drawer-handle, #tab-dc #dcStageWrap > .dc-drawer-handle.stage-drawer-handle) {
+/* ===== Tool drawers v5 (both labs, shared) =====
+   Full stage height, on the stage's left edge. The handle is attached to the toolbar's outer right edge.
+   Collapsed: the toolbar slides left and only a sliver of the handle stays inside the viewport.
+   Expanded: the toolbar sits at x=0 and the handle sits on its right edge.
+   Logic: the handle is a sibling of the toolbar; both use the same left transition.
+   DC: the handle is a child of the toolbar, so it moves with the toolbar and has no position rule of its own.
+   Positions use physical left/top, so the stage's rtl direction does not change them. */
+#tab-simulator #boardStage { --stage-drawer-w: min(320px, 82%); }
+#tab-dc #dcStageWrap { --stage-drawer-w: var(--dc-tool-w, min(300px, 82%)); }
+
+:is(#tab-simulator #boardStage > #toolDrawer.stage-drawer, #tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer) {
   position: absolute !important;
-  left: 0 !important;
+  top: 0 !important;
+  bottom: 0 !important;
   right: auto !important;
+  left: calc(var(--stage-drawer-w) * -1 - 8px) !important;
+  width: var(--stage-drawer-w) !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 10px !important;
+  box-sizing: border-box !important;
+  transform: none !important;
+  animation: none !important;
+  visibility: hidden !important;
+  transition: left 280ms cubic-bezier(.2, 0, 0, 1), visibility 0s linear 280ms !important;
+  z-index: 30 !important;
+  direction: ltr !important;
+  background: var(--ds-surface-elevated) !important;
+  border: 1px solid var(--ds-border) !important;
+  border-left: 0 !important;
+  border-radius: 0 18px 18px 0 !important;
+  box-shadow: var(--ds-shadow), var(--ds-rim) !important;
+  backdrop-filter: blur(24px) saturate(1.4);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+}
+:is(#tab-simulator #boardStage > #toolDrawer.stage-drawer, #tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer):not(.is-collapsed) {
+  left: 0 !important;
+  visibility: visible !important;
+  transition: left 280ms cubic-bezier(.2, 0, 0, 1), visibility 0s !important;
+}
+
+/* Logic: vertical column that scrolls inside the toolbar. */
+#tab-simulator #boardStage > #toolDrawer.stage-drawer {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  grid-template-columns: none !important;
+  gap: 10px !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+#tab-simulator #boardStage > #toolDrawer.stage-drawer > * {
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box;
+}
+
+/* DC: vertical tool rail beside the panels; the panels column scrolls. The drawer does not clip, so its handle can sit outside its right edge. */
+#tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: stretch !important;
+  gap: 0 !important;
+  overflow: visible !important;
+}
+#tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer > .dc-tool-panels {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+#tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer .dc-tool-resize {
+  right: 0 !important;
+  left: auto !important;
+  top: 0 !important;
+  bottom: 0 !important;
+  height: auto !important;
+}
+
+/* Logic handle: a sibling of the toolbar, placed on the toolbar's right edge (open) or at the left edge sliver (closed). */
+#tab-simulator #boardStage > #toolDrawerToggle.stage-drawer-handle {
+  position: absolute !important;
   top: 50% !important;
   bottom: auto !important;
+  right: auto !important;
+  left: var(--stage-drawer-w) !important;
   transform: translateY(-50%) !important;
+  transition: left 280ms cubic-bezier(.2, 0, 0, 1), background-color 200ms ease, color 200ms ease, box-shadow 200ms ease, border-color 200ms ease !important;
+}
+#tab-simulator #boardStage:has(> #toolDrawer.is-collapsed) > #toolDrawerToggle.stage-drawer-handle {
+  left: -8px !important;
+}
+
+/* DC handle: a child of the toolbar. It has no left transition and no collapsed rule: it moves with the toolbar. */
+#tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer > .dc-drawer-handle.stage-drawer-handle {
+  position: absolute !important;
+  top: 50% !important;
+  bottom: auto !important;
+  right: auto !important;
+  left: 100% !important;
+  transform: translateY(-50%) !important;
+  visibility: visible !important;
+  transition: background-color 200ms ease, color 200ms ease, box-shadow 200ms ease, border-color 200ms ease !important;
+}
+
+/* Handle size, look and chevron (shared by both labs). */
+:is(#tab-simulator #boardStage > #toolDrawerToggle.stage-drawer-handle, #tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer > .dc-drawer-handle.stage-drawer-handle) {
   z-index: 31 !important;
   width: 24px !important;
   min-width: 24px !important;
@@ -3857,93 +3932,55 @@ html body .catalog-card .spec-line {
   background: var(--ds-surface-elevated) !important;
   color: var(--ds-text) !important;
   box-shadow: var(--ds-rim), 0 8px 18px -10px rgba(0, 0, 0, .45) !important;
-  backdrop-filter: blur(16px) saturate(1.4);
-  -webkit-backdrop-filter: blur(16px) saturate(1.4);
   clip-path: none !important;
+  animation: none !important;
   font: inherit;
   font-size: 1rem !important;
   line-height: 1 !important;
   cursor: pointer;
-  transition: background-color 200ms ease, color 200ms ease, box-shadow 200ms ease, border-color 200ms ease !important;
 }
-:is(#tab-simulator #boardStage > #toolDrawerToggle.stage-drawer-handle, #tab-dc #dcStageWrap > .dc-drawer-handle.stage-drawer-handle):hover,
-:is(#tab-simulator #boardStage > #toolDrawerToggle.stage-drawer-handle, #tab-dc #dcStageWrap > .dc-drawer-handle.stage-drawer-handle):focus-visible {
+:is(#tab-simulator #boardStage > #toolDrawerToggle.stage-drawer-handle, #tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer > .dc-drawer-handle.stage-drawer-handle):hover,
+:is(#tab-simulator #boardStage > #toolDrawerToggle.stage-drawer-handle, #tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer > .dc-drawer-handle.stage-drawer-handle):focus-visible {
   background: color-mix(in srgb, var(--ds-accent) 24%, var(--ds-surface-elevated)) !important;
   border-color: color-mix(in srgb, var(--ds-accent) 45%, transparent) !important;
   outline: none;
 }
-:is(#tab-simulator #boardStage > #toolDrawerToggle.stage-drawer-handle, #tab-dc #dcStageWrap > .dc-drawer-handle.stage-drawer-handle):active {
+:is(#tab-simulator #boardStage > #toolDrawerToggle.stage-drawer-handle, #tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer > .dc-drawer-handle.stage-drawer-handle):active {
   transform: translateY(-50%) scale(.95) !important;
 }
-/* Chevron: Logic swaps its text (‹ open, › closed) in JS; DC keeps ‹ and rotates it while closed. */
-#tab-dc #dcStageWrap:has(> .dc-tool-drawer.is-collapsed) > .dc-drawer-handle .drawer-chevron {
-  transform: rotate(180deg);
-}
-:is(#tab-simulator #boardStage > #toolDrawerToggle.stage-drawer-handle, #tab-dc #dcStageWrap > .dc-drawer-handle.stage-drawer-handle) .drawer-chevron {
+:is(#tab-simulator #boardStage > #toolDrawerToggle.stage-drawer-handle, #tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer > .dc-drawer-handle.stage-drawer-handle) .drawer-chevron {
   display: inline-block;
   font-size: 1rem;
   line-height: 1;
   transition: transform 420ms cubic-bezier(.34, 1.56, .64, 1);
 }
+/* DC keeps ‹ and turns it while closed. Logic swaps its text in JS instead. */
+#tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer.is-collapsed > .dc-drawer-handle .drawer-chevron {
+  transform: rotate(180deg);
+}
 
-/* The drawer itself: starts right of the handle and opens inward. */
-:is(#tab-simulator #boardStage > #toolDrawer.stage-drawer, #tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer) {
+/* Fullscreen button: bottom-left inside each 3D stage. While the toolbar is open it
+   moves just right of the toolbar, so the toolbar can keep the full stage height. */
+#tab-simulator #boardStage > .fs-toggle-btn,
+#tab-dc #dcStageWrap > .fs-toggle-btn {
   position: absolute !important;
-  top: 50% !important;
-  bottom: auto !important;
+  top: auto !important;
   right: auto !important;
-  left: 24px !important;
-  transform: translateY(-50%) !important;
-  z-index: 30 !important;
-  display: flex !important;
-  flex-direction: row !important;
-  align-items: stretch !important;
-  direction: ltr !important;
-  width: auto !important;
-  min-width: 0 !important;
-  max-width: calc(100% - 32px) !important;
-  max-height: calc(100% - 16px) !important;
-  height: auto !important;
-  margin: 0 !important;
-  padding: 10px !important;
-  gap: 0 !important;
-  background: var(--ds-surface-elevated) !important;
-  border: 1px solid var(--ds-border) !important;
-  border-left: 0 !important;
-  border-radius: 0 18px 18px 0 !important;
-  backdrop-filter: blur(24px) saturate(1.4) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(1.4) !important;
-  box-shadow: var(--ds-shadow), var(--ds-rim) !important;
-  overflow: visible !important;
-  transition: none !important;
+  bottom: 10px !important;
+  left: 10px !important;
+  z-index: 40 !important;
+  transition: left 280ms cubic-bezier(.2, 0, 0, 1);
 }
-:is(#tab-simulator #boardStage > #toolDrawer.stage-drawer, #tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer).is-collapsed {
-  display: none !important;
+#tab-simulator #boardStage:has(> #toolDrawer:not(.is-collapsed)) > .fs-toggle-btn,
+#tab-dc #dcStageWrap:has(> .dc-tool-drawer:not(.is-collapsed)) > .fs-toggle-btn {
+  left: calc(var(--stage-drawer-w) + 10px) !important;
 }
-#tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer:not(.is-collapsed) {
-  width: var(--dc-tool-w, min(300px, 88%)) !important;
-}
-:is(#tab-simulator #boardStage > #toolDrawer.stage-drawer, #tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer):not(.is-collapsed) {
-  animation: stage-drawer-open-in 280ms cubic-bezier(.2, 0, 0, 1) both;
-}
-@keyframes stage-drawer-open-in {
-  from { opacity: 0; transform: translateY(-50%) translateX(-16px) scale(.97); filter: blur(4px); }
-  to   { opacity: 1; transform: translateY(-50%) translateX(0) scale(1); filter: blur(0); }
-}
-:is(#tab-simulator #boardStage > #toolDrawer.stage-drawer, #tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer):not(.is-collapsed) > * {
-  max-height: 100%;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-}
-#tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer .dc-tool-resize {
-  right: 0 !important;
-  left: auto !important;
-}
+
 @media (prefers-reduced-motion: reduce) {
   :is(#tab-simulator #boardStage > #toolDrawer.stage-drawer, #tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer),
-  :is(#tab-simulator #boardStage > #toolDrawer.stage-drawer, #tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer) * {
-    animation: none !important;
+  :is(#tab-simulator #boardStage > #toolDrawerToggle.stage-drawer-handle, #tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer > .dc-drawer-handle.stage-drawer-handle),
+  #tab-simulator #boardStage > .fs-toggle-btn,
+  #tab-dc #dcStageWrap > .fs-toggle-btn {
     transition: none !important;
   }
 }
@@ -4260,7 +4297,7 @@ html body .stage-drawer:not(.is-collapsed) {
   animation-duration: var(--ds-motion-drawer-open) !important;
   animation-timing-function: var(--ds-ease-enter) !important;
 }
-html body .stage-drawer.is-collapsed { transition: none; }
+/* (collapsed transition handled by the v4 drawer block) */
 
 /* ---- Text contrast (checked in the verification step) ---- */
 html body :where(p, li, label, small, legend, .hint-text, .spec-line, .dc-spec) {
