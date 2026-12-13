@@ -3006,45 +3006,44 @@ input[type="radio"]:disabled {
 
 
 /* =====================================================================
-   LOGIC LAB DESIGN SYSTEM (2026 redesign)
-   Direction: frosted-glass workspace frames (Vision/Liquid Glass), pill
-   controls and soft elevation (Found/Tidy references), one violet accent
-   with one teal secondary accent, and a dark theme in the glass-navy
-   style of the Versa reference. Light and dark share one semantic token
-   list; only the values differ. Existing --site-* variables are mapped to
-   these tokens so existing rules inherit the system.
+   LOGIC LAB VISUAL SYSTEM (v2)
+   Mix: glassmorphism (blur + translucent layers + light rim),
+        neumorphism (soft raised / pressed controls),
+        bento grid (uneven card tiles in catalog and panels).
+   DARK  : black + emerald green + pale pink, all glass.
+   LIGHT : sky blue (pale + deep) + medium cappuccino brown, all glass.
+   Only CSS. The 3D canvas, its scene and its camera are not styled here;
+   only the frame around it. Selectors match existing classes/IDs.
    ===================================================================== */
 
-/* ---- Semantic tokens: LIGHT (default) ---- */
-:root,
-body[data-site-theme="light"] {
-  --ds-bg-primary: #f3f1ec;
-  --ds-bg-secondary: #e7e3da;
-  --ds-surface: rgba(255, 255, 255, .62);
-  --ds-surface-elevated: rgba(255, 255, 255, .86);
-  --ds-text: #1b1d22;
-  --ds-text-secondary: #3d4250;
-  --ds-text-muted: #767c8a;
-  --ds-accent: #6d4fe0;
-  --ds-accent-secondary: #14a392;
-  --ds-border: rgba(20, 24, 40, .10);
-  --ds-success: #1f8f5f;
+/* ---- Tokens: LIGHT (default). Specificity kept above design-system.css ---- */
+html body:not([data-site-theme="dark"]),
+html:not([data-site-theme="dark"]) body {
+  --ds-bg-primary: #d7ecf9;
+  --ds-bg-secondary: #a8d2ec;
+  --ds-bg-tertiary: #7a5a40;
+  --ds-surface: rgba(255, 255, 255, .46);
+  --ds-surface-elevated: rgba(255, 255, 255, .70);
+  --ds-text: #2a1d14;
+  --ds-text-secondary: #4a3526;
+  --ds-text-muted: #7d6754;
+  --ds-accent: #7b5232;
+  --ds-accent-2: #3b8fd0;
+  --ds-border: rgba(38, 78, 112, .18);
+  --ds-success: #2f8f5b;
   --ds-warning: #b7791f;
-  --ds-error: #c43d4b;
-  --ds-info: #2b6cb0;
-  --ds-hover: rgba(20, 24, 40, .05);
-  --ds-active: rgba(109, 79, 224, .14);
-  --ds-shadow-1: 0 1px 2px rgba(20, 24, 40, .06), 0 6px 16px -10px rgba(20, 24, 40, .22);
-  --ds-shadow-2: 0 24px 60px -30px rgba(20, 24, 40, .35), inset 0 1px 0 rgba(255, 255, 255, .8);
-  --ds-blur: 18px;
-  --ds-radius-frame: 24px;
-  --ds-radius-panel: 16px;
-  --ds-radius-control: 12px;
-  --ds-radius-pill: 999px;
-  --ds-ease: cubic-bezier(.2, .7, .3, 1);
-  --ds-dur: 160ms;
-
-  /* Map the existing site variables onto the system */
+  --ds-error: #b93b4a;
+  --ds-info: #2f7fc1;
+  --ds-hover: rgba(59, 143, 208, .10);
+  --ds-active: rgba(123, 82, 50, .16);
+  --ds-glass-blur: 22px;
+  --ds-rim: inset 0 1px 0 rgba(255, 255, 255, .85), inset 0 -1px 0 rgba(40, 60, 80, .06);
+  --ds-shadow: 0 22px 50px -28px rgba(30, 50, 70, .45);
+  --ds-neu-out: 7px 7px 16px rgba(60, 90, 120, .22), -7px -7px 16px rgba(255, 255, 255, .75);
+  --ds-neu-in: inset 4px 4px 10px rgba(60, 90, 120, .22), inset -4px -4px 10px rgba(255, 255, 255, .7);
+  --ds-glow: 0 10px 24px -10px rgba(123, 82, 50, .55);
+  --ll-focus: #3b8fd0;
+  --ll-focus-ring: 0 0 0 3px rgba(59, 143, 208, .35);
   --site-bg: var(--ds-bg-primary);
   --site-surface: var(--ds-surface-elevated);
   --site-surface-2: var(--ds-surface);
@@ -3052,184 +3051,278 @@ body[data-site-theme="light"] {
   --site-muted: var(--ds-text-muted);
   --site-border: var(--ds-border);
   --site-accent: var(--ds-accent);
-  --ll-focus: color-mix(in srgb, var(--ds-accent) 70%, white);
-  --ll-focus-ring: 0 0 0 3px color-mix(in srgb, var(--ds-accent) 28%, transparent);
+  color-scheme: light;
 }
 
-/* ---- Semantic tokens: DARK ---- */
-body[data-site-theme="dark"] {
-  --ds-bg-primary: #0a0d26;
-  --ds-bg-secondary: #111633;
-  --ds-surface: rgba(28, 32, 68, .58);
-  --ds-surface-elevated: rgba(40, 44, 92, .70);
-  --ds-text: #f2f3fa;
-  --ds-text-secondary: #c6cae0;
-  --ds-text-muted: #8a90b3;
-  --ds-accent: #8b6cf6;
-  --ds-accent-secondary: #2fd1c0;
-  --ds-border: rgba(255, 255, 255, .10);
-  --ds-success: #3ddc97;
-  --ds-warning: #f5b84b;
-  --ds-error: #ff6b7a;
-  --ds-info: #6cb8ff;
+/* ---- Tokens: DARK ---- */
+html body[data-site-theme="dark"],
+html[data-site-theme="dark"] body {
+  --ds-bg-primary: #030604;
+  --ds-bg-secondary: #0a1d15;
+  --ds-bg-tertiary: #3a1f2a;
+  --ds-surface: rgba(255, 255, 255, .05);
+  --ds-surface-elevated: rgba(255, 255, 255, .09);
+  --ds-text: #f3f7f4;
+  --ds-text-secondary: #c9d8d0;
+  --ds-text-muted: #8ea39a;
+  --ds-accent: #34d399;
+  --ds-accent-2: #f6cfd9;
+  --ds-border: rgba(255, 255, 255, .12);
+  --ds-success: #4ade80;
+  --ds-warning: #f5c26b;
+  --ds-error: #ff7a8a;
+  --ds-info: #9fd8ff;
   --ds-hover: rgba(255, 255, 255, .07);
-  --ds-active: rgba(139, 108, 246, .22);
-  --ds-shadow-1: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 20px -12px rgba(0, 0, 0, .6);
-  --ds-shadow-2: 0 30px 80px -30px rgba(0, 0, 0, .65), inset 0 1px 0 rgba(255, 255, 255, .06);
+  --ds-active: rgba(52, 211, 153, .18);
+  --ds-glass-blur: 24px;
+  --ds-rim: inset 0 1px 0 rgba(255, 255, 255, .10), inset 0 -1px 0 rgba(0, 0, 0, .4);
+  --ds-shadow: 0 30px 70px -30px rgba(0, 0, 0, .8);
+  --ds-neu-out: 6px 6px 14px rgba(0, 0, 0, .65), -4px -4px 10px rgba(255, 255, 255, .04);
+  --ds-neu-in: inset 4px 4px 9px rgba(0, 0, 0, .6), inset -3px -3px 8px rgba(255, 255, 255, .05);
+  --ds-glow: 0 10px 28px -10px rgba(52, 211, 153, .55);
+  --ll-focus: #34d399;
+  --ll-focus-ring: 0 0 0 3px rgba(52, 211, 153, .32);
+  --site-bg: var(--ds-bg-primary);
+  --site-surface: var(--ds-surface-elevated);
+  --site-surface-2: var(--ds-surface);
+  --site-text: var(--ds-text);
+  --site-muted: var(--ds-text-muted);
+  --site-border: var(--ds-border);
+  --site-accent: var(--ds-accent);
   color-scheme: dark;
 }
 
-/* ---- Global background ---- */
-body {
+/* ---- Global background: glass-backdrop gradient ---- */
+html body:not([data-site-theme="dark"]) {
   background:
-    radial-gradient(60% 45% at 12% 8%, color-mix(in srgb, #f6c9a8 45%, transparent) 0%, transparent 70%),
-    radial-gradient(50% 40% at 92% 6%, color-mix(in srgb, #cfc3f3 55%, transparent) 0%, transparent 70%),
-    linear-gradient(180deg, var(--ds-bg-primary) 0%, var(--ds-bg-secondary) 100%) fixed;
+    radial-gradient(55% 42% at 10% 6%, rgba(255, 255, 255, .75) 0%, transparent 70%),
+    radial-gradient(48% 40% at 94% 10%, rgba(59, 143, 208, .35) 0%, transparent 70%),
+    radial-gradient(60% 50% at 50% 100%, rgba(123, 82, 50, .28) 0%, transparent 72%),
+    linear-gradient(170deg, var(--ds-bg-primary) 0%, var(--ds-bg-secondary) 100%) fixed !important;
   color: var(--ds-text);
 }
-body[data-site-theme="dark"] {
+html body[data-site-theme="dark"] {
   background:
-    radial-gradient(42% 38% at 14% 18%, rgba(59, 91, 230, .50) 0%, transparent 70%),
-    radial-gradient(38% 34% at 86% 12%, rgba(150, 62, 220, .38) 0%, transparent 70%),
-    radial-gradient(36% 30% at 62% 92%, rgba(47, 209, 192, .12) 0%, transparent 70%),
-    linear-gradient(160deg, var(--ds-bg-primary) 0%, var(--ds-bg-secondary) 55%, #060821 100%) fixed !important;
+    radial-gradient(45% 40% at 12% 14%, rgba(52, 211, 153, .32) 0%, transparent 70%),
+    radial-gradient(40% 34% at 90% 8%, rgba(246, 207, 217, .20) 0%, transparent 70%),
+    radial-gradient(60% 50% at 50% 110%, rgba(52, 211, 153, .10) 0%, transparent 70%),
+    linear-gradient(165deg, var(--ds-bg-primary) 0%, var(--ds-bg-secondary) 60%, #000 100%) fixed !important;
+  color: var(--ds-text);
 }
 
-/* ---- Glass frame: workspace windows ---- */
+/* ---- Glass frames: windows, workspaces, shells ---- */
 .workspace,
 .dc-workbench-shell,
 .dc-workspace,
-.catalog-header {
-  border-radius: var(--ds-radius-frame) !important;
+.catalog-header,
+.welcome-card,
+.help-dialog {
+  border-radius: 26px !important;
   background: var(--ds-surface) !important;
   border: 1px solid var(--ds-border) !important;
-  backdrop-filter: blur(var(--ds-blur)) saturate(1.15);
-  -webkit-backdrop-filter: blur(var(--ds-blur)) saturate(1.15);
-  box-shadow: var(--ds-shadow-2) !important;
+  backdrop-filter: blur(var(--ds-glass-blur)) saturate(1.4);
+  -webkit-backdrop-filter: blur(var(--ds-glass-blur)) saturate(1.4);
+  box-shadow: var(--ds-shadow), var(--ds-rim) !important;
   overflow: hidden;
 }
 
-/* ---- Header bar ---- */
+/* ---- 3D frames: restyle the frame only, never the canvas or scene ---- */
+.board-stage,
+.dc-stage-wrap,
+.dc-stage {
+  border-radius: 22px !important;
+  border: 1px solid var(--ds-border);
+  box-shadow: var(--ds-shadow), var(--ds-rim);
+  overflow: hidden;
+}
+
+/* ---- Header (glass capsule) ---- */
 .topbar {
   margin: 12px 16px 0;
-  border-radius: var(--ds-radius-frame) !important;
+  border-radius: 999px !important;
   background: var(--ds-surface) !important;
   border: 1px solid var(--ds-border) !important;
-  backdrop-filter: blur(var(--ds-blur)) saturate(1.15);
-  -webkit-backdrop-filter: blur(var(--ds-blur)) saturate(1.15);
-  box-shadow: var(--ds-shadow-1) !important;
+  backdrop-filter: blur(var(--ds-glass-blur)) saturate(1.4);
+  -webkit-backdrop-filter: blur(var(--ds-glass-blur)) saturate(1.4);
+  box-shadow: var(--ds-shadow), var(--ds-rim) !important;
 }
 
-/* ---- Panels, cards, drawers ---- */
-.sidebar,
-.panel-card,
-.catalog-card,
-.dc-panel,
-.dc-stage-wrap,
-.workspace-toolbar,
-.bottom-bar {
-  border-radius: var(--ds-radius-panel) !important;
-  border: 1px solid var(--ds-border) !important;
+/* ---- Drawers (glass sheets) ---- */
+.viewport-drawer,
+.viewport-drawer-left,
+.dc-bottom-content,
+.dc-bottom-head,
+.tool-settings-card,
+.info-card,
+.sidebar {
+  border-radius: 20px !important;
   background: var(--ds-surface-elevated) !important;
-  box-shadow: var(--ds-shadow-1);
+  border: 1px solid var(--ds-border) !important;
+  backdrop-filter: blur(calc(var(--ds-glass-blur) * .8)) saturate(1.3);
+  -webkit-backdrop-filter: blur(calc(var(--ds-glass-blur) * .8)) saturate(1.3);
+  box-shadow: var(--ds-shadow) !important;
 }
 
-/* ---- Tabs: pill segments ---- */
-.tab-btn {
-  border-radius: var(--ds-radius-pill) !important;
-  color: var(--ds-text-muted) !important;
-  transition: background-color var(--ds-dur) var(--ds-ease), color var(--ds-dur) var(--ds-ease), border-color var(--ds-dur) var(--ds-ease);
+/* ---- Bento panels: uneven tiles in side and bottom panels ---- */
+.panel-card,
+.dc-panel,
+.dc-part-card,
+.dc-edu-card {
+  border-radius: 18px !important;
+  background: var(--ds-surface-elevated) !important;
+  border: 1px solid var(--ds-border) !important;
+  box-shadow: var(--ds-rim), 0 8px 22px -16px rgba(0, 0, 0, .35) !important;
+  transition: transform 180ms cubic-bezier(.2,.7,.3,1), box-shadow 180ms cubic-bezier(.2,.7,.3,1);
 }
-.tab-btn:hover {
+.panel-card:hover,
+.dc-part-card:hover,
+.dc-edu-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--ds-rim), var(--ds-glow) !important;
+}
+.panel-header {
+  color: var(--ds-text);
+  border-bottom: 1px solid var(--ds-border);
+}
+
+/* ---- Catalog bento grid ---- */
+.catalog-grid,
+.dc-component-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  grid-auto-flow: dense;
+  gap: 14px;
+}
+.catalog-grid > .catalog-card:nth-child(5n + 1),
+.dc-component-cards > .dc-part-card:nth-child(5n + 1) {
+  grid-column: span 2;
+}
+.catalog-card {
+  border-radius: 20px !important;
+  background: var(--ds-surface-elevated) !important;
+  border: 1px solid var(--ds-border) !important;
+  backdrop-filter: blur(calc(var(--ds-glass-blur) * .7));
+  -webkit-backdrop-filter: blur(calc(var(--ds-glass-blur) * .7));
+  box-shadow: var(--ds-rim), 0 10px 26px -18px rgba(0, 0, 0, .35) !important;
+  transition: transform 180ms cubic-bezier(.2,.7,.3,1), box-shadow 180ms cubic-bezier(.2,.7,.3,1);
+}
+.catalog-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--ds-rim), var(--ds-glow) !important;
+}
+.cat-badge {
+  border-radius: 999px;
+  background: var(--ds-active);
+  color: var(--ds-accent);
+}
+
+/* ---- Tabs: glass pills ---- */
+.tab-btn,
+.dc-ribbon-tab {
+  border-radius: 999px !important;
+  color: var(--ds-text-muted) !important;
+  background: transparent !important;
+  transition: background-color 160ms, color 160ms, box-shadow 160ms;
+}
+.tab-btn:hover,
+.dc-ribbon-tab:hover {
   background: var(--ds-hover) !important;
   color: var(--ds-text) !important;
 }
 .tab-btn.active,
-.tab-btn[aria-selected="true"] {
+.tab-btn[aria-selected="true"],
+.dc-ribbon-tab.active,
+.dc-ribbon-tab[aria-selected="true"] {
   background: var(--ds-active) !important;
-  border-color: color-mix(in srgb, var(--ds-accent) 40%, transparent) !important;
   color: var(--ds-accent) !important;
-  font-weight: 600;
-  box-shadow: none !important;
+  font-weight: 650;
+  box-shadow: var(--ds-rim) !important;
 }
 
-/* ---- Buttons: one control language, pill and rounded variants ---- */
+/* ---- Buttons: neumorphic raised glass ---- */
 .btn,
 .btn-sm,
 .dc-btn,
 .dc-ribbon-command,
-.logic-rail-action,
+.tool-btn,
+.terminal-btn,
 .header-help-btn,
-.theme-picker-trigger {
-  border-radius: var(--ds-radius-control) !important;
-  background: var(--ds-surface) !important;
+.theme-picker-trigger,
+.dc-view-toggle {
+  border-radius: 14px !important;
+  background: var(--ds-surface-elevated) !important;
   border: 1px solid var(--ds-border) !important;
   color: var(--ds-text) !important;
-  box-shadow: var(--ds-shadow-1);
-  transition: background-color var(--ds-dur) var(--ds-ease), border-color var(--ds-dur) var(--ds-ease), box-shadow var(--ds-dur) var(--ds-ease), transform 120ms var(--ds-ease);
+  box-shadow: var(--ds-neu-out) !important;
+  transition: transform 120ms cubic-bezier(.2,.7,.3,1), box-shadow 160ms, background-color 160ms, border-color 160ms;
 }
 .btn:hover:not(:disabled),
 .btn-sm:hover:not(:disabled),
 .dc-btn:hover:not(:disabled),
 .dc-ribbon-command:hover:not(:disabled),
-.logic-rail-action:hover:not(:disabled),
+.tool-btn:hover:not(:disabled),
+.terminal-btn:hover:not(:disabled),
 .header-help-btn:hover,
 .theme-picker-trigger:hover {
-  background: var(--ds-surface-elevated) !important;
-  border-color: color-mix(in srgb, var(--ds-accent) 35%, transparent) !important;
+  border-color: color-mix(in srgb, var(--ds-accent) 45%, transparent) !important;
+  background: var(--ds-hover) !important;
 }
 .btn:active:not(:disabled),
 .btn-sm:active:not(:disabled),
 .dc-btn:active:not(:disabled),
 .dc-ribbon-command:active:not(:disabled),
-.logic-rail-action:active:not(:disabled) {
-  transform: translateY(1px) scale(.99);
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, .12);
+.tool-btn:active:not(:disabled),
+.terminal-btn:active:not(:disabled) {
+  box-shadow: var(--ds-neu-in) !important;
+  transform: translateY(1px);
 }
 .btn[aria-pressed="true"],
 .dc-btn[aria-pressed="true"],
-.dc-tool-category.is-active,
-.logic-rail-action.active,
-.logic-rail-action[aria-pressed="true"] {
-  background: linear-gradient(135deg, var(--ds-accent), color-mix(in srgb, var(--ds-accent) 70%, var(--ds-accent-secondary))) !important;
+.tool-btn.active,
+.tool-btn[aria-pressed="true"],
+.dc-view-toggle.active {
+  background: linear-gradient(135deg, var(--ds-accent), color-mix(in srgb, var(--ds-accent) 60%, var(--ds-accent-2))) !important;
   border-color: transparent !important;
   color: #fff !important;
-  box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--ds-accent) 80%, transparent) !important;
+  box-shadow: var(--ds-glow) !important;
 }
 .btn:disabled,
 .btn-sm:disabled,
-.dc-btn:disabled {
-  opacity: .5;
+.dc-btn:disabled,
+.tool-btn:disabled {
+  opacity: .45;
   cursor: not-allowed;
-  box-shadow: none;
+  box-shadow: none !important;
 }
 
-/* ---- Filter chips and segmented controls ---- */
+/* ---- Chips and selects ---- */
 .filter-chip {
-  border-radius: var(--ds-radius-pill) !important;
+  border-radius: 999px !important;
   background: var(--ds-surface) !important;
   border: 1px solid var(--ds-border) !important;
   color: var(--ds-text-secondary) !important;
+  box-shadow: var(--ds-rim);
 }
-.filter-chip.active {
+.filter-chip.active,
+.filter-chip[aria-pressed="true"] {
   background: var(--ds-active) !important;
-  border-color: color-mix(in srgb, var(--ds-accent) 40%, transparent) !important;
   color: var(--ds-accent) !important;
+  border-color: color-mix(in srgb, var(--ds-accent) 40%, transparent) !important;
 }
-
-/* ---- Inputs, selects, textareas ---- */
 select,
+.select-control,
 input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
-textarea,
-.select-control {
-  border-radius: var(--ds-radius-control) !important;
+textarea {
+  border-radius: 12px !important;
   background: var(--ds-surface) !important;
   border: 1px solid var(--ds-border) !important;
   color: var(--ds-text) !important;
+  box-shadow: var(--ds-neu-in);
 }
 select:focus-visible,
-input:not([type="checkbox"]):not([type="radio"]):focus-visible,
-textarea:focus-visible {
+input:focus-visible,
+textarea:focus-visible,
+button:focus-visible {
   outline: none;
   border-color: var(--ll-focus);
   box-shadow: var(--ll-focus-ring);
@@ -3239,45 +3332,67 @@ input[type="radio"] {
   accent-color: var(--ds-accent);
 }
 
-/* ---- Status colors (feedback) ---- */
-.toast,
-.dc-toast,
-#dcToast {
-  border-radius: var(--ds-radius-control);
+/* ---- Overlays, menus, feedback ---- */
+.theme-picker-menu,
+.help-overlay .help-dialog,
+.hole-tooltip,
+.status-msg {
+  border-radius: 18px;
+  background: var(--ds-surface-elevated) !important;
   border: 1px solid var(--ds-border);
-  background: var(--ds-surface-elevated);
+  backdrop-filter: blur(var(--ds-glass-blur));
+  -webkit-backdrop-filter: blur(var(--ds-glass-blur));
+  box-shadow: var(--ds-shadow), var(--ds-rim);
   color: var(--ds-text);
-  box-shadow: var(--ds-shadow-1);
+}
+.status-msg.ok,
+.status-msg.success { color: var(--ds-success); }
+.status-msg.error,
+.status-msg.danger { color: var(--ds-error); }
+.status-msg.warn,
+.status-msg.warning { color: var(--ds-warning); }
+
+/* ---- Legend / status dots ---- */
+.legend-item .dot,
+.dot.low { background: var(--ds-success); }
+.dot.high { background: var(--ds-error); }
+.dot.float { background: var(--ds-warning); }
+
+/* ---- Entrance motion (opacity + small rise), off for reduced motion ---- */
+@keyframes ds-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.catalog-card,
+.panel-card,
+.dc-part-card {
+  animation: ds-rise 360ms cubic-bezier(.2,.7,.3,1) both;
 }
 
-/* ---- Responsive: tighter radii and margins on small screens ---- */
+/* ---- Responsive: smaller radii, single column on phones ---- */
 @media (max-width: 720px) {
-  :root,
-  body[data-site-theme="light"],
-  body[data-site-theme="dark"] {
-    --ds-radius-frame: 18px;
-    --ds-radius-panel: 14px;
-  }
-  .topbar {
-    margin: 8px 8px 0;
-  }
+  .topbar { margin: 8px 8px 0; border-radius: 22px !important; }
+  .workspace,
+  .dc-workbench-shell,
+  .dc-workspace,
+  .catalog-header { border-radius: 20px !important; }
+  .catalog-grid,
+  .dc-component-cards { grid-template-columns: 1fr; }
+  .catalog-grid > .catalog-card:nth-child(5n + 1),
+  .dc-component-cards > .dc-part-card:nth-child(5n + 1) { grid-column: auto; }
 }
 
-/* ---- Reduced motion: no transitions, no press movement ---- */
+/* ---- Reduced motion ---- */
 @media (prefers-reduced-motion: reduce) {
-  .btn,
-  .btn-sm,
-  .dc-btn,
-  .dc-ribbon-command,
-  .logic-rail-action,
-  .tab-btn {
+  .btn, .btn-sm, .dc-btn, .dc-ribbon-command, .tool-btn, .terminal-btn,
+  .tab-btn, .dc-ribbon-tab, .panel-card, .dc-part-card, .dc-edu-card,
+  .catalog-card {
     transition: none !important;
+    animation: none !important;
   }
-  .btn:active:not(:disabled),
-  .btn-sm:active:not(:disabled),
-  .dc-btn:active:not(:disabled),
-  .dc-ribbon-command:active:not(:disabled),
-  .logic-rail-action:active:not(:disabled) {
-    transform: none;
-  }
+  .panel-card:hover, .dc-part-card:hover, .dc-edu-card:hover,
+  .catalog-card:hover { transform: none; }
+  .btn:active:not(:disabled), .btn-sm:active:not(:disabled),
+  .dc-btn:active:not(:disabled), .dc-ribbon-command:active:not(:disabled),
+  .tool-btn:active:not(:disabled) { transform: none; }
 }
