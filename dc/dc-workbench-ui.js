@@ -67,6 +67,12 @@ const stageWrap=$("#dcStageWrap");if(stageWrap){stageWrap.prepend(toolDrawer);}e
   const showToolCategory=key=>{const gkey=groupOf[key]||key;lastChild[gkey]=key;toolPanels.querySelectorAll("[data-dc-tool-panel]").forEach(panel=>{panel.hidden=panel.dataset.dcToolPanel!==key;});toolCategories.forEach(button=>{const active=button.dataset.dcToolCategory===gkey;button.classList.toggle("is-active",active);button.setAttribute("aria-pressed",String(active));});childButtons.forEach(b=>{const on=b.dataset.dcToolSubtab===key;b.classList.toggle("is-active",on);b.setAttribute("aria-pressed",String(on));});revealChild(key);setToolDrawerOpen(true);};
   toolCategories.forEach(button=>button.addEventListener("click",()=>showToolCategory(lastChild[button.dataset.dcToolCategory])));
   window.addEventListener("dc:component-clicked",()=>showToolCategory("inspector"));toolToggle.addEventListener("click",()=>setToolDrawerOpen(toolDrawer.classList.contains("is-collapsed")));toolDrawer.addEventListener("keydown",event=>{if(event.key==="Escape"&&!toolDrawer.classList.contains("is-collapsed")){event.preventDefault();setToolDrawerOpen(false);toolToggle.focus();}});
+  // Auto-close the DC tool drawer whenever the user clicks outside the drawer.
+  document.addEventListener("click",event=>{
+    if(toolDrawer.classList.contains("is-collapsed"))return;
+    if(toolDrawer.contains(event.target))return;
+    setToolDrawerOpen(false);
+  },true);
 
 const insertPage=$("[data-dc-ribbon-page=insert]"),insertGroup=$(".dc-ribbon-group",insertPage),insertBody=$(".dc-ribbon-group-body",insertGroup);
 const placement=document.createElement("div");placement.className="dc-placement-options";
