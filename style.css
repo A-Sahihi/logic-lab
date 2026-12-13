@@ -2552,12 +2552,9 @@ body {
   min-width: 0;
 }
 
-/* Full-screen toggle, small and bottom-left inside each 3D stage */
-.fs-toggle-btn {
-  position: absolute;
-  left: 10px;
-  bottom: 10px;
-  z-index: 40;
+/* Viewport buttons (fullscreen, zoom +/−): one look, 30 × 30 px, shared by both labs */
+.fs-toggle-btn,
+.viewport-zoom-btn {
   width: 30px;
   height: 30px;
   display: inline-grid;
@@ -2574,8 +2571,37 @@ body {
   -webkit-backdrop-filter: blur(10px);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
 }
+/* Full-screen toggle, small and bottom-left inside each 3D stage */
+.fs-toggle-btn {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  z-index: 40;
+}
+/* Zoom +/− group: bottom-right inside each 3D viewport, + above − */
+.viewport-zoom {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 40;
+  display: flex;
+  flex-direction: row;
+  direction: ltr;
+  gap: 6px;
+}
+.viewport-zoom-btn {
+  position: relative;
+  min-width: 30px;
+  min-height: 30px;
+  max-width: 30px;
+  max-height: 30px;
+  padding: 0;
+  font-weight: 600;
+}
 .fs-toggle-btn:hover,
-.fs-toggle-btn:focus-visible {
+.fs-toggle-btn:focus-visible,
+.viewport-zoom-btn:hover,
+.viewport-zoom-btn:focus-visible {
   border-color: var(--site-accent);
   color: var(--site-accent);
   outline: none;
@@ -3411,11 +3437,7 @@ input[type="radio"] {
   .tool-btn:active:not(:disabled) { transform: none; }
 }
 
-/* ===== Zoom glyphs (+ / −): larger, centered, readable ===== */
-#camZoomInBtn,
-#camZoomOutBtn,
-#dcZoomIn,
-#dcZoomOut,
+/* Status-bar zoom buttons (unchanged). The viewport +/− buttons use the shared .viewport-zoom-btn look. */
 .dc-status-zoom button {
   font-size: 1.45rem !important;
   font-weight: 700 !important;
@@ -3423,16 +3445,6 @@ input[type="radio"] {
   display: inline-grid;
   place-items: center;
   padding: 0 !important;
-}
-#camZoomInBtn,
-#camZoomOutBtn {
-  min-width: 38px;
-  min-height: 34px;
-}
-#dcZoomIn,
-#dcZoomOut {
-  min-width: 40px;
-  min-height: 36px;
 }
 
 /* ===== Tool drawer handle: short trapezoid tab with motion ===== */
@@ -4317,4 +4329,248 @@ html body .hint-text {
     animation-duration: 1ms !important;
     transform: none !important;
   }
+}
+
+/* Clean 3D viewports: no visible camera scrollbars (rails), and no visible
+   native scrollbars on the tool drawers. Wheel and touch scrolling still work. */
+#tab-simulator .camera-rails,
+#tab-dc .dc-camera-rails {
+  display: none !important;
+}
+:is(#tab-simulator #toolDrawer, #tab-dc .dc-tool-drawer, #tab-dc .dc-tool-panels) {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+:is(#tab-simulator #toolDrawer, #tab-dc .dc-tool-drawer, #tab-dc .dc-tool-panels)::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* ===== Glass redesign v1 (non-3D UI only) =====
+   Translucent glass surfaces with real backdrop blur for the header, tabs, catalog,
+   help dialog and entry notice, over a soft cappuccino (light) or green-charcoal (dark)
+   page background. The 3D stages, their drawers, handles and viewport buttons are not
+   selected here, so the 3D environments keep their current look. */
+html body:not([data-site-theme="dark"]) {
+  --gl-fill: rgba(255, 250, 243, .46);
+  --gl-fill-strong: rgba(255, 250, 243, .66);
+  --gl-stroke: rgba(121, 91, 70, .22);
+  --gl-shine: inset 0 1px 0 rgba(255, 255, 255, .6);
+  --gl-shadow: 0 18px 40px -26px rgba(78, 55, 38, .45);
+  --gl-header-shadow: rgba(77, 52, 34, .14) 0px 4px 12px -4px;
+  --gl-blur: blur(18px) saturate(1.15);
+}
+html body[data-site-theme="dark"] {
+  --gl-fill: rgba(22, 38, 32, .48);
+  --gl-fill-strong: rgba(24, 42, 35, .68);
+  --gl-stroke: rgba(160, 205, 180, .16);
+  --gl-shine: inset 0 1px 0 rgba(255, 255, 255, .08);
+  --gl-shadow: 0 18px 40px -26px rgba(0, 0, 0, .6);
+  --gl-header-shadow: rgba(0, 0, 0, .34) 0px 4px 12px -4px;
+  --gl-blur: blur(18px) saturate(1.2);
+}
+html body:not([data-site-theme="dark"]) {
+  background: linear-gradient(165deg, #f1e9de 0%, #e6d8c7 48%, #d9c7b2 100%) fixed !important;
+}
+html body[data-site-theme="dark"] {
+  background: linear-gradient(165deg, #0d1714 0%, #15241e 52%, #1e3029 100%) fixed !important;
+}
+html body .topbar {
+  background: var(--gl-fill) !important;
+  border-color: var(--gl-stroke) !important;
+  box-shadow: var(--gl-shine), var(--gl-header-shadow) !important;
+  backdrop-filter: var(--gl-blur);
+  -webkit-backdrop-filter: var(--gl-blur);
+}
+html body .catalog-header,
+html body .catalog-filters,
+html body .catalog-card,
+html body .catalog-search-wrap,
+html body .entry-notice {
+  background: var(--gl-fill) !important;
+  border-color: var(--gl-stroke) !important;
+  box-shadow: var(--gl-shine), var(--gl-shadow) !important;
+  backdrop-filter: var(--gl-blur);
+  -webkit-backdrop-filter: var(--gl-blur);
+}
+html body .help-dialog {
+  background: var(--gl-fill-strong) !important;
+  border-color: var(--gl-stroke) !important;
+  box-shadow: var(--gl-shine), var(--gl-shadow) !important;
+  backdrop-filter: var(--gl-blur);
+  -webkit-backdrop-filter: var(--gl-blur);
+}
+html body .help-overlay {
+  background: rgba(10, 14, 12, .22) !important;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+html body .topbar .tab-btn:not(.active) {
+  background: var(--gl-fill) !important;
+  border-color: var(--gl-stroke) !important;
+}
+
+/* ===== Glass redesign v2 (non-3D components) =====
+   Same glass language for buttons, toggles, inputs, menus, panels, the music player,
+   the entry card and dialogs. Every rule excludes the 3D stages (#boardStage and
+   #dcStageWrap, including their drawers), so the Logic and DC environments are untouched.
+   Active, selected and primary states keep their own colours; only translucency,
+   blur, borders, shadows and hover light change. */
+html body:not([data-site-theme="dark"]) {
+  --gl-ctl: rgba(255, 250, 243, .56);
+  --gl-ctl-hover: rgba(255, 252, 247, .8);
+  --gl-field: rgba(255, 251, 246, .64);
+}
+html body[data-site-theme="dark"] {
+  --gl-ctl: rgba(30, 52, 43, .56);
+  --gl-ctl-hover: rgba(40, 68, 56, .74);
+  --gl-field: rgba(14, 28, 23, .6);
+}
+
+html body .catalog-lab-switch:not(.active):not(.is-active):not(.primary):not(.dc-primary):not(.dc-danger):not([aria-selected='true']):not([aria-pressed='true']):not(#boardStage *):not(#dcStageWrap *),
+html body .filter-chip:not(.active):not(.is-active):not(.primary):not(.dc-primary):not(.dc-danger):not([aria-selected='true']):not([aria-pressed='true']):not(#boardStage *):not(#dcStageWrap *),
+html body .help-search:not(.active):not(.is-active):not(.primary):not(.dc-primary):not(.dc-danger):not([aria-selected='true']):not([aria-pressed='true']):not(#boardStage *):not(#dcStageWrap *),
+html body .search-input:not(.active):not(.is-active):not(.primary):not(.dc-primary):not(.dc-danger):not([aria-selected='true']):not([aria-pressed='true']):not(#boardStage *):not(#dcStageWrap *),
+html body .select-control:not(.active):not(.is-active):not(.primary):not(.dc-primary):not(.dc-danger):not([aria-selected='true']):not([aria-pressed='true']):not(#boardStage *):not(#dcStageWrap *),
+html body .theme-picker-menu:not(.active):not(.is-active):not(.primary):not(.dc-primary):not(.dc-danger):not([aria-selected='true']):not([aria-pressed='true']):not(#boardStage *):not(#dcStageWrap *),
+html body .music-panel:not(.active):not(.is-active):not(.primary):not(.dc-primary):not(.dc-danger):not([aria-selected='true']):not([aria-pressed='true']):not(#boardStage *):not(#dcStageWrap *),
+html body .welcome-card:not(.active):not(.is-active):not(.primary):not(.dc-primary):not(.dc-danger):not([aria-selected='true']):not([aria-pressed='true']):not(#boardStage *):not(#dcStageWrap *),
+html body .info-card:not(.active):not(.is-active):not(.primary):not(.dc-primary):not(.dc-danger):not([aria-selected='true']):not([aria-pressed='true']):not(#boardStage *):not(#dcStageWrap *),
+html body .panel-card:not(.active):not(.is-active):not(.primary):not(.dc-primary):not(.dc-danger):not([aria-selected='true']):not([aria-pressed='true']):not(#boardStage *):not(#dcStageWrap *),
+html body .tool-panel-card:not(.active):not(.is-active):not(.primary):not(.dc-primary):not(.dc-danger):not([aria-selected='true']):not([aria-pressed='true']):not(#boardStage *):not(#dcStageWrap *),
+html body .status-msg:not(.active):not(.is-active):not(.primary):not(.dc-primary):not(.dc-danger):not([aria-selected='true']):not([aria-pressed='true']):not(#boardStage *):not(#dcStageWrap *),
+html body .selected-details:not(.active):not(.is-active):not(.primary):not(.dc-primary):not(.dc-danger):not([aria-selected='true']):not([aria-pressed='true']):not(#boardStage *):not(#dcStageWrap *),
+html body .dc-status:not(.active):not(.is-active):not(.primary):not(.dc-primary):not(.dc-danger):not([aria-selected='true']):not([aria-pressed='true']):not(#boardStage *):not(#dcStageWrap *),
+html body .dc-view-toggle:not(.active):not(.is-active):not(.primary):not(.dc-primary):not(.dc-danger):not([aria-selected='true']):not([aria-pressed='true']):not(#boardStage *):not(#dcStageWrap *),
+html body .cat-badge:not(.active):not(.is-active):not(.primary):not(.dc-primary):not(.dc-danger):not([aria-selected='true']):not([aria-pressed='true']):not(#boardStage *):not(#dcStageWrap *),
+html body [role='tooltip']:not(.active):not(.is-active):not(.primary):not(.dc-primary):not(.dc-danger):not([aria-selected='true']):not([aria-pressed='true']):not(#boardStage *):not(#dcStageWrap *),
+html body .tooltip:not(.active):not(.is-active):not(.primary):not(.dc-primary):not(.dc-danger):not([aria-selected='true']):not([aria-pressed='true']):not(#boardStage *):not(#dcStageWrap *),
+html body .dc-panel:not(.active):not(.is-active):not(.primary):not(.dc-primary):not(.dc-danger):not([aria-selected='true']):not([aria-pressed='true']):not(#boardStage *):not(#dcStageWrap *),
+html body .dc-selection-table-wrap:not(.active):not(.is-active):not(.primary):not(.dc-primary):not(.dc-danger):not([aria-selected='true']):not([aria-pressed='true']):not(#boardStage *):not(#dcStageWrap *) {
+  background: var(--gl-fill) !important;
+  border-color: var(--gl-stroke) !important;
+  box-shadow: var(--gl-shine), var(--gl-shadow) !important;
+  backdrop-filter: var(--gl-blur);
+  -webkit-backdrop-filter: var(--gl-blur);
+}
+
+html body .btn:not(.active):not(.is-active):not(.primary):not(.dc-primary):not(.dc-danger):not([aria-selected='true']):not([aria-pressed='true']):not(#boardStage *):not(#dcStageWrap *),
+html body .btn-sm:not(.active):not(.is-active):not(.primary):not(.dc-primary):not(.dc-danger):not([aria-selected='true']):not([aria-pressed='true']):not(#boardStage *):not(#dcStageWrap *),
+html body .btn-danger-outline:not(.active):not(.is-active):not(.primary):not(.dc-primary):not(.dc-danger):not([aria-selected='true']):not([aria-pressed='true']):not(#boardStage *):not(#dcStageWrap *),
+html body .header-help-btn:not(.active):not(.is-active):not(.primary):not(.dc-primary):not(.dc-danger):not([aria-selected='true']):not([aria-pressed='true']):not(#boardStage *):not(#dcStageWrap *),
+html body .theme-picker-trigger:not(.active):not(.is-active):not(.primary):not(.dc-primary):not(.dc-danger):not([aria-selected='true']):not([aria-pressed='true']):not(#boardStage *):not(#dcStageWrap *),
+html body .music-launch:not(.active):not(.is-active):not(.primary):not(.dc-primary):not(.dc-danger):not([aria-selected='true']):not([aria-pressed='true']):not(#boardStage *):not(#dcStageWrap *),
+html body .welcome-enter:not(.active):not(.is-active):not(.primary):not(.dc-primary):not(.dc-danger):not([aria-selected='true']):not([aria-pressed='true']):not(#boardStage *):not(#dcStageWrap *),
+html body .entry-notice-ok:not(.active):not(.is-active):not(.primary):not(.dc-primary):not(.dc-danger):not([aria-selected='true']):not([aria-pressed='true']):not(#boardStage *):not(#dcStageWrap *),
+html body .instant-guide-btn:not(.active):not(.is-active):not(.primary):not(.dc-primary):not(.dc-danger):not([aria-selected='true']):not([aria-pressed='true']):not(#boardStage *):not(#dcStageWrap *),
+html body .music-ctl:not(.active):not(.is-active):not(.primary):not(.dc-primary):not(.dc-danger):not([aria-selected='true']):not([aria-pressed='true']):not(#boardStage *):not(#dcStageWrap *),
+html body .music-cat:not(.active):not(.is-active):not(.primary):not(.dc-primary):not(.dc-danger):not([aria-selected='true']):not([aria-pressed='true']):not(#boardStage *):not(#dcStageWrap *),
+html body .music-close:not(.active):not(.is-active):not(.primary):not(.dc-primary):not(.dc-danger):not([aria-selected='true']):not([aria-pressed='true']):not(#boardStage *):not(#dcStageWrap *),
+html body .music-folder:not(.active):not(.is-active):not(.primary):not(.dc-primary):not(.dc-danger):not([aria-selected='true']):not([aria-pressed='true']):not(#boardStage *):not(#dcStageWrap *),
+html body .dc-btn:not(.active):not(.is-active):not(.primary):not(.dc-primary):not(.dc-danger):not([aria-selected='true']):not([aria-pressed='true']):not(#boardStage *):not(#dcStageWrap *),
+html body .dc-ribbon-tab:not(.active):not(.is-active):not(.primary):not(.dc-primary):not(.dc-danger):not([aria-selected='true']):not([aria-pressed='true']):not(#boardStage *):not(#dcStageWrap *),
+html body .tool-btn:not(.active):not(.is-active):not(.primary):not(.dc-primary):not(.dc-danger):not([aria-selected='true']):not([aria-pressed='true']):not(#boardStage *):not(#dcStageWrap *) {
+  background: var(--gl-ctl) !important;
+  border-color: var(--gl-stroke) !important;
+  box-shadow: var(--gl-shine) !important;
+  backdrop-filter: var(--gl-blur);
+  -webkit-backdrop-filter: var(--gl-blur);
+}
+html body .btn:hover:not(:disabled):not(.active):not(.is-active):not(.primary):not(.dc-primary):not(.dc-danger):not([aria-selected='true']):not([aria-pressed='true']):not(#boardStage *):not(#dcStageWrap *),
+html body .btn-sm:hover:not(:disabled):not(.active):not(.is-active):not(.primary):not(.dc-primary):not(.dc-danger):not([aria-selected='true']):not([aria-pressed='true']):not(#boardStage *):not(#dcStageWrap *),
+html body .btn-danger-outline:hover:not(:disabled):not(.active):not(.is-active):not(.primary):not(.dc-primary):not(.dc-danger):not([aria-selected='true']):not([aria-pressed='true']):not(#boardStage *):not(#dcStageWrap *),
+html body .header-help-btn:hover:not(:disabled):not(.active):not(.is-active):not(.primary):not(.dc-primary):not(.dc-danger):not([aria-selected='true']):not([aria-pressed='true']):not(#boardStage *):not(#dcStageWrap *),
+html body .theme-picker-trigger:hover:not(:disabled):not(.active):not(.is-active):not(.primary):not(.dc-primary):not(.dc-danger):not([aria-selected='true']):not([aria-pressed='true']):not(#boardStage *):not(#dcStageWrap *),
+html body .music-launch:hover:not(:disabled):not(.active):not(.is-active):not(.primary):not(.dc-primary):not(.dc-danger):not([aria-selected='true']):not([aria-pressed='true']):not(#boardStage *):not(#dcStageWrap *),
+html body .welcome-enter:hover:not(:disabled):not(.active):not(.is-active):not(.primary):not(.dc-primary):not(.dc-danger):not([aria-selected='true']):not([aria-pressed='true']):not(#boardStage *):not(#dcStageWrap *),
+html body .entry-notice-ok:hover:not(:disabled):not(.active):not(.is-active):not(.primary):not(.dc-primary):not(.dc-danger):not([aria-selected='true']):not([aria-pressed='true']):not(#boardStage *):not(#dcStageWrap *),
+html body .instant-guide-btn:hover:not(:disabled):not(.active):not(.is-active):not(.primary):not(.dc-primary):not(.dc-danger):not([aria-selected='true']):not([aria-pressed='true']):not(#boardStage *):not(#dcStageWrap *),
+html body .music-ctl:hover:not(:disabled):not(.active):not(.is-active):not(.primary):not(.dc-primary):not(.dc-danger):not([aria-selected='true']):not([aria-pressed='true']):not(#boardStage *):not(#dcStageWrap *),
+html body .music-cat:hover:not(:disabled):not(.active):not(.is-active):not(.primary):not(.dc-primary):not(.dc-danger):not([aria-selected='true']):not([aria-pressed='true']):not(#boardStage *):not(#dcStageWrap *),
+html body .music-close:hover:not(:disabled):not(.active):not(.is-active):not(.primary):not(.dc-primary):not(.dc-danger):not([aria-selected='true']):not([aria-pressed='true']):not(#boardStage *):not(#dcStageWrap *),
+html body .music-folder:hover:not(:disabled):not(.active):not(.is-active):not(.primary):not(.dc-primary):not(.dc-danger):not([aria-selected='true']):not([aria-pressed='true']):not(#boardStage *):not(#dcStageWrap *),
+html body .dc-btn:hover:not(:disabled):not(.active):not(.is-active):not(.primary):not(.dc-primary):not(.dc-danger):not([aria-selected='true']):not([aria-pressed='true']):not(#boardStage *):not(#dcStageWrap *),
+html body .dc-ribbon-tab:hover:not(:disabled):not(.active):not(.is-active):not(.primary):not(.dc-primary):not(.dc-danger):not([aria-selected='true']):not([aria-pressed='true']):not(#boardStage *):not(#dcStageWrap *),
+html body .tool-btn:hover:not(:disabled):not(.active):not(.is-active):not(.primary):not(.dc-primary):not(.dc-danger):not([aria-selected='true']):not([aria-pressed='true']):not(#boardStage *):not(#dcStageWrap *) {
+  background: var(--gl-ctl-hover) !important;
+  border-color: var(--gl-stroke) !important;
+}
+
+html body input[type='text']:not(#boardStage *):not(#dcStageWrap *),
+html body input[type='search']:not(#boardStage *):not(#dcStageWrap *),
+html body input[type='number']:not(#boardStage *):not(#dcStageWrap *),
+html body input:not([type]):not(#boardStage *):not(#dcStageWrap *),
+html body textarea:not(#boardStage *):not(#dcStageWrap *),
+html body select:not(#boardStage *):not(#dcStageWrap *) {
+  background: var(--gl-field) !important;
+  border-color: var(--gl-stroke) !important;
+  box-shadow: var(--gl-shine) !important;
+  backdrop-filter: var(--gl-blur);
+  -webkit-backdrop-filter: var(--gl-blur);
+}
+
+html body input[type='checkbox'], html body input[type='radio']:not(#boardStage *):not(#dcStageWrap *) {
+  accent-color: var(--site-accent, #5fae92);
+}
+
+/* Fallback for browsers without backdrop-filter: keep the glass surfaces readable. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html body :is(.topbar, .catalog-header, .catalog-filters, .catalog-card, .help-dialog, .welcome-card, .entry-notice) {
+    background: var(--site-surface-strong, rgba(18, 30, 26, .94)) !important;
+  }
+}
+
+/* ===== Glass contrast fixes (WCAG 2.2 AA, colour only) =====
+   Active chips use a solid dark fill so white labels reach AA on the glass;
+   muted text on light glass is darkened to keep 4.5:1 over the blurred background. */
+html body .catalog-header .filter-chip.active {
+  background: #7a5a2e !important;
+}
+html body[data-site-theme="dark"] .catalog-header .filter-chip.active {
+  background: #2c6a56 !important;
+}
+html body:not([data-site-theme="dark"]) .catalog-header p {
+  color: #55433a !important;
+}
+html body:not([data-site-theme="dark"]) .catalog-card .spec-line {
+  color: #4a3427 !important;
+}
+
+/* Entry page and header controls: legibility over the photo and the glass (colour only).
+   The id-weighted :not() chains keep these above the component glass rules. */
+html body:not(#glassA):not(#glassB) #welcomeGate:not(#glassC):not(#glassD):not(#glassE) #welcomeEnter.welcome-enter:not(#glassC):not(#glassD):not(#glassE) {
+  background: rgba(14, 24, 20, .66) !important;
+  border-color: rgba(255, 236, 197, .34) !important;
+  color: #fff !important;
+}
+html body:not(#glassA):not(#glassB) #welcomeGate:not(#glassC):not(#glassD):not(#glassE) #welcomeEnter.welcome-enter:hover:not(:disabled):not(#glassC):not(#glassD):not(#glassE) {
+  background: rgba(22, 36, 30, .78) !important;
+}
+html body:not([data-site-theme="dark"]):not(#glassA):not(#glassB) .topbar:not(#glassC):not(#glassD):not(#glassE) .header-help-btn:not(#glassC):not(#glassD):not(#glassE),
+html body:not([data-site-theme="dark"]):not(#glassA):not(#glassB) .topbar:not(#glassC):not(#glassD):not(#glassE) .theme-picker-trigger:not(#glassC):not(#glassD):not(#glassE) {
+  background: rgba(255, 250, 243, .74) !important;
+}
+html body[data-site-theme="dark"]:not(#glassA):not(#glassB) .topbar:not(#glassC):not(#glassD):not(#glassE) .header-help-btn:not(#glassC):not(#glassD):not(#glassE),
+html body[data-site-theme="dark"]:not(#glassA):not(#glassB) .topbar:not(#glassC):not(#glassD):not(#glassE) .theme-picker-trigger:not(#glassC):not(#glassD):not(#glassE) {
+  background: rgba(26, 46, 38, .74) !important;
+}
+html body:not([data-site-theme="dark"]):not(#glassA):not(#glassB) .music-status:not(#glassC):not(#glassD):not(#glassE) {
+  color: #4a3a2e !important;
+}
+html body:not(#glassA):not(#glassB) #welcomeGate:not(#glassC):not(#glassD):not(#glassE) .welcome-background-shade:not(#glassC):not(#glassD):not(#glassE) {
+  background-image: linear-gradient(rgba(5, 9, 15, .24), rgba(5, 9, 15, .24)), linear-gradient(135deg, rgba(5, 9, 15, .4), rgba(7, 11, 18, .12) 48%, rgba(5, 8, 14, .48)), linear-gradient(0deg, rgba(5, 8, 14, .3), rgba(0, 0, 0, 0) 60%);
+}
+
+/* Entry wordmark plate and popovers: darker, more opaque glass so text keeps AA contrast. */
+html body:not(#glassA):not(#glassB) #welcomeGate:not(#glassC) .welcome-wordmark:not(#glassD) {
+  background-image: linear-gradient(145deg, rgba(8, 12, 10, .6), rgba(8, 12, 10, .48)) !important;
+}
+html body:not([data-site-theme="dark"]):not(#glassA):not(#glassB) .theme-picker-menu:not(#glassC),
+html body:not([data-site-theme="dark"]):not(#glassA):not(#glassB) .music-panel:not(#glassC) {
+  background: rgba(255, 250, 243, .88) !important;
+}
+html body[data-site-theme="dark"]:not(#glassA):not(#glassB) .theme-picker-menu:not(#glassC),
+html body[data-site-theme="dark"]:not(#glassA):not(#glassB) .music-panel:not(#glassC) {
+  background: rgba(20, 36, 30, .9) !important;
 }
