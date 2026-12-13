@@ -12,11 +12,14 @@
   const isOn = panel => document.fullscreenElement === panel || panel.classList.contains(CLASS);
 
   function sync() {
-    targets.forEach(({ panelId }) => {
+    targets.forEach(({ panelId, stageSelector }) => {
       const panel = document.getElementById(panelId);
       if (!panel) return;
+      const stage = panel.querySelector(stageSelector);
+      const on = isOn(panel);
+      // Keep the stage's fullscreen state explicit for controls rendered inside it.
+      stage?.classList.toggle('is-fullscreen', on);
       panel.querySelectorAll('.fs-toggle-btn').forEach(btn => {
-        const on = isOn(panel);
         btn.setAttribute('aria-pressed', String(on));
         btn.setAttribute('aria-label', on ? 'خروج از تمام صفحه' : 'تمام صفحه');
         btn.title = on ? 'خروج از تمام صفحه' : 'تمام صفحه';
