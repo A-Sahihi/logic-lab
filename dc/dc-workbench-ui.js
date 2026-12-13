@@ -190,7 +190,11 @@ showBottom("inspector",false);
     const block=(title,nodes)=>{const d=document.createElement("div");d.className="dc-view-block";const h=document.createElement("h4");h.textContent=title;d.append(h);nodes.filter(Boolean).forEach(n=>d.append(n));viewBody.append(d);return d;};
     // Top of the section, first thing the user sees: Undo/Redo, zoom and the selected-part buttons, without headings.
     const top=document.createElement("div");top.className="dc-view-top";
-    top.append(row("dc-history-row",["dcUndo","dcRedo"]),row("dc-zoom-row",["dcZoomOut","dcZoomReset","dcZoomIn"]),row("dc-part-row",["dcRotate","dcDelete"]));
+    top.append(row("dc-history-row",["dcUndo","dcRedo"]),row("dc-zoom-row",["dcZoomReset"]),row("dc-part-row",["dcRotate","dcDelete"]));
+    // Zoom +/−: inside the 3D viewport (bottom-right), same handlers as before.
+    const zoomGroup=document.createElement("div");zoomGroup.className="viewport-zoom";zoomGroup.setAttribute("role","group");zoomGroup.setAttribute("aria-label","\u0628\u0632\u0631\u06af\u200c\u0646\u0645\u0627\u06cc\u06cc");
+    ["dcZoomIn","dcZoomOut"].forEach(id=>{const n=document.getElementById(id);if(n){n.classList.remove("dc-btn");n.classList.add("viewport-zoom-btn");zoomGroup.append(n);}});
+    $("#dcStageWrap")?.append(zoomGroup);
     // Camera block: the four views.
     block("دوربین",["dcViewTop","dcViewPerspective","dcViewFocus","dcViewReset"].map(pick));
     const withText=(control,text)=>{if(!control)return null;const l=document.createElement("label");l.className="dc-view-toggle";const t=document.createElement("span");t.textContent=text;l.append(t,control);return l;};
