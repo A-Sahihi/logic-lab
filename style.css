@@ -3003,3 +3003,281 @@ input[type="radio"]:disabled {
     transform: none;
   }
 }
+
+
+/* =====================================================================
+   LOGIC LAB DESIGN SYSTEM (2026 redesign)
+   Direction: frosted-glass workspace frames (Vision/Liquid Glass), pill
+   controls and soft elevation (Found/Tidy references), one violet accent
+   with one teal secondary accent, and a dark theme in the glass-navy
+   style of the Versa reference. Light and dark share one semantic token
+   list; only the values differ. Existing --site-* variables are mapped to
+   these tokens so existing rules inherit the system.
+   ===================================================================== */
+
+/* ---- Semantic tokens: LIGHT (default) ---- */
+:root,
+body[data-site-theme="light"] {
+  --ds-bg-primary: #f3f1ec;
+  --ds-bg-secondary: #e7e3da;
+  --ds-surface: rgba(255, 255, 255, .62);
+  --ds-surface-elevated: rgba(255, 255, 255, .86);
+  --ds-text: #1b1d22;
+  --ds-text-secondary: #3d4250;
+  --ds-text-muted: #767c8a;
+  --ds-accent: #6d4fe0;
+  --ds-accent-secondary: #14a392;
+  --ds-border: rgba(20, 24, 40, .10);
+  --ds-success: #1f8f5f;
+  --ds-warning: #b7791f;
+  --ds-error: #c43d4b;
+  --ds-info: #2b6cb0;
+  --ds-hover: rgba(20, 24, 40, .05);
+  --ds-active: rgba(109, 79, 224, .14);
+  --ds-shadow-1: 0 1px 2px rgba(20, 24, 40, .06), 0 6px 16px -10px rgba(20, 24, 40, .22);
+  --ds-shadow-2: 0 24px 60px -30px rgba(20, 24, 40, .35), inset 0 1px 0 rgba(255, 255, 255, .8);
+  --ds-blur: 18px;
+  --ds-radius-frame: 24px;
+  --ds-radius-panel: 16px;
+  --ds-radius-control: 12px;
+  --ds-radius-pill: 999px;
+  --ds-ease: cubic-bezier(.2, .7, .3, 1);
+  --ds-dur: 160ms;
+
+  /* Map the existing site variables onto the system */
+  --site-bg: var(--ds-bg-primary);
+  --site-surface: var(--ds-surface-elevated);
+  --site-surface-2: var(--ds-surface);
+  --site-text: var(--ds-text);
+  --site-muted: var(--ds-text-muted);
+  --site-border: var(--ds-border);
+  --site-accent: var(--ds-accent);
+  --ll-focus: color-mix(in srgb, var(--ds-accent) 70%, white);
+  --ll-focus-ring: 0 0 0 3px color-mix(in srgb, var(--ds-accent) 28%, transparent);
+}
+
+/* ---- Semantic tokens: DARK ---- */
+body[data-site-theme="dark"] {
+  --ds-bg-primary: #0a0d26;
+  --ds-bg-secondary: #111633;
+  --ds-surface: rgba(28, 32, 68, .58);
+  --ds-surface-elevated: rgba(40, 44, 92, .70);
+  --ds-text: #f2f3fa;
+  --ds-text-secondary: #c6cae0;
+  --ds-text-muted: #8a90b3;
+  --ds-accent: #8b6cf6;
+  --ds-accent-secondary: #2fd1c0;
+  --ds-border: rgba(255, 255, 255, .10);
+  --ds-success: #3ddc97;
+  --ds-warning: #f5b84b;
+  --ds-error: #ff6b7a;
+  --ds-info: #6cb8ff;
+  --ds-hover: rgba(255, 255, 255, .07);
+  --ds-active: rgba(139, 108, 246, .22);
+  --ds-shadow-1: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 20px -12px rgba(0, 0, 0, .6);
+  --ds-shadow-2: 0 30px 80px -30px rgba(0, 0, 0, .65), inset 0 1px 0 rgba(255, 255, 255, .06);
+  color-scheme: dark;
+}
+
+/* ---- Global background ---- */
+body {
+  background:
+    radial-gradient(60% 45% at 12% 8%, color-mix(in srgb, #f6c9a8 45%, transparent) 0%, transparent 70%),
+    radial-gradient(50% 40% at 92% 6%, color-mix(in srgb, #cfc3f3 55%, transparent) 0%, transparent 70%),
+    linear-gradient(180deg, var(--ds-bg-primary) 0%, var(--ds-bg-secondary) 100%) fixed;
+  color: var(--ds-text);
+}
+body[data-site-theme="dark"] {
+  background:
+    radial-gradient(42% 38% at 14% 18%, rgba(59, 91, 230, .50) 0%, transparent 70%),
+    radial-gradient(38% 34% at 86% 12%, rgba(150, 62, 220, .38) 0%, transparent 70%),
+    radial-gradient(36% 30% at 62% 92%, rgba(47, 209, 192, .12) 0%, transparent 70%),
+    linear-gradient(160deg, var(--ds-bg-primary) 0%, var(--ds-bg-secondary) 55%, #060821 100%) fixed !important;
+}
+
+/* ---- Glass frame: workspace windows ---- */
+.workspace,
+.dc-workbench-shell,
+.dc-workspace,
+.catalog-header {
+  border-radius: var(--ds-radius-frame) !important;
+  background: var(--ds-surface) !important;
+  border: 1px solid var(--ds-border) !important;
+  backdrop-filter: blur(var(--ds-blur)) saturate(1.15);
+  -webkit-backdrop-filter: blur(var(--ds-blur)) saturate(1.15);
+  box-shadow: var(--ds-shadow-2) !important;
+  overflow: hidden;
+}
+
+/* ---- Header bar ---- */
+.topbar {
+  margin: 12px 16px 0;
+  border-radius: var(--ds-radius-frame) !important;
+  background: var(--ds-surface) !important;
+  border: 1px solid var(--ds-border) !important;
+  backdrop-filter: blur(var(--ds-blur)) saturate(1.15);
+  -webkit-backdrop-filter: blur(var(--ds-blur)) saturate(1.15);
+  box-shadow: var(--ds-shadow-1) !important;
+}
+
+/* ---- Panels, cards, drawers ---- */
+.sidebar,
+.panel-card,
+.catalog-card,
+.dc-panel,
+.dc-stage-wrap,
+.workspace-toolbar,
+.bottom-bar {
+  border-radius: var(--ds-radius-panel) !important;
+  border: 1px solid var(--ds-border) !important;
+  background: var(--ds-surface-elevated) !important;
+  box-shadow: var(--ds-shadow-1);
+}
+
+/* ---- Tabs: pill segments ---- */
+.tab-btn {
+  border-radius: var(--ds-radius-pill) !important;
+  color: var(--ds-text-muted) !important;
+  transition: background-color var(--ds-dur) var(--ds-ease), color var(--ds-dur) var(--ds-ease), border-color var(--ds-dur) var(--ds-ease);
+}
+.tab-btn:hover {
+  background: var(--ds-hover) !important;
+  color: var(--ds-text) !important;
+}
+.tab-btn.active,
+.tab-btn[aria-selected="true"] {
+  background: var(--ds-active) !important;
+  border-color: color-mix(in srgb, var(--ds-accent) 40%, transparent) !important;
+  color: var(--ds-accent) !important;
+  font-weight: 600;
+  box-shadow: none !important;
+}
+
+/* ---- Buttons: one control language, pill and rounded variants ---- */
+.btn,
+.btn-sm,
+.dc-btn,
+.dc-ribbon-command,
+.logic-rail-action,
+.header-help-btn,
+.theme-picker-trigger {
+  border-radius: var(--ds-radius-control) !important;
+  background: var(--ds-surface) !important;
+  border: 1px solid var(--ds-border) !important;
+  color: var(--ds-text) !important;
+  box-shadow: var(--ds-shadow-1);
+  transition: background-color var(--ds-dur) var(--ds-ease), border-color var(--ds-dur) var(--ds-ease), box-shadow var(--ds-dur) var(--ds-ease), transform 120ms var(--ds-ease);
+}
+.btn:hover:not(:disabled),
+.btn-sm:hover:not(:disabled),
+.dc-btn:hover:not(:disabled),
+.dc-ribbon-command:hover:not(:disabled),
+.logic-rail-action:hover:not(:disabled),
+.header-help-btn:hover,
+.theme-picker-trigger:hover {
+  background: var(--ds-surface-elevated) !important;
+  border-color: color-mix(in srgb, var(--ds-accent) 35%, transparent) !important;
+}
+.btn:active:not(:disabled),
+.btn-sm:active:not(:disabled),
+.dc-btn:active:not(:disabled),
+.dc-ribbon-command:active:not(:disabled),
+.logic-rail-action:active:not(:disabled) {
+  transform: translateY(1px) scale(.99);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, .12);
+}
+.btn[aria-pressed="true"],
+.dc-btn[aria-pressed="true"],
+.dc-tool-category.is-active,
+.logic-rail-action.active,
+.logic-rail-action[aria-pressed="true"] {
+  background: linear-gradient(135deg, var(--ds-accent), color-mix(in srgb, var(--ds-accent) 70%, var(--ds-accent-secondary))) !important;
+  border-color: transparent !important;
+  color: #fff !important;
+  box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--ds-accent) 80%, transparent) !important;
+}
+.btn:disabled,
+.btn-sm:disabled,
+.dc-btn:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* ---- Filter chips and segmented controls ---- */
+.filter-chip {
+  border-radius: var(--ds-radius-pill) !important;
+  background: var(--ds-surface) !important;
+  border: 1px solid var(--ds-border) !important;
+  color: var(--ds-text-secondary) !important;
+}
+.filter-chip.active {
+  background: var(--ds-active) !important;
+  border-color: color-mix(in srgb, var(--ds-accent) 40%, transparent) !important;
+  color: var(--ds-accent) !important;
+}
+
+/* ---- Inputs, selects, textareas ---- */
+select,
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+textarea,
+.select-control {
+  border-radius: var(--ds-radius-control) !important;
+  background: var(--ds-surface) !important;
+  border: 1px solid var(--ds-border) !important;
+  color: var(--ds-text) !important;
+}
+select:focus-visible,
+input:not([type="checkbox"]):not([type="radio"]):focus-visible,
+textarea:focus-visible {
+  outline: none;
+  border-color: var(--ll-focus);
+  box-shadow: var(--ll-focus-ring);
+}
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--ds-accent);
+}
+
+/* ---- Status colors (feedback) ---- */
+.toast,
+.dc-toast,
+#dcToast {
+  border-radius: var(--ds-radius-control);
+  border: 1px solid var(--ds-border);
+  background: var(--ds-surface-elevated);
+  color: var(--ds-text);
+  box-shadow: var(--ds-shadow-1);
+}
+
+/* ---- Responsive: tighter radii and margins on small screens ---- */
+@media (max-width: 720px) {
+  :root,
+  body[data-site-theme="light"],
+  body[data-site-theme="dark"] {
+    --ds-radius-frame: 18px;
+    --ds-radius-panel: 14px;
+  }
+  .topbar {
+    margin: 8px 8px 0;
+  }
+}
+
+/* ---- Reduced motion: no transitions, no press movement ---- */
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .btn-sm,
+  .dc-btn,
+  .dc-ribbon-command,
+  .logic-rail-action,
+  .tab-btn {
+    transition: none !important;
+  }
+  .btn:active:not(:disabled),
+  .btn-sm:active:not(:disabled),
+  .dc-btn:active:not(:disabled),
+  .dc-ribbon-command:active:not(:disabled),
+  .logic-rail-action:active:not(:disabled) {
+    transform: none;
+  }
+}
