@@ -13,7 +13,7 @@
 }
 .entry-notice-backdrop.is-leaving { animation: entry-notice-out 240ms ease both; }
 .entry-notice {
-  width: min(420px, 100%);
+  width: min(520px, 100%);
   padding: 26px 24px 22px;
   border-radius: 24px;
   background: var(--ds-surface-elevated, rgba(255,255,255,.7));
@@ -25,20 +25,20 @@
   text-align: right;
   animation: entry-notice-rise 420ms cubic-bezier(.2,.7,.3,1) both;
 }
-.entry-notice h2 { margin: 0 0 10px; font-size: 1.2rem; color: var(--ds-accent, #7b5232); }
-.entry-notice p { margin: 0 0 16px; line-height: 1.9; font-size: .95rem; color: var(--ds-text-secondary, #444); }
+.entry-notice p { margin: 0 0 22px; line-height: 2; font-size: 1.3rem; color: var(--ds-text-secondary, #444); }
 .entry-notice p strong { color: var(--ds-text, #222); }
-.entry-notice-check { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; cursor: pointer; font-size: .9rem; color: var(--ds-text-secondary, #444); }
-.entry-notice-check input { width: 18px; height: 18px; accent-color: var(--ds-accent, #7b5232); }
+.entry-notice-check { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; cursor: pointer; font-size: 1.1rem; color: var(--ds-text-secondary, #444); }
+.entry-notice-check input { width: 22px; height: 22px; accent-color: var(--ds-accent, #7b5232); }
 .entry-notice-ok {
   width: 100%;
-  min-height: 44px;
+  min-height: 52px;
   border: 1px solid transparent;
   border-radius: 999px;
   background: linear-gradient(135deg, var(--ds-accent, #7b5232), var(--ds-accent-2, #3b8fd0));
   color: #fff;
   font: inherit;
-  font-weight: 650;
+  font-size: 1.15rem;
+  font-weight: 700;
   cursor: pointer;
   box-shadow: 0 10px 24px -12px rgba(0,0,0,.5);
   transition: transform 140ms cubic-bezier(.2,.7,.3,1), filter 140ms;

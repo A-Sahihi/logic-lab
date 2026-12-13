@@ -19,9 +19,8 @@
     wrap.className = 'entry-notice-backdrop';
     wrap.id = 'entryNotice';
     wrap.innerHTML = `
-      <section class="entry-notice" role="dialog" aria-modal="true" aria-labelledby="entryNoticeTitle">
-        <h2 id="entryNoticeTitle">برای تجربه‌ی بهتر</h2>
-        <p>برای تجربه‌ی بهتر می‌توانید از گزینه‌ی <strong>موسیقی</strong> و گزینه‌ی <strong>تمام صفحه</strong> استفاده کنید.</p>
+      <section class="entry-notice" role="dialog" aria-modal="true" aria-label="پیام ورود">
+        <p>برای تجربه‌ی متفاوت، از گزینه‌ی <strong>موسیقی</strong> و گزینه‌ی <strong>تمام صفحه</strong> استفاده نمایید.</p>
         <label class="entry-notice-check">
           <input type="checkbox" id="entryNoticeNoShow" />
           <span>دیگر این پیام را نشان نده</span>
