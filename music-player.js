@@ -270,6 +270,20 @@
     launch.id = 'musicBtn';
     topbar.insertBefore(launch, topbar.querySelector('.theme-picker') || null);
   }
+
+  // Fullscreen-only music shortcuts inside both 3D stages. These use the same
+  // launcher factory, so they open/close the existing shared music panel.
+  [
+    { selector: '#tab-simulator #boardStage', id: 'logicStageMusicBtn' },
+    { selector: '#tab-dc #dcStageWrap', id: 'dcStageMusicBtn' }
+  ].forEach(({ selector, id }) => {
+    const stage = document.querySelector(selector);
+    if (!stage || stage.querySelector('.music-stage-launch')) return;
+    const launch = makeLauncher('music-launch music-launch-icon music-stage-launch');
+    launch.id = id;
+    stage.append(launch);
+  });
+
   loadTracks();
   refreshUi();
 })();
