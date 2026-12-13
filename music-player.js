@@ -216,9 +216,22 @@
 
   function isOpen() { return !panel.hidden && panel.classList.contains('is-open'); }
 
+  function fullscreenHost() {
+    return document.fullscreenElement || document.querySelector('.is-pseudo-fullscreen');
+  }
+
+  function mountPanelForCurrentView() {
+    const host = fullscreenHost();
+    const parent = host || document.body;
+    if (panel.parentElement !== parent) parent.append(panel);
+  }
+
   function open(fromButton) {
     clearTimeout(closeTimer);
     anchor = fromButton;
+    // A native fullscreen element clips/hides everything outside its subtree.
+    // Move the shared panel into that top-layer subtree before opening it.
+    mountPanelForCurrentView();
     placePanel();
     panel.hidden = false;
     panel.classList.remove('is-closing');
@@ -236,7 +249,11 @@
     panel.classList.add('is-closing');
     document.querySelectorAll('[data-music-launch]').forEach(b => b.setAttribute('aria-expanded', 'false'));
     clearTimeout(closeTimer);
-    closeTimer = setTimeout(() => { panel.hidden = true; panel.classList.remove('is-closing'); }, reduceMotion ? 0 : 320);
+    closeTimer = setTimeout(() => {
+      panel.hidden = true;
+      panel.classList.remove('is-closing');
+      if (panel.parentElement !== document.body) document.body.append(panel);
+    }, reduceMotion ? 0 : 320);
   }
 
   function toggle(button) { if (isOpen()) shut(); else open(button); }
