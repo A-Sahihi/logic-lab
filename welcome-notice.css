@@ -29,14 +29,14 @@
 .entry-notice p strong { color: var(--ds-text, #222); }
 .entry-notice-check { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; cursor: pointer; font-size: 1.1rem; color: var(--ds-text-secondary, #444); }
 .entry-notice-check input { width: 22px; height: 22px; accent-color: var(--ds-accent, #7b5232); }
-.entry-notice-fullscreen {
+.entry-notice-fullscreen,
+.entry-notice-fullscreen-choice {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
   width: 100%;
   min-height: 50px;
-  margin: 0 0 8px;
   border: 1px solid var(--ds-border, rgba(80,80,80,.22));
   border-radius: 999px;
   background: var(--ds-surface, rgba(255,255,255,.28));
@@ -47,9 +47,18 @@
   cursor: pointer;
   transition: background 140ms ease, transform 140ms ease, border-color 140ms ease;
 }
-.entry-notice-fullscreen:hover { background: var(--ds-surface-elevated, rgba(255,255,255,.55)); transform: translateY(-1px); }
-.entry-notice-fullscreen:active { transform: translateY(1px); }
-.entry-notice-fullscreen:focus-visible { outline: 2px solid var(--ds-accent, #7b5232); outline-offset: 3px; }
+.entry-notice-fullscreen { margin: 0 0 8px; }
+.entry-notice-fullscreen-choice { min-height: 46px; padding: 8px 14px; font-size: 1rem; }
+.entry-notice-fullscreen-choices { display: grid; gap: 8px; margin: 0 0 8px; }
+.entry-notice-fullscreen-choices[hidden] { display: none !important; }
+.entry-notice-fullscreen:hover,
+.entry-notice-fullscreen-choice:hover:not(:disabled) { background: var(--ds-surface-elevated, rgba(255,255,255,.55)); transform: translateY(-1px); }
+.entry-notice-fullscreen:active,
+.entry-notice-fullscreen-choice:active:not(:disabled) { transform: translateY(1px); }
+.entry-notice-fullscreen:focus-visible,
+.entry-notice-fullscreen-choice:focus-visible { outline: 2px solid var(--ds-accent, #7b5232); outline-offset: 3px; }
+.entry-notice-fullscreen:disabled,
+.entry-notice-fullscreen-choice:disabled { opacity: .58; cursor: wait; }
 .entry-notice-fullscreen > span:first-child { font-size: 1.35rem; line-height: 1; }
 .entry-notice-fullscreen-status { min-height: 1.2em; margin: 0 2px 12px !important; font-size: .88rem !important; line-height: 1.5 !important; color: var(--ds-text-secondary, #666) !important; }
 .entry-notice-ok {
