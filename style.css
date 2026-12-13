@@ -3833,7 +3833,7 @@ html body .catalog-card .spec-line {
 /* ===== Stage drawer (both labs, one shared component) =====
    Closed: only one small square glass button, flush against the right edge of the 3D frame.
    Open: the tool panel slides out to the left of that button. The button stays on the edge. */
-:is(#tab-simulator #toolDrawer.stage-drawer, #tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer) {
+:is(#tab-simulator #boardStage > #toolDrawer.stage-drawer, #tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer) {
   position: absolute !important;
   top: 50% !important;
   bottom: auto !important;
@@ -3863,7 +3863,7 @@ html body .catalog-card .spec-line {
   overflow: visible !important;
   transition: none !important;
 }
-:is(#tab-simulator #toolDrawer.stage-drawer, #tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer):not(.is-collapsed) {
+:is(#tab-simulator #boardStage > #toolDrawer.stage-drawer, #tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer):not(.is-collapsed) {
   height: auto !important;
   min-height: var(--stage-handle, 34px) !important;
   width: auto !important;
@@ -3886,12 +3886,22 @@ html body .catalog-card .spec-line {
   100% { opacity: 1; transform: translateY(-50%) translateX(0) scale(1); }
 }
 /* Closed: hide everything except the handle, so nothing else is visible. */
-:is(#tab-simulator #toolDrawer.stage-drawer, #tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer).is-collapsed > :not(.stage-drawer-handle) {
+:is(#tab-simulator #boardStage > #toolDrawer.stage-drawer, #tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer).is-collapsed > :not(.stage-drawer-handle) {
   display: none !important;
 }
 /* Open: the contents rise in. */
-:is(#tab-simulator #toolDrawer.stage-drawer, #tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer):not(.is-collapsed) > :not(.stage-drawer-handle) {
+:is(#tab-simulator #boardStage > #toolDrawer.stage-drawer, #tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer):not(.is-collapsed) > :not(.stage-drawer-handle) {
   animation: drawer-item-in 420ms cubic-bezier(.2,.9,.3,1.1) both;
+}
+/* Open panel: never taller than its stage. Contents scroll inside it instead. */
+:is(#tab-simulator #boardStage > #toolDrawer.stage-drawer, #tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer):not(.is-collapsed) {
+  max-height: calc(100% - 16px) !important;
+}
+:is(#tab-simulator #boardStage > #toolDrawer.stage-drawer, #tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer) > :not(.stage-drawer-handle) {
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
 }
 /* The DC resize grip moves to the open panel's inner (left) edge. */
 #tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer .dc-tool-resize {
@@ -3900,7 +3910,7 @@ html body .catalog-card .spec-line {
 }
 
 /* The square handle itself: glass, fine border, soft shadow, flush to the frame edge. */
-:is(#tab-simulator #toolDrawer.stage-drawer, #tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer) .stage-drawer-handle {
+:is(#tab-simulator #boardStage > #toolDrawer.stage-drawer, #tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer) .stage-drawer-handle {
   position: absolute !important;
   top: 50% !important;
   right: 0 !important;
@@ -3931,23 +3941,23 @@ html body .catalog-card .spec-line {
   z-index: 3;
   transition: background-color 200ms ease, color 200ms ease, box-shadow 200ms ease, border-color 200ms ease !important;
 }
-:is(#tab-simulator #toolDrawer.stage-drawer, #tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer) .stage-drawer-handle:hover,
-:is(#tab-simulator #toolDrawer.stage-drawer, #tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer) .stage-drawer-handle:focus-visible {
+:is(#tab-simulator #boardStage > #toolDrawer.stage-drawer, #tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer) .stage-drawer-handle:hover,
+:is(#tab-simulator #boardStage > #toolDrawer.stage-drawer, #tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer) .stage-drawer-handle:focus-visible {
   background: color-mix(in srgb, var(--ds-accent) 24%, var(--ds-surface-elevated)) !important;
   color: var(--ds-text) !important;
   border-color: color-mix(in srgb, var(--ds-accent) 45%, transparent) !important;
   outline: none;
 }
-:is(#tab-simulator #toolDrawer.stage-drawer, #tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer) .stage-drawer-handle:active {
+:is(#tab-simulator #boardStage > #toolDrawer.stage-drawer, #tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer) .stage-drawer-handle:active {
   transform: translateY(-50%) scale(.93) !important;
 }
 /* Chevron: "‹" while closed (opens to the left); flips to "›" while open. */
-:is(#tab-simulator #toolDrawer.stage-drawer, #tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer) .stage-drawer-handle .drawer-chevron {
+:is(#tab-simulator #boardStage > #toolDrawer.stage-drawer, #tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer) .stage-drawer-handle .drawer-chevron {
   display: inline-block;
   transform: none !important;
   transition: transform 460ms cubic-bezier(.34, 1.56, .64, 1);
 }
-:is(#tab-simulator #toolDrawer.stage-drawer, #tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer):not(.is-collapsed) .stage-drawer-handle .drawer-chevron {
+:is(#tab-simulator #boardStage > #toolDrawer.stage-drawer, #tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer):not(.is-collapsed) .stage-drawer-handle .drawer-chevron {
   transform: rotate(180deg) !important;
 }
 /* Mobile: keep the same attachment, with a larger touch target. */
@@ -3955,8 +3965,8 @@ html body .catalog-card .spec-line {
   :root { --stage-handle: 40px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  :is(#tab-simulator #toolDrawer.stage-drawer, #tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer),
-  :is(#tab-simulator #toolDrawer.stage-drawer, #tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer) * {
+  :is(#tab-simulator #boardStage > #toolDrawer.stage-drawer, #tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer),
+  :is(#tab-simulator #boardStage > #toolDrawer.stage-drawer, #tab-dc #dcStageWrap > .dc-tool-drawer.stage-drawer) * {
     animation: none !important;
     transition: none !important;
   }
