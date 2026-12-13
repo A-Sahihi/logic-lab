@@ -71,7 +71,10 @@ const stageWrap=$("#dcStageWrap");if(stageWrap){stageWrap.prepend(toolDrawer);}e
   document.addEventListener("click",event=>{
     if(toolDrawer.classList.contains("is-collapsed"))return;
     if(toolDrawer.contains(event.target))return;
-    setToolDrawerOpen(false);
+    // Defer until click handlers (including component selection/Inspector) finish.
+    window.setTimeout(()=>{
+      if(!toolDrawer.classList.contains("is-collapsed"))setToolDrawerOpen(false);
+    },0);
   },true);
 
 const insertPage=$("[data-dc-ribbon-page=insert]"),insertGroup=$(".dc-ribbon-group",insertPage),insertBody=$(".dc-ribbon-group-body",insertGroup);
