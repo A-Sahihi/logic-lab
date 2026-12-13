@@ -27,3 +27,10 @@
   transform: none !important;
   overflow: visible !important;
 }
+
+/* Logic Lab fullscreen: the 3D stage is fixed at z-index 2600, which covered the
+   floating pickers (IC, wire colour, power, breadboard) that sit beside it.
+   Lift the pickers above the stage while fullscreen. */
+#tab-simulator:is(:fullscreen,.is-pseudo-fullscreen) .logic-float-panel {
+  z-index: 2700 !important;
+}

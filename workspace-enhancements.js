@@ -38,7 +38,7 @@
       const bbPanel=makePanel('logicBreadboardPanel','انتخاب بردبورد');
       const psuPanel=makePanel('logicPowerPanel','منبع تغذیه');
       const wirePanel=makePanel('logicWirePanel','تنظیمات ابزار');
-      const statusPanel=makePanel('logicStatusPanel','وضعیت و راهنمای لحظه‌ای');
+      const statusPanel=makePanel('logicStatusPanel','وضعیت');
       if(bbGroup)bbPanel.append(bbGroup);
       if(psuGroup)psuPanel.append(psuGroup);
       if(psuBox)psuPanel.append(psuBox);
@@ -116,7 +116,6 @@
           wirePanel.hidden=false;anchorPanel(wirePanel,toolButton);
         }
       });
-      if(clear){const hint=document.createElement('button');hint.type='button';hint.id='instantGuideBtn';hint.className='instant-guide-btn';hint.textContent='✦ راهنمای لحظه‌ای';hint.title='راهنمای سریع وضعیت فعلی';clear.parentElement.append(hint);hint.style.setProperty('--guide-glow-hue',String(Math.floor(Math.random()*360))+'deg');hint.addEventListener('click',()=>{const willOpen=statusPanel.hidden;[bbPanel,psuPanel,wirePanel,statusPanel].forEach(p=>p.hidden=true);statusPanel.hidden=!willOpen;});}
       const toolDrawer=document.querySelector('#toolDrawer'),cameraControls=document.querySelector('#cameraControls');
       if(toolDrawer&&cameraControls){const separator=document.createElement('div');separator.className='drawer-separator';toolDrawer.insertBefore(separator,cameraControls);}
       const toolbar=document.querySelector('#tab-simulator .workspace-toolbar');

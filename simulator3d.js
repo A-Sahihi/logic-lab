@@ -719,7 +719,9 @@ function init3DScene() {
   controls.minDistance = 0.5;
   controls.maxDistance = Infinity;
   controls.screenSpacePanning = true;
-  controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: null };
+  controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN };
+  // Right-drag pans the camera; keep the browser context menu from interrupting it.
+  renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
   // Orbiting does not change the scene, so skip the shadow pass for those frames and render at
   // pixel ratio 1 while the gesture lasts; full quality returns when it ends.
   let restorePixelRatio = null;

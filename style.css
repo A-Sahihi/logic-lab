@@ -2830,7 +2830,21 @@ svg, .dc-icon { shape-rendering: geometricPrecision; }
 
 /* Logic lab camera rails: full length along the stage edges. */
 .camera-rail-horizontal { left:0!important; right:0!important; bottom:0!important; width:100%!important; height:8px!important; transform:none!important; }
-.camera-rail-vertical { top:0!important; bottom:0!important; right:0!important; height:100%!important; width:8px!important; transform:none!important; writing-mode:horizontal-tb!important; direction:ltr!important; -webkit-appearance:slider-vertical; appearance:slider-vertical; }
+.camera-rail-vertical {
+  --rail-len: clamp(160px, 62vh, 560px);
+  width: var(--rail-len) !important;
+  height: 8px !important;
+  top: 50% !important;
+  bottom: auto !important;
+  right: calc(12px - var(--rail-len) / 2) !important;
+  left: auto !important;
+  transform: translateY(-50%) rotate(-90deg) !important;
+  transform-origin: center;
+  writing-mode: horizontal-tb !important;
+  direction: ltr !important;
+  -webkit-appearance: none !important;
+  appearance: none !important;
+}
 
 
 /* Titanium Industrial finish: restricted to the Logic 3D viewport. */
@@ -3395,4 +3409,176 @@ input[type="radio"] {
   .btn:active:not(:disabled), .btn-sm:active:not(:disabled),
   .dc-btn:active:not(:disabled), .dc-ribbon-command:active:not(:disabled),
   .tool-btn:active:not(:disabled) { transform: none; }
+}
+
+/* ===== Zoom glyphs (+ / −): larger, centered, readable ===== */
+#camZoomInBtn,
+#camZoomOutBtn,
+#dcZoomIn,
+#dcZoomOut,
+.dc-status-zoom button {
+  font-size: 1.45rem !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  display: inline-grid;
+  place-items: center;
+  padding: 0 !important;
+}
+#camZoomInBtn,
+#camZoomOutBtn {
+  min-width: 38px;
+  min-height: 34px;
+}
+#dcZoomIn,
+#dcZoomOut {
+  min-width: 40px;
+  min-height: 36px;
+}
+
+/* ===== Tool drawer handle: short trapezoid tab with motion ===== */
+#toolDrawerToggle,
+#tab-simulator .viewport-drawer-toggle {
+  align-self: center !important;
+  width: 22px !important;
+  min-width: 22px !important;
+  height: 46px !important;
+  min-height: 0 !important;
+  max-height: 46px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 7px !important;
+  background: linear-gradient(180deg, var(--site-surface-2), var(--site-surface)) !important;
+  color: var(--site-text) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 6px 14px -8px rgba(0,0,0,.5);
+  clip-path: polygon(16% 0, 84% 0, 100% 100%, 0 100%);
+  transition: width 240ms cubic-bezier(.2,.8,.3,1), background 200ms, color 200ms, box-shadow 200ms, transform 160ms;
+}
+#toolDrawerToggle:hover,
+#tab-simulator .viewport-drawer-toggle:hover {
+  width: 27px !important;
+  background: linear-gradient(180deg, var(--site-accent), color-mix(in srgb, var(--site-accent) 55%, var(--ds-accent-2, #3b8fd0))) !important;
+  color: #fff !important;
+}
+#toolDrawerToggle:active { transform: scale(.94); }
+#toolDrawerToggle .drawer-chevron {
+  display: inline-block;
+  font-size: 1rem;
+  line-height: 1;
+  transition: transform 460ms cubic-bezier(.34, 1.56, .64, 1);
+}
+#toolDrawer.is-collapsed .drawer-chevron { transform: rotate(180deg); }
+
+/* Drawer open/close motion: the panel springs out, then its contents rise in one by one. */
+@keyframes drawer-spring-in {
+  0%   { opacity: 0; transform: translateY(-50%) translateX(-28px) scale(.9); filter: blur(6px); }
+  60%  { opacity: 1; transform: translateY(-50%) translateX(5px) scale(1.015); filter: blur(0); }
+  100% { opacity: 1; transform: translateY(-50%) translateX(0) scale(1); }
+}
+@keyframes drawer-item-in {
+  from { opacity: 0; transform: translateX(-14px) scale(.85); filter: blur(3px); }
+  to   { opacity: 1; transform: none; filter: blur(0); }
+}
+#toolDrawer:not(.is-collapsed) { animation: drawer-spring-in 520ms cubic-bezier(.2,.8,.25,1) both; }
+#toolDrawer:not(.is-collapsed) .viewport-tool-rail > *,
+#toolDrawer:not(.is-collapsed) .camera-controls > * {
+  animation: drawer-item-in 420ms cubic-bezier(.2,.9,.3,1.1) both;
+}
+#toolDrawer:not(.is-collapsed) .viewport-tool-rail > *:nth-child(2) { animation-delay: 45ms; }
+#toolDrawer:not(.is-collapsed) .viewport-tool-rail > *:nth-child(3) { animation-delay: 90ms; }
+#toolDrawer:not(.is-collapsed) .viewport-tool-rail > *:nth-child(4) { animation-delay: 135ms; }
+#toolDrawer:not(.is-collapsed) .viewport-tool-rail > *:nth-child(5) { animation-delay: 180ms; }
+#toolDrawer:not(.is-collapsed) .viewport-tool-rail > *:nth-child(6) { animation-delay: 225ms; }
+#toolDrawer:not(.is-collapsed) .viewport-tool-rail > *:nth-child(7) { animation-delay: 270ms; }
+#toolDrawer:not(.is-collapsed) .viewport-tool-rail > *:nth-child(8) { animation-delay: 315ms; }
+#toolDrawer:not(.is-collapsed) .camera-controls > *:nth-child(n) { animation-delay: 160ms; }
+#toolDrawer:not(.is-collapsed) .camera-controls > *:nth-child(2n) { animation-delay: 210ms; }
+@media (prefers-reduced-motion: reduce) {
+  #toolDrawer, #toolDrawer *, #toolDrawerToggle .drawer-chevron { animation: none !important; transition: none !important; }
+}
+
+/* ===== Motion: DC tool drawer, and springy hover/press on every button ===== */
+#tab-dc .dc-tool-drawer {
+  transition: width 480ms cubic-bezier(.2,.85,.25,1), max-width 480ms cubic-bezier(.2,.85,.25,1);
+}
+@keyframes dc-drawer-spring {
+  0%   { opacity: 0; transform: translateX(-22px) scale(.96); filter: blur(5px); }
+  60%  { opacity: 1; transform: translateX(4px) scale(1.01); filter: blur(0); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes dc-drawer-item {
+  from { opacity: 0; transform: translateY(10px) scale(.92); }
+  to   { opacity: 1; transform: none; }
+}
+#tab-dc .dc-tool-drawer:not(.is-collapsed) .dc-tool-panels > * {
+  animation: dc-drawer-item 400ms cubic-bezier(.2,.9,.3,1.12) both;
+}
+#tab-dc .dc-tool-drawer:not(.is-collapsed) .dc-tool-panels > *:nth-child(2n) { animation-delay: 70ms; }
+#tab-dc .dc-tool-drawer:not(.is-collapsed) .dc-tool-panels > *:nth-child(3n) { animation-delay: 130ms; }
+#tab-dc .dc-tool-drawer:not(.is-collapsed) .dc-tool-panels { animation: dc-drawer-spring 500ms cubic-bezier(.2,.8,.25,1) both; }
+#tab-dc .dc-tool-drawer-toggle .drawer-chevron,
+#tab-dc .dc-tool-drawer-toggle > span {
+  display: inline-block;
+  transition: transform 460ms cubic-bezier(.34,1.56,.64,1);
+}
+#tab-dc .dc-tool-drawer.is-collapsed .dc-tool-drawer-toggle > span { transform: rotate(180deg); }
+
+/* All buttons: spring lift on hover, springy press, and a light sheen sweep. */
+.btn, .btn-sm, .dc-btn, .dc-ribbon-command, .tool-btn, .terminal-btn,
+.tab-btn, .dc-ribbon-tab, .dc-tool-category, .dc-tool-drawer-toggle,
+.dc-view-toggle, .filter-chip, .theme-picker-trigger, .header-help-btn,
+.help-trigger, .fs-toggle-btn, .welcome-enter, .entry-notice-ok,
+.viewport-drawer-toggle, .dc-color-pick, .tool-symbol-btn, .logic-rail-action {
+  position: relative;
+  overflow: hidden;
+  transition: transform 260ms cubic-bezier(.34,1.56,.64,1), box-shadow 260ms ease,
+              background-color 200ms ease, border-color 200ms ease, color 200ms ease, opacity 200ms ease;
+}
+.btn::after, .btn-sm::after, .dc-btn::after, .dc-ribbon-command::after,
+.tool-btn::after, .terminal-btn::after, .filter-chip::after, .welcome-enter::after,
+.entry-notice-ok::after, .dc-view-toggle::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,.35) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 620ms cubic-bezier(.2,.7,.3,1);
+}
+.btn:hover::after, .btn-sm:hover::after, .dc-btn:hover::after,
+.dc-ribbon-command:hover::after, .tool-btn:hover::after, .terminal-btn:hover::after,
+.filter-chip:hover::after, .welcome-enter:hover::after, .entry-notice-ok:hover::after,
+.dc-view-toggle:hover::after {
+  transform: translateX(120%);
+}
+.btn:hover:not(:disabled), .btn-sm:hover:not(:disabled), .dc-btn:hover:not(:disabled),
+.dc-ribbon-command:hover:not(:disabled), .tool-btn:hover:not(:disabled),
+.tab-btn:hover, .dc-ribbon-tab:hover, .filter-chip:hover, .theme-picker-trigger:hover,
+.header-help-btn:hover, .dc-view-toggle:hover, .welcome-enter:not(:disabled):hover {
+  transform: translateY(-2px) scale(1.02);
+}
+.btn:active:not(:disabled), .btn-sm:active:not(:disabled), .dc-btn:active:not(:disabled),
+.dc-ribbon-command:active:not(:disabled), .tool-btn:active:not(:disabled),
+.terminal-btn:active:not(:disabled), .tab-btn:active, .dc-ribbon-tab:active,
+.filter-chip:active, .dc-view-toggle:active, .welcome-enter:not(:disabled):active {
+  transform: scale(.92);
+  transition-duration: 90ms;
+}
+.btn[aria-pressed="true"], .dc-btn[aria-pressed="true"], .tool-btn.active,
+.tool-btn[aria-pressed="true"], .dc-view-toggle.active {
+  animation: btn-pop 420ms cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes btn-pop {
+  0%   { transform: scale(.9); }
+  60%  { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn, .btn-sm, .dc-btn, .dc-ribbon-command, .tool-btn, .terminal-btn,
+  .tab-btn, .dc-ribbon-tab, .filter-chip, .dc-view-toggle,
+  #tab-dc .dc-tool-drawer, #tab-dc .dc-tool-drawer * {
+    transition: none !important;
+    animation: none !important;
+  }
+  .btn::after, .btn-sm::after, .dc-btn::after, .dc-ribbon-command::after,
+  .tool-btn::after, .terminal-btn::after, .filter-chip::after { display: none; }
 }
