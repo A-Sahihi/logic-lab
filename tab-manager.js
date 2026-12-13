@@ -15,6 +15,6 @@ export function initTabManager(){
  const nav=document.querySelector(".main-tabs");if(!nav)return;
  nav.querySelectorAll(".tab-btn").forEach(btn=>{btn.setAttribute("aria-controls","tab-"+btn.dataset.tab);btn.id="tab-trigger-"+btn.dataset.tab;btn.addEventListener("click",()=>activateTab(btn.dataset.tab));btn.addEventListener("keydown",e=>{if(!["ArrowLeft","ArrowRight","Home","End"].includes(e.key))return;e.preventDefault();const buttons=[...nav.querySelectorAll(".tab-btn")],i=buttons.indexOf(btn);const next=e.key==="Home"?0:e.key==="End"?buttons.length-1:(i+(e.key==="ArrowRight"?1:-1)+buttons.length)%buttons.length;buttons[next].focus();activateTab(buttons[next].dataset.tab);});});
  document.querySelectorAll(".tab-panel").forEach(panel=>{panel.setAttribute("role","tabpanel");panel.setAttribute("aria-labelledby","tab-trigger-"+panel.id.replace("tab-",""));});
- const initial=location.hash.slice(1);activateTab(TABS.includes(initial)?initial:(localStorage.getItem("logic-lab-active-tab")||"simulator"),{updateHash:false});
  ["simulator","catalog","dc"].forEach(name=>document.addEventListener(eventFor[name]+":activate",()=>localStorage.setItem("logic-lab-active-tab",name)));
+ activateTab("simulator");
 }

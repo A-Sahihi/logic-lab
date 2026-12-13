@@ -42,6 +42,23 @@
       <button type="button" class="welcome-enter" id="welcomeEnter">ورود به سایت</button>
     </div>
   </div>
+  <div class="mobile-access-gate" id="mobileAccessGate" hidden>
+    <section class="mobile-access-card" role="dialog" aria-modal="true" aria-labelledby="mobileAccessTitle" aria-describedby="mobileAccessDescription">
+      <div class="mobile-access-brand"><span class="mobile-access-brand-mark" aria-hidden="true"></span><span>LOGIC LAB · DESKTOP</span></div>
+      <h1 id="mobileAccessTitle">نسخه دسکتاپ Logic Lab</h1>
+      <p class="mobile-access-description" id="mobileAccessDescription">برای استفاده از محیط‌های تعاملی و آزمایشگاه‌های سه‌بعدی، لطفاً سایت را در حالت دسکتاپ باز کنید.</p>
+      <h2 class="mobile-access-guide-heading">راهنمای فعال‌سازی نسخه دسکتاپ</h2>
+      <button class="mobile-access-guide-toggle" id="mobileAccessGuideToggle" type="button" aria-expanded="false" aria-controls="mobileAccessGuide">نمایش راهنما</button>
+      <div class="mobile-access-guide" id="mobileAccessGuide" hidden>
+        <ol>
+          <li>منوی سه‌نقطه <strong>⋮</strong> در گوشه بالای مرورگر را باز کنید.</li>
+          <li>گزینه <strong>Desktop site</strong> یا «سایت دسکتاپ» را فعال کنید.</li>
+          <li>صفحه را دوباره بارگذاری کنید.</li>
+        </ol>
+      </div>
+      <small class="mobile-access-footnote">برای تجربه کامل، استفاده از رایانه و نسخه دسکتاپ توصیه می‌شود.</small>
+    </section>
+  </div>
   <header class="topbar">
     <div class="brand brand-wordmark"><h1>Logic Lab</h1></div>
 
@@ -381,6 +398,7 @@
   <script src="fullscreen-stage.js"></script>
   <script src="motion.js"></script>
   <script src="music-player.js"></script>
+  <script src="device-access.js"></script>
   <script>
     (() => {
       const gate = document.getElementById('welcomeGate');
