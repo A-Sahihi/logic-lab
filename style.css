@@ -4617,3 +4617,44 @@ html body[data-site-theme="dark"]:not(#glassA):not(#glassB) .music-panel:not(#gl
   flex: 0 0 30px !important;
   box-sizing: border-box !important;
 }
+
+
+/* Fullscreen-only music shortcut: aligned with the stage Fullscreen button. */
+#tab-simulator #boardStage > .music-stage-launch,
+#tab-dc #dcStageWrap > .music-stage-launch {
+  display: none !important;
+  position: absolute !important;
+  top: 10px !important;
+  right: auto !important;
+  bottom: auto !important;
+  left: 10px !important;
+  width: 30px !important;
+  height: 30px !important;
+  min-width: 30px !important;
+  min-height: 30px !important;
+  max-width: 30px !important;
+  max-height: 30px !important;
+  flex: 0 0 30px !important;
+  box-sizing: border-box !important;
+  padding: 0 !important;
+  border-radius: 8px !important;
+  align-items: center !important;
+  justify-content: center !important;
+  z-index: 41 !important;
+}
+#tab-simulator:fullscreen #boardStage > .music-stage-launch,
+#tab-dc:fullscreen #dcStageWrap > .music-stage-launch,
+#tab-simulator.is-pseudo-fullscreen #boardStage > .music-stage-launch,
+#tab-dc.is-pseudo-fullscreen #dcStageWrap > .music-stage-launch {
+  display: inline-flex !important;
+}
+#tab-simulator #boardStage:has(> #toolDrawer:not(.is-collapsed)) > .music-stage-launch,
+#tab-dc #dcStageWrap:has(> .dc-tool-drawer:not(.is-collapsed)) > .music-stage-launch {
+  left: calc(var(--stage-drawer-w) + 10px) !important;
+}
+#tab-simulator #boardStage > .music-stage-launch svg,
+#tab-dc #dcStageWrap > .music-stage-launch svg {
+  width: 18px !important;
+  height: 18px !important;
+  flex: 0 0 18px !important;
+}
