@@ -74,7 +74,7 @@
         try {
           // Activate the selected lab first, then request fullscreen directly from this user action.
           if (tabButton) tabButton.click();
-          const entered = await enterFullscreen(panelId);
+          const entered = await enterFullscreen(panelId, { fromEntryNotice: true });
           if (entered) {
             close();
           } else {
