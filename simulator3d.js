@@ -197,6 +197,17 @@ const IC_SPECS = {
       { type: 'OR', in: [12, 13], out: 11 }
     ]
   },
+  '4011': {
+    name: '4011 (CMOS NAND ۲ورودی)',
+    pins: 14,
+    desc: '۴ گیت NAND دو ورودی CMOS (پایه ۱۴: VDD، پایه ۷: VSS)',
+    gates: [
+      { type: 'NAND', in: [1, 2], out: 3 },
+      { type: 'NAND', in: [5, 6], out: 4 },
+      { type: 'NAND', in: [8, 9], out: 10 },
+      { type: 'NAND', in: [12, 13], out: 11 }
+    ]
+  },
   '7486': {
     name: '7486 (XOR ۲ورودی)',
     pins: 14,
@@ -442,6 +453,7 @@ function initSidebarControls() {
 
   document.getElementById('presetSelect').addEventListener('change', (e) => {
     if (!e.target.value) return;
+    if (!e.target.value) return;
     loadPreset(e.target.value);
     e.target.value = '';
   });
@@ -461,6 +473,8 @@ function initCameraRails() {
  const horizontal=document.getElementById('cameraPanHorizontal'), vertical=document.getElementById('cameraPanVertical');
  const bindRail=(rail,axis)=>{if(!rail)return;const key=axis==='horizontal'?'x':'y';rail.addEventListener('input',()=>{const next=(Number(rail.value)-RAIL_CENTER)/RAIL_CENTER;const delta=next-railPan[key];railPan[key]=next;if(Math.abs(delta)<1e-6)return;if(axis==='horizontal')panCamera(delta*RAIL_PAN_SPAN,0);else panCamera(0,delta*RAIL_PAN_SPAN);});};
  bindRail(horizontal,'horizontal');bindRail(vertical,'vertical');
+ // Rail drags lower the render resolution like mouse drags do, so they stay responsive.
+ [horizontal,vertical].forEach(rail=>{if(!rail)return;const start=()=>controls&&controls.dispatchEvent({type:'start'}),end=()=>controls&&controls.dispatchEvent({type:'end'});rail.addEventListener('pointerdown',start);rail.addEventListener('pointerup',end);rail.addEventListener('pointercancel',end);});
 }
 
 function initRibbonCollapse() {
@@ -713,7 +727,8 @@ function init3DScene() {
   renderer.shadowMap.type = THREE.PCFShadowMap;
 
   controls = new OrbitControls(camera, renderer.domElement);
-  controls.enableDamping = true;
+  // Damping off: the camera follows the pointer immediately (no trailing lag).
+  controls.enableDamping = false;
   controls.dampingFactor = 0.08;
   controls.maxPolarAngle = Math.PI / 2 - 0.06;
   controls.minDistance = 0.5;
@@ -1809,8 +1824,32 @@ function loadPresetRaw(name) {
   state.psuVccHole = 'rail-top-pos-1';
   state.psuGndHole = 'rail-top-neg-1';
 
-  if (name === 'and_gate' || name === 'nand_gate') {
-    const icType = name === 'and_gate' ? '7408' : '7400';
+  const SINGLE_GATE_PRESETS = {
+    and_gate: { ic: '7408', color: '#ef4444' },
+    or_gate: { ic: '7432', color: '#3b82f6' },
+    nand_gate: { ic: '7400', color: '#eab308' },
+    nand_4011: { ic: '4011', color: '#22c55e' }
+  };
+  if (name === 'empty') {
+    setStatus('برد خالی آماده است. قطعه‌ها را از نوار ابزار اضافه کنید.');
+  } else if (name === 'nand_two_level') {
+    // Two 7400 packages: IC1 NAND(A,B) -> y; IC2 NAND(y,y) = NOT y, so the result is A AND B.
+    state.ics.push({ id: nextId('ic'), type: '7400', startCol: 4 });
+    state.ics.push({ id: nextId('ic'), type: '7400', startCol: 14 });
+    state.wires.push({ id: nextId('w'), from: 'A4', to: 'rail-top-pos-4', color: '#ef4444' });
+    state.wires.push({ id: nextId('w'), from: 'J10', to: 'rail-top-neg-10', color: '#1e293b' });
+    state.wires.push({ id: nextId('w'), from: 'F6', to: 'F14', color: '#a855f7' });
+    state.wires.push({ id: nextId('w'), from: 'F14', to: 'F15', color: '#a855f7' });
+    state.wires.push({ id: nextId('w'), from: 'A14', to: 'rail-top-pos-14', color: '#ef4444' });
+    state.wires.push({ id: nextId('w'), from: 'J20', to: 'rail-top-neg-20', color: '#1e293b' });
+    state.switches.push({ id: nextId('sw'), hole: 'J4', value: 1 });
+    state.switches.push({ id: nextId('sw'), hole: 'J5', value: 1 });
+    state.resistors.push({ id: nextId('res'), holeA: 'H16', holeB: 'H24', specIdx: 1 });
+    state.leds.push({ id: nextId('led'), anode: 'G24', cathode: 'G26', color: '#14b8a6' });
+    state.wires.push({ id: nextId('w'), from: 'J26', to: 'rail-top-neg-26', color: '#1e293b' });
+    setStatus('مدار دو طبقه‌ی ۷۴۰۰ بارگذاری شد: AND از دو NAND (گیت اول + گیت دوم به‌صورت NOT). روی کلیدهای 0/1 کلیک کنید.');
+  } else if (SINGLE_GATE_PRESETS[name]) {
+    const { ic: icType, color } = SINGLE_GATE_PRESETS[name];
     state.ics.push({ id: nextId('ic'), type: icType, startCol: 10 });
     state.wires.push({ id: nextId('w'), from: 'A10', to: 'rail-top-pos-10', color: '#ef4444' });
     state.wires.push({ id: nextId('w'), from: 'J16', to: 'rail-top-neg-16', color: '#1e293b' });
@@ -1821,7 +1860,7 @@ function loadPresetRaw(name) {
       id: nextId('led'),
       anode: 'G20',
       cathode: 'G22',
-      color: name === 'and_gate' ? '#ef4444' : '#eab308'
+      color
     });
     state.wires.push({ id: nextId('w'), from: 'J22', to: 'rail-top-neg-22', color: '#1e293b' });
     setStatus(`مدار سه‌بعدی ${IC_SPECS[icType].name} بارگذاری شد. روی کلیدهای 0/1 کلیک کنید.`);

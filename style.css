@@ -3582,3 +3582,250 @@ input[type="radio"] {
   .btn::after, .btn-sm::after, .dc-btn::after, .dc-ribbon-command::after,
   .tool-btn::after, .terminal-btn::after, .filter-chip::after { display: none; }
 }
+
+/* ===== Header help button: same look as the header tabs (catalog, labs) ===== */
+.topbar .header-help-btn {
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  box-shadow: none !important;
+  color: var(--ds-text-secondary) !important;
+  border-radius: 999px !important;
+  padding: 8px 14px !important;
+  font-weight: 650;
+}
+.topbar .header-help-btn:hover,
+.topbar .header-help-btn:focus-visible {
+  background: var(--ds-hover) !important;
+  border-color: var(--ds-border) !important;
+  color: var(--ds-text) !important;
+  box-shadow: none !important;
+}
+
+/* ===== Text contrast: darker and heavier text on the light theme, brighter on dark ===== */
+html body:not([data-site-theme="dark"]) {
+  --ds-text: #1a120c;
+  --ds-text-secondary: #2e2118;
+  --ds-text-muted: #4a3a2e;
+  --site-text: #1a120c;
+  --site-muted: #4a3a2e;
+}
+html body[data-site-theme="dark"] {
+  --ds-text: #ffffff;
+  --ds-text-secondary: #e4ece7;
+  --ds-text-muted: #c3d1c9;
+  --site-text: #ffffff;
+  --site-muted: #c3d1c9;
+}
+:where(p, li, td, th, label, small, legend, .muted, .hint-text, .legend-item,
+       .spec-line, .dc-spec, .dc-status, .dc-edu-card, .catalog-card p,
+       .panel-card p, .help-content, .help-content p, .dc-bottom-content p,
+       .dc-inspector-empty, .drawer-section-label, .cat-badge, .help-topic-nav) {
+  color: var(--ds-text-secondary);
+  font-weight: 550;
+}
+small, .muted, .hint-text, .drawer-section-label, .legend-item {
+  font-size: 1.02em;
+}
+
+/* ===== Catalog redesign: tidy grid, consistent cards, correct theme in both modes ===== */
+html body #tab-catalog {
+  gap: 16px;
+  padding: 18px;
+  max-width: 1280px;
+  margin: 0 auto;
+  color: var(--ds-text);
+}
+html body .catalog-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px 22px;
+  padding: 18px 22px;
+  border-radius: 22px !important;
+  background: var(--ds-surface) !important;
+  border: 1px solid var(--ds-border) !important;
+  backdrop-filter: blur(var(--ds-glass-blur)) saturate(1.4);
+  -webkit-backdrop-filter: blur(var(--ds-glass-blur)) saturate(1.4);
+  box-shadow: var(--ds-shadow), var(--ds-rim) !important;
+}
+html body .catalog-header h2 {
+  margin: 0 0 6px;
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: var(--ds-text);
+}
+html body .catalog-header p {
+  margin: 0;
+  font-size: .95rem;
+  font-weight: 550;
+  line-height: 1.8;
+  color: var(--ds-text-secondary);
+}
+html body .catalog-lab-switch {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+html body .catalog-filters {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 10px;
+  border-radius: 18px;
+  background: var(--ds-surface);
+  border: 1px solid var(--ds-border);
+  backdrop-filter: blur(var(--ds-glass-blur));
+  -webkit-backdrop-filter: blur(var(--ds-glass-blur));
+}
+html body .catalog-header .filter-chip {
+  padding: 8px 15px;
+  font-size: .9rem;
+  font-weight: 650;
+  color: var(--ds-text-secondary) !important;
+  background: var(--ds-surface-elevated) !important;
+  border: 1px solid var(--ds-border) !important;
+}
+html body .catalog-header .filter-chip.active {
+  color: #fff !important;
+  background: linear-gradient(135deg, var(--ds-accent), color-mix(in srgb, var(--ds-accent) 60%, var(--ds-accent-2))) !important;
+  border-color: transparent !important;
+}
+html body .catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(248px, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 14px;
+}
+html body .catalog-grid > .catalog-card:nth-child(n) {
+  grid-column: auto !important;
+}
+html body .catalog-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px;
+  min-height: 220px;
+  border-radius: 20px !important;
+  background: var(--ds-surface-elevated) !important;
+  border: 1px solid var(--ds-border) !important;
+  color: var(--ds-text) !important;
+  backdrop-filter: blur(calc(var(--ds-glass-blur) * .7));
+  -webkit-backdrop-filter: blur(calc(var(--ds-glass-blur) * .7));
+  box-shadow: var(--ds-rim), 0 12px 28px -20px rgba(0,0,0,.45) !important;
+}
+html body .catalog-card:hover {
+  border-color: color-mix(in srgb, var(--ds-accent) 45%, transparent) !important;
+}
+html body .catalog-card .cat-badge {
+  align-self: flex-start;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: .78rem;
+  font-weight: 750;
+  color: var(--ds-accent) !important;
+  background: var(--ds-active) !important;
+}
+html body .catalog-card h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1.5;
+  color: var(--ds-text) !important;
+}
+html body .catalog-card p {
+  margin: 0;
+  flex: 1;
+  font-size: .9rem;
+  line-height: 1.85;
+  font-weight: 550;
+  color: var(--ds-text-secondary) !important;
+}
+html body .catalog-card .spec-line {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--ds-border);
+  font-size: .82rem;
+  font-weight: 650;
+  line-height: 1.7;
+  color: var(--ds-text-muted) !important;
+}
+@media (max-width: 720px) {
+  html body .catalog-header { grid-template-columns: 1fr; padding: 14px; }
+  html body .catalog-lab-switch { justify-content: flex-start; }
+  html body .catalog-grid { grid-template-columns: 1fr; }
+}
+
+/* ===== DC tool drawer: glass sidebar, old top toggle hidden, Logic-style open handle ===== */
+#tab-dc .dc-tool-drawer-toggle { display: none !important; }
+#tab-dc .dc-tool-drawer {
+  background: var(--ds-surface-elevated) !important;
+  border: 1px solid var(--ds-border) !important;
+  border-radius: 22px !important;
+  backdrop-filter: blur(24px) saturate(1.4);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  box-shadow: var(--ds-shadow), var(--ds-rim) !important;
+  overflow: visible;
+}
+#tab-dc .dc-tool-drawer.is-collapsed { width: 56px !important; }
+#tab-dc .dc-drawer-handle {
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  transform: translate(-50%, -50%);
+  z-index: 4;
+  width: 22px;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: linear-gradient(180deg, var(--site-surface-2), var(--site-surface));
+  color: var(--site-text);
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 6px 14px -8px rgba(0,0,0,.5);
+  clip-path: polygon(16% 0, 84% 0, 100% 100%, 0 100%);
+  transition: width 240ms cubic-bezier(.2,.8,.3,1), background 200ms, color 200ms;
+}
+#tab-dc .dc-drawer-handle:hover {
+  width: 27px;
+  background: linear-gradient(180deg, var(--site-accent), color-mix(in srgb, var(--site-accent) 55%, #3b8fd0));
+  color: #fff;
+}
+#tab-dc .dc-drawer-handle .drawer-chevron {
+  display: inline-block;
+  font-size: 1rem;
+  line-height: 1;
+  transition: transform 460ms cubic-bezier(.34,1.56,.64,1);
+}
+#tab-dc .dc-tool-drawer.is-collapsed .dc-drawer-handle .drawer-chevron { transform: rotate(180deg); }
+
+/* ===== Camera rails (both labs): short glass sliders, smooth movement ===== */
+.camera-rail-horizontal {
+  left: 50% !important;
+  right: auto !important;
+  bottom: 12px !important;
+  width: 120px !important;
+  height: 6px !important;
+  transform: translateX(-50%) !important;
+  border-radius: 999px !important;
+  background: rgba(255,255,255,.22) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35);
+  transition: none !important;
+}
+.camera-rail-vertical {
+  --rail-len: 110px;
+}
+#tab-dc .dc-camera-rail-horizontal {
+  width: 120px !important;
+  height: 6px !important;
+  border-radius: 999px !important;
+  transition: none !important;
+}
+#tab-dc .dc-camera-rail-vertical {
+  width: 110px !important;
+  height: 6px !important;
+  border-radius: 999px !important;
+  transition: none !important;
+}
+.camera-rail, #tab-dc .dc-camera-rail { will-change: transform; }
