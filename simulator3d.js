@@ -1838,7 +1838,7 @@ function loadPresetRaw(name) {
 
   // The supply's alligator leads energize the two top power rails.
   state.psuVccHole = 'rail-top-pos-1';
-  state.psuGndHole = 'rail-top-neg-1';
+  state.psuGndHole = 'rail-bot-neg-1';
 
   const addWire = (from, to, color) => {
     state.wires.push({ id: nextId('w'), from, to, color });
@@ -1868,7 +1868,7 @@ function loadPresetRaw(name) {
       cathode: ledCathode,
       color
     });
-    addWire(ledCathode, 'rail-top-neg-12', '#1e293b');
+    addWire(ledCathode, 'rail-bot-neg-12', '#1e293b');
   };
 
   const singleGatePresets = {
@@ -1888,8 +1888,8 @@ function loadPresetRaw(name) {
     const secondIc = { id: nextId('ic'), type: '7400', startCol: 14 };
     state.ics.push(firstIc, secondIc);
 
-    connectIcPower(firstIc, 'rail-top-pos-2', 'rail-top-neg-2');
-    connectIcPower(secondIc, 'rail-top-pos-5', 'rail-top-neg-5');
+    connectIcPower(firstIc, 'rail-top-pos-2', 'rail-bot-neg-2');
+    connectIcPower(secondIc, 'rail-top-pos-5', 'rail-bot-neg-5');
     addWire(getIcPinHole(firstIc, 1), 'rail-top-pos-3', '#ef4444');
     addWire(getIcPinHole(firstIc, 2), 'rail-top-pos-4', '#ef4444');
     addWire(getIcPinHole(firstIc, 3), getIcPinHole(secondIc, 1), '#eab308');
@@ -1900,16 +1900,16 @@ function loadPresetRaw(name) {
     const ledCathode = 'F26';
     state.resistors.push({ id: nextId('res'), holeA: outputHole, holeB: resistorEnd, specIdx: 1 });
     state.leds.push({ id: nextId('led'), anode: resistorEnd, cathode: ledCathode, color: '#14b8a6' });
-    addWire(ledCathode, 'rail-top-neg-12', '#1e293b');
+    addWire(ledCathode, 'rail-bot-neg-12', '#1e293b');
     setStatus('مدار دوطبقهٔ NAND با دو آی‌سی 7400 آماده شد؛ ورودی‌ها ثابت و LED خروجی از مسیر مقاومت ۳۳۰ اهم متصل است.');
   } else if (singleGatePresets[name]) {
     const preset = singleGatePresets[name];
     const ic = { id: nextId('ic'), type: preset.ic, startCol: 10 };
     state.ics.push(ic);
 
-    connectIcPower(ic, 'rail-top-pos-2', 'rail-top-neg-2');
+    connectIcPower(ic, 'rail-top-pos-2', 'rail-bot-neg-2');
     preset.inputs.forEach((input, index) => {
-      const rail = input.value ? `rail-top-pos-${3 + index}` : `rail-top-neg-${3 + index}`;
+      const rail = input.value ? `rail-top-pos-${3 + index}` : `rail-bot-neg-${3 + index}`;
       addWire(getIcPinHole(ic, input.pin), rail, input.value ? '#ef4444' : '#1e293b');
     });
 
