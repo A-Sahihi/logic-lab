@@ -1836,58 +1836,86 @@ function loadPresetRaw(name) {
   state.psuVoltage = 5.0;
   updatePsuDisplay();
 
+  // The supply's alligator leads energize the two top power rails.
   state.psuVccHole = 'rail-top-pos-1';
   state.psuGndHole = 'rail-top-neg-1';
 
-  const SINGLE_GATE_PRESETS = {
-    and_gate: { ic: '7408', color: '#ef4444' },
-    or_gate: { ic: '7432', color: '#3b82f6' },
-    nand_gate: { ic: '7400', color: '#eab308' },
-    nand_4011: { ic: '4011', color: '#22c55e' }
+  const addWire = (from, to, color) => {
+    state.wires.push({ id: nextId('w'), from, to, color });
   };
+  const connectIcPower = (ic, positiveRail, negativeRail) => {
+    addWire(getIcPinHole(ic, 14), positiveRail, '#ef4444');
+    addWire(getIcPinHole(ic, 7), negativeRail, '#1e293b');
+  };
+  const addOutputIndicator = (outputHole, color) => {
+    const match = outputHole.match(/^([A-J])(\d+)$/);
+    if (!match) throw new Error('Invalid preset output pin: ' + outputHole);
+    const row = match[1];
+    const column = Number(match[2]);
+    const resistorEnd = `${row}${column + 8}`;
+    const ledCathode = `${row}${column + 10}`;
+
+    // The resistor is directly in series between the IC output and the LED.
+    state.resistors.push({
+      id: nextId('res'),
+      holeA: outputHole,
+      holeB: resistorEnd,
+      specIdx: 1
+    });
+    state.leds.push({
+      id: nextId('led'),
+      anode: resistorEnd,
+      cathode: ledCathode,
+      color
+    });
+    addWire(ledCathode, `${row}${column + 10}`, '#1e293b');
+    addWire(ledCathode, 'rail-top-neg-12', '#1e293b');
+  };
+
+  const singleGatePresets = {
+    not_gate:   { ic: '7404', inputs: [{ pin: 1, value: 0 }], output: 2, color: '#22c55e', label: 'NOT' },
+    and_gate:   { ic: '7408', inputs: [{ pin: 1, value: 1 }, { pin: 2, value: 1 }], output: 3, color: '#ef4444', label: 'AND' },
+    or_gate:    { ic: '7432', inputs: [{ pin: 1, value: 1 }, { pin: 2, value: 0 }], output: 3, color: '#3b82f6', label: 'OR' },
+    nand_gate:  { ic: '7400', inputs: [{ pin: 1, value: 1 }, { pin: 2, value: 0 }], output: 3, color: '#eab308', label: 'NAND' },
+    nand_4011:  { ic: '4011', inputs: [{ pin: 1, value: 1 }, { pin: 2, value: 0 }], output: 3, color: '#22c55e', label: 'NAND' },
+    and_7411:   { ic: '7411', inputs: [{ pin: 1, value: 1 }, { pin: 2, value: 1 }, { pin: 13, value: 1 }], output: 12, color: '#ef4444', label: 'AND' }
+  };
+
   if (name === 'empty') {
     setStatus('برد خالی آماده است. قطعه‌ها را از نوار ابزار اضافه کنید.');
   } else if (name === 'nand_two_level') {
-    // Two 7400 packages: IC1 NAND(A,B) -> y; IC2 NAND(y,y) = NOT y, so the result is A AND B.
-    state.ics.push({ id: nextId('ic'), type: '7400', startCol: 4 });
-    state.ics.push({ id: nextId('ic'), type: '7400', startCol: 14 });
-    state.wires.push({ id: nextId('w'), from: 'A4', to: 'rail-top-pos-4', color: '#ef4444' });
-    state.wires.push({ id: nextId('w'), from: 'J10', to: 'rail-top-neg-10', color: '#1e293b' });
-    state.wires.push({ id: nextId('w'), from: 'F6', to: 'F14', color: '#a855f7' });
-    state.wires.push({ id: nextId('w'), from: 'F14', to: 'F15', color: '#a855f7' });
-    state.wires.push({ id: nextId('w'), from: 'A14', to: 'rail-top-pos-14', color: '#ef4444' });
-    state.wires.push({ id: nextId('w'), from: 'J20', to: 'rail-top-neg-20', color: '#1e293b' });
-    state.switches.push({ id: nextId('sw'), hole: 'J4', value: 1 });
-    state.switches.push({ id: nextId('sw'), hole: 'J5', value: 1 });
-    state.resistors.push({ id: nextId('res'), holeA: 'H16', holeB: 'H24', specIdx: 1 });
-    state.leds.push({ id: nextId('led'), anode: 'G24', cathode: 'G26', color: '#14b8a6' });
-    state.wires.push({ id: nextId('w'), from: 'J26', to: 'rail-top-neg-26', color: '#1e293b' });
-    setStatus('مدار دو طبقه‌ی ۷۴۰۰ بارگذاری شد: AND از دو NAND (گیت اول + گیت دوم به‌صورت NOT). روی کلیدهای 0/1 کلیک کنید.');
-  } else if (SINGLE_GATE_PRESETS[name]) {
-    const { ic: icType, color } = SINGLE_GATE_PRESETS[name];
-    state.ics.push({ id: nextId('ic'), type: icType, startCol: 10 });
-    state.wires.push({ id: nextId('w'), from: 'A10', to: 'rail-top-pos-10', color: '#ef4444' });
-    state.wires.push({ id: nextId('w'), from: 'J16', to: 'rail-top-neg-16', color: '#1e293b' });
-    state.switches.push({ id: nextId('sw'), hole: 'J10', value: 1 });
-    state.switches.push({ id: nextId('sw'), hole: 'J11', value: 1 });
-    state.resistors.push({ id: nextId('res'), holeA: 'H12', holeB: 'H20', specIdx: 1 });
-    state.leds.push({
-      id: nextId('led'),
-      anode: 'G20',
-      cathode: 'G22',
-      color
+    // NAND(A,B) feeds both inputs of a second NAND, producing AND(A,B).
+    const firstIc = { id: nextId('ic'), type: '7400', startCol: 4 };
+    const secondIc = { id: nextId('ic'), type: '7400', startCol: 14 };
+    state.ics.push(firstIc, secondIc);
+
+    connectIcPower(firstIc, 'rail-top-pos-2', 'rail-top-neg-2');
+    connectIcPower(secondIc, 'rail-top-pos-5', 'rail-top-neg-5');
+    addWire(getIcPinHole(firstIc, 1), 'rail-top-pos-3', '#ef4444');
+    addWire(getIcPinHole(firstIc, 2), 'rail-top-pos-4', '#ef4444');
+    addWire(getIcPinHole(firstIc, 3), getIcPinHole(secondIc, 1), '#eab308');
+    addWire(getIcPinHole(firstIc, 3), getIcPinHole(secondIc, 2), '#eab308');
+
+    const outputHole = getIcPinHole(secondIc, 3);
+    const resistorEnd = 'F24';
+    const ledCathode = 'F26';
+    state.resistors.push({ id: nextId('res'), holeA: outputHole, holeB: resistorEnd, specIdx: 1 });
+    state.leds.push({ id: nextId('led'), anode: resistorEnd, cathode: ledCathode, color: '#14b8a6' });
+    addWire(ledCathode, 'rail-top-neg-12', '#1e293b');
+    setStatus('مدار دوطبقهٔ NAND با دو آی‌سی 7400 آماده شد؛ ورودی‌ها ثابت و LED خروجی از مسیر مقاومت ۳۳۰ اهم متصل است.');
+  } else if (singleGatePresets[name]) {
+    const preset = singleGatePresets[name];
+    const ic = { id: nextId('ic'), type: preset.ic, startCol: 10 };
+    state.ics.push(ic);
+
+    connectIcPower(ic, 'rail-top-pos-2', 'rail-top-neg-2');
+    preset.inputs.forEach((input, index) => {
+      const rail = input.value ? `rail-top-pos-${3 + index}` : `rail-top-neg-${3 + index}`;
+      addWire(getIcPinHole(ic, input.pin), rail, input.value ? '#ef4444' : '#1e293b');
     });
-    state.wires.push({ id: nextId('w'), from: 'J22', to: 'rail-top-neg-22', color: '#1e293b' });
-    setStatus(`مدار سه‌بعدی ${IC_SPECS[icType].name} بارگذاری شد. روی کلیدهای 0/1 کلیک کنید.`);
-  } else if (name === 'not_gate') {
-    state.ics.push({ id: nextId('ic'), type: '7404', startCol: 10 });
-    state.wires.push({ id: nextId('w'), from: 'A10', to: 'rail-top-pos-10', color: '#ef4444' });
-    state.wires.push({ id: nextId('w'), from: 'J16', to: 'rail-top-neg-16', color: '#1e293b' });
-    state.switches.push({ id: nextId('sw'), hole: 'J10', value: 0 });
-    state.resistors.push({ id: nextId('res'), holeA: 'H11', holeB: 'H19', specIdx: 1 });
-    state.leds.push({ id: nextId('led'), anode: 'G19', cathode: 'G21', color: '#22c55e' });
-    state.wires.push({ id: nextId('w'), from: 'J21', to: 'rail-top-neg-21', color: '#1e293b' });
-    setStatus('مدار سه‌بعدی گیت NOT (7404) بارگذاری شد. ورودی ۰ است پس LED روشن است!');
+
+    addOutputIndicator(getIcPinHole(ic, preset.output), preset.color);
+    setStatus(`مدار گیت ${preset.label} با آی‌سی ${preset.ic} آماده شد؛ ورودی‌ها با سیم به ریل‌های تغذیه متصل‌اند و خروجی از مقاومت ۳۳۰ اهم به یک LED می‌رسد.`);
   }
 
   updateSimulation();
