@@ -1868,7 +1868,6 @@ function loadPresetRaw(name) {
       cathode: ledCathode,
       color
     });
-    addWire(ledCathode, `${row}${column + 10}`, '#1e293b');
     addWire(ledCathode, 'rail-top-neg-12', '#1e293b');
   };
 
