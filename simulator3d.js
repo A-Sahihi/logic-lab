@@ -1611,6 +1611,7 @@ function render3DComponents() {
       sharedPBRMaterials.polymer(colorHex, { roughness: 0.62, metalness: 0.0, clearcoat: 0.12, clearcoatRoughness: 0.55 })
     );
     cable.castShadow = true;
+    cable.userData = { kind: 'wire', hoverLabel: `سیم منبع تغذیه / PSU lead: ${holeId}` };
     componentsGroup.add(cable);
 
     // Metallic alligator jaw
@@ -1620,6 +1621,7 @@ function render3DComponents() {
     );
     clip.position.copy(endPos).add(new THREE.Vector3(0, 0.22, 0));
     clip.rotation.x = Math.PI;
+    clip.userData = { kind: 'wire', hoverLabel: `گیرهٔ منبع تغذیه / PSU clip: ${holeId}` };
     componentsGroup.add(clip);
   };
 
