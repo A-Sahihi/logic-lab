@@ -48,7 +48,7 @@ export function createDCView3D(stage, api) {
   const contactShadowTexture=shadowTexture();
   const objectGroup=new THREE.Group(),wireGroup=new THREE.Group();scene.add(wireGroup,objectGroup);
   const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),-.03);
-  const terminalMap=new Map(),terminalDirectionMap=new Map(),componentMap=new Map(),wireMap=new Map();let currentState=null,selectedWire=null,selectedComponentId=null,selectionOutline=null,wireStart=null,drag=null,hovered=null,raf=0,dragRenderRaf=0,active=false,disposed=false,frameCount=0,quality="auto",labelsVisible=true,hasAutoFramed=false,hoverTip=null,hoverTimer=0,hoverTarget=null,hoverX=0,hoverY=0;
+  const terminalMap=new Map(),terminalDirectionMap=new Map(),terminalHitMap=new Map(),componentMap=new Map(),wireMap=new Map();let currentState=null,selectedWire=null,selectedComponentId=null,selectionOutline=null,wireStart=null,drag=null,hovered=null,raf=0,dragRenderRaf=0,active=false,disposed=false,frameCount=0,quality="auto",labelsVisible=true,hasAutoFramed=false,hoverTip=null,hoverTimer=0,hoverTarget=null,hoverX=0,hoverY=0;
   const pbrMaterials=createPBRMaterialFactories();
   const mat=pbrMaterials.standard;
   const physical=pbrMaterials.physical;
@@ -81,7 +81,7 @@ export function createDCView3D(stage, api) {
   function sevenSegmentTexture(value,bg="#080e12",fg="#ff647e"){const c=document.createElement("canvas");c.width=640;c.height=192;const x=c.getContext("2d");x.fillStyle=bg;x.fillRect(0,0,c.width,c.height);x.shadowColor=fg;x.shadowBlur=12;const text=String(value).padStart(4," ");const digits={0:"abcdef",1:"bc",2:"abged",3:"abgcd",4:"fgbc",5:"afgcd",6:"afgecd",7:"abc",8:"abcdefg",9:"abfgcd",O:"abcdef",L:"def",E:"afged",R:"ge",H:"fgebc",A:"abcefg",C:"afed",U:"bcdef",F:"afge"};let cx=(c.width-text.length*112)/2;for(const raw of text){const ch=raw.toUpperCase();if(digits[ch]){const h=16,shapes={a:[cx+12,12,70,h],g:[cx+12,88,70,h],d:[cx+12,164,70,h],f:[cx,24,h,58],b:[cx+82,24,h,58],e:[cx,100,h,58],c:[cx+82,100,h,58]};for(const k of digits[ch]){const s=shapes[k];x.fillStyle=fg;x.fillRect(...s);}cx+=112;}else if(ch==="."){x.fillStyle=fg;x.fillRect(cx,164,14,14);cx+=32;}else if(ch==="-"){x.fillStyle=fg;x.fillRect(cx+12,88,70,16);cx+=112;}else if(ch===" "){cx+=42;}else{cx+=28;}}x.shadowBlur=0;const t=new THREE.CanvasTexture(c);return configureTexture(t,renderer,{anisotropy:8});}
   function box(parent,name,size,pos,material,userData={}){const o=new THREE.Mesh(new THREE.BoxGeometry(...size),material);o.position.set(...pos);o.castShadow=true;o.receiveShadow=true;o.userData={...userData,kind:userData.kind||"component",id:userData.id||parent.userData?.id};parent.add(o);return o;}
   function cyl(parent,r,h,pos,color,userData={},rot=[Math.PI/2,0,0]){const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,24),mat(color,.3,.72));o.position.set(...pos);o.rotation.set(...rot);o.castShadow=true;o.userData=userData;parent.add(o);return o;}
-  function addTerminal(parent,id,owner,key,pos,color,orientation="front"){const g=new THREE.Group();g.position.set(...pos);g.userData={kind:"terminal",terminal:id,owner,key};parent.add(g);const front=orientation==="front";const axis=front?new THREE.Vector3(0,0,1):new THREE.Vector3(0,1,0);const stem=new THREE.Mesh(new THREE.CylinderGeometry(.48,.54,.72,32),mat(color,.3,.52));stem.rotation.x=front?Math.PI/2:0;stem.position.copy(axis.clone().multiplyScalar(.3));stem.castShadow=true;g.add(stem);const ring=new THREE.Mesh(new THREE.TorusGeometry(.49,.085,12,32),mat(0xd8e0e4,.2,.9));if(front)ring.position.z=.68;else{ring.position.y=.68;ring.rotation.x=Math.PI/2;}g.add(ring);const hole=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.08,24),mat(0x11171d,.3,.25));hole.rotation.x=front?Math.PI/2:0;if(front)hole.position.z=.71;else hole.position.y=.71;g.add(hole);const hit=new THREE.Mesh(new THREE.SphereGeometry(.7,14,12),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));hit.position.copy(axis.clone().multiplyScalar(.35));hit.userData={kind:"terminal",terminal:id,owner,key};g.add(hit);parent.updateWorldMatrix(true,false);const world=new THREE.Vector3(...pos);parent.localToWorld(world);const worldAxis=axis.clone().transformDirection(parent.matrixWorld);terminalMap.set(id,world.clone().add(worldAxis.clone().multiplyScalar(.68)));terminalDirectionMap.set(id,worldAxis);return g;}
+  function addTerminal(parent,id,owner,key,pos,color,orientation="front"){const g=new THREE.Group();g.position.set(...pos);g.userData={kind:"terminal",terminal:id,owner,key};parent.add(g);const front=orientation==="front";const axis=front?new THREE.Vector3(0,0,1):new THREE.Vector3(0,1,0);const stem=new THREE.Mesh(new THREE.CylinderGeometry(.48,.54,.72,32),mat(color,.3,.52));stem.rotation.x=front?Math.PI/2:0;stem.position.copy(axis.clone().multiplyScalar(.3));stem.castShadow=true;g.add(stem);const ring=new THREE.Mesh(new THREE.TorusGeometry(.49,.085,12,32),mat(0xd8e0e4,.2,.9));if(front)ring.position.z=.68;else{ring.position.y=.68;ring.rotation.x=Math.PI/2;}g.add(ring);const hole=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.08,24),mat(0x11171d,.3,.25));hole.rotation.x=front?Math.PI/2:0;if(front)hole.position.z=.71;else hole.position.y=.71;g.add(hole);const hit=new THREE.Mesh(new THREE.SphereGeometry(.7,14,12),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));hit.position.copy(axis.clone().multiplyScalar(.35));hit.userData={kind:"terminal",terminal:id,owner,key};g.add(hit);terminalHitMap.set(id,hit);parent.updateWorldMatrix(true,false);const world=new THREE.Vector3(...pos);parent.localToWorld(world);const worldAxis=axis.clone().transformDirection(parent.matrixWorld);terminalMap.set(id,world.clone().add(worldAxis.clone().multiplyScalar(.68)));terminalDirectionMap.set(id,worldAxis);return g;}
   function resistorBands(value){const palette=["#171717","#8b4513","#c0392b","#e67e22","#f1c40f","#2e9b57","#3478c8","#8e44ad","#7f8c8d","#f5f5f5"];const d=String(Math.max(1,Math.round(value)));const exp=Math.max(0,Math.min(9,d.length-2));return [palette[Number(d[0])],palette[Number(d[1])],palette[exp],"#d6b65e"];}
   function makeResistor(c){
     const g=new THREE.Group();g.scale.setScalar(THREE.MathUtils.clamp(Number(c.visualScale)||1,.72,1.55));
@@ -442,7 +442,7 @@ export function createDCView3D(stage, api) {
     });
   }
   function render(state){
-    currentState=state;clearSelectionOutline();terminalMap.clear();terminalDirectionMap.clear();componentMap.clear();wireMap.clear();clear(objectGroup);clear(wireGroup);
+    currentState=state;clearSelectionOutline();terminalMap.clear();terminalDirectionMap.clear();terminalHitMap.clear();componentMap.clear();wireMap.clear();clear(objectGroup);clear(wireGroup);
     state.components.forEach(c=>{if(c.type==="resistor")makeResistor(c);else if(c.type==="psu")makePSU(c);else makeMeter(c);});
     objectGroup.traverse(o=>{if(!o.isMesh)return;const kind=o.userData?.kind;if(["detail","label","meter-control","contact-shadow","resize-handle"].includes(kind)||o.parent?.userData?.kind==="terminal"){o.castShadow=false;o.receiveShadow=false;}});
     renderWires(state);
@@ -501,7 +501,24 @@ export function createDCView3D(stage, api) {
       hoverTimer=setTimeout(()=>{hoverTimer=0;if(hoverTarget!==target||drag||!hoverTip)return;hoverTip.textContent=text;hoverTip.style.display="block";hoverTip.setAttribute("aria-hidden","false");placeHoverTip(hoverX,hoverY);},380);
     }else if(hoverTip.style.display!=="none")placeHoverTip(hoverX,hoverY);
   }
-  function pick(e){const hits=ray(e).map(h=>tagged(h.object)).filter(Boolean),order=e.button===2?["wire","plug","terminal","control","meter-control","resize-handle","label","detail","component"]:["resize-handle","terminal","control","meter-control","label","detail","wire","plug","component"];for(const kind of order){const hit=hits.find(h=>h.userData.kind===kind);if(hit)return hit;}return hits[0]||null;}
+  function nearestTerminal(e){
+    const rect=canvas.getBoundingClientRect();let best=20*20,nearest=null;
+    for(const [id,world] of terminalMap){
+      const p=world.clone().project(camera);if(p.z< -1||p.z>1)continue;
+      const x=rect.left+(p.x+1)*rect.width/2,y=rect.top+(1-p.y)*rect.height/2,dx=e.clientX-x,dy=e.clientY-y,distance=dx*dx+dy*dy;
+      if(distance<=best){const hit=terminalHitMap.get(id);if(hit){best=distance;nearest=hit;}}
+    }
+    return nearest;
+  }
+  function pick(e){
+    const hits=ray(e).map(h=>tagged(h.object)).filter(Boolean);
+    const priority=e.button===2?["wire","plug","resize-handle","terminal","control","meter-control"]:["resize-handle","terminal","control","meter-control"];
+    for(const kind of priority){const hit=hits.find(h=>h.userData.kind===kind);if(hit)return hit;}
+    const near=nearestTerminal(e);if(near)return near;
+    const secondary=e.button===2?["label","detail","component"]:["label","detail","wire","plug","component"];
+    for(const kind of secondary){const hit=hits.find(h=>h.userData.kind===kind);if(hit)return hit;}
+    return hits[0]||null;
+  }
   function ground(e){const r=canvas.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);raycaster.setFromCamera(pointer,camera);const v=new THREE.Vector3();return raycaster.ray.intersectPlane(plane,v)?v:null;}
   function toModel(v){return {x:600+v.x*25,y:380+v.z*25};}
   canvas.addEventListener("pointermove",e=>{
