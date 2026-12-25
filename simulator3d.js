@@ -1132,6 +1132,25 @@ function onCanvasHover(e) {
 
   const tooltip = document.getElementById('holeTooltip');
   const stageRect = document.getElementById('boardStage').getBoundingClientRect();
+  const showTooltip = (label) => {
+    tooltip.textContent = label;
+    tooltip.style.left = \`\${e.clientX - stageRect.left}px\`;
+    tooltip.style.top = \`\${e.clientY - stageRect.top}px\`;
+    tooltip.classList.remove('hidden');
+  };
+
+  // Prefer a placed component over the breadboard hole beneath it.
+  const componentHits = raycaster.intersectObjects(componentsGroup.children, true);
+  let component = componentHits[0]?.object;
+  while (component && !component.userData?.kind) component = component.parent;
+  if (component?.userData?.hoverLabel) {
+    if (state.hoveredHoleId !== null) {
+      state.hoveredHoleId = null;
+      updateHoleColors();
+    }
+    showTooltip(component.userData.hoverLabel);
+    return;
+  }
 
   const hits = raycaster.intersectObject(holesMesh, false);
   if (hits.length > 0) {
@@ -1140,10 +1159,7 @@ function onCanvasHover(e) {
       state.hoveredHoleId = hole.holeId;
       updateHoleColors();
     }
-    tooltip.textContent = hole.holeId;
-    tooltip.style.left = `${e.clientX - stageRect.left}px`;
-    tooltip.style.top = `${e.clientY - stageRect.top}px`;
-    tooltip.classList.remove('hidden');
+    showTooltip(\`سوراخ بردبرد / Breadboard hole: \${hole.holeId}\`);
   } else {
     if (state.hoveredHoleId !== null) {
       state.hoveredHoleId = null;
@@ -1152,7 +1168,6 @@ function onCanvasHover(e) {
     tooltip.classList.add('hidden');
   }
 }
-
 function onCanvasClick(e) {
   updatePointer(e);
   raycaster.setFromCamera(pointer, camera);
@@ -1578,7 +1593,7 @@ function render3DComponents() {
       sharedPBRMaterials.polymer(w.color, { roughness: 0.58, metalness: 0.0, clearcoat: 0.18, clearcoatRoughness: 0.48 })
     );
     tube.castShadow = true;
-    tube.userData = { kind: 'wire', id: w.id };
+    tube.userData = { kind: 'wire', id: w.id, hoverLabel: `سیم رابط / Jumper wire: ${w.from} → ${w.to}` };
     componentsGroup.add(tube);
   });
 
@@ -1625,7 +1640,7 @@ function render3DComponents() {
     const height = 0.42;
 
     const icGroup = new THREE.Group();
-    icGroup.userData = { kind: 'ic', id: ic.id };
+    icGroup.userData = { kind: 'ic', id: ic.id, hoverLabel: `آی‌سی / IC: ${ic.type} — ${IC_SPECS[ic.type]?.name || ''}` };
 
     // IC Epoxy Body with Canvas Label
     const tex = createIcLabelTexture(ic.type);
@@ -1665,7 +1680,7 @@ function render3DComponents() {
     const spec = RESISTOR_TYPES[r.specIdx];
 
     const resGroup = new THREE.Group();
-    resGroup.userData = { kind: 'resistor', id: r.id };
+    resGroup.userData = { kind: 'resistor', id: r.id, hoverLabel: `مقاومت / Resistor: ${spec.label} (${r.holeA}–${r.holeB})` };
 
     // Leads
     const leadCurve = new THREE.CatmullRomCurve3([
@@ -1711,7 +1726,7 @@ function render3DComponents() {
 
     const mid = h1.pos.clone().add(h2.pos).multiplyScalar(0.5);
     const ledGroup = new THREE.Group();
-    ledGroup.userData = { kind: 'led', id: led.id };
+    ledGroup.userData = { kind: 'led', id: led.id, hoverLabel: `LED: ${led.anode} → ${led.cathode} (${led.lit ? 'روشن / on' : 'خاموش / off'})` };
 
     // Legs
     [h1.pos, h2.pos].forEach(p => {
@@ -1761,7 +1776,7 @@ function render3DComponents() {
     if (!h) return;
 
     const swGroup = new THREE.Group();
-    swGroup.userData = { kind: 'switch', id: sw.id };
+    swGroup.userData = { kind: 'switch', id: sw.id, hoverLabel: `کلید ورودی / Input switch: ${sw.hole} (${sw.value ? '۱ / ON' : '۰ / OFF'})` };
 
     const base = new THREE.Mesh(
       new RoundedBoxGeometry(0.46, 0.25, 0.46, 3, 0.055),
