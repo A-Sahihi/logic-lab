@@ -6,7 +6,7 @@ import {
   DC_METER_MODE_OPTIONS, DC_METER_RANGES, dcMeterRange,
   dcMeterJackForRange, dcMeterFormat
 } from "./dc-instruments.js";
-import { createDCView3D } from "./dc-view3d.js?v=dc-hover-wires-20261225";
+import { createDCView3D } from "./dc-view3d.js?v=dc-hover-wires-r2-20261225";
 
 (() => {
   "use strict";
