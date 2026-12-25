@@ -635,12 +635,20 @@ import { createDCView3D } from "./dc-view3d.js";
     const endOwner=terminalOwner(wire.to)?.component;
     const leave=(point,component,other)=>{
       const dx=point.x-(component?.x??point.x),dy=point.y-(component?.y??point.y);
-      const length=Math.hypot(dx,dy)||1;
-      if (length===1) {
+      const length=Math.hypot(dx,dy);
+      if (!component||length<1) {
         const d=Math.hypot(other.x-point.x,other.y-point.y)||1;
-        return {x:point.x+(point.x-other.x)/d*34,y:point.y+(point.y-other.y)/d*34};
+        return {x:point.x+(point.x-other.x)/d*38,y:point.y+(point.y-other.y)/d*38};
       }
-      return {x:point.x+dx/length*36,y:point.y+dy/length*36};
+      const ux=dx/length,uy=dy/length;
+      const raw=component.type==="resistor"?[116,52]:component.type==="psu"?[205,108]:[102,132];
+      const scale=component.type==="meterC"?.86:1,angle=(component.rotation||0)*Math.PI/180;
+      const halfX=Math.abs(Math.cos(angle))*raw[0]*scale+Math.abs(Math.sin(angle))*raw[1]*scale;
+      const halfY=Math.abs(Math.sin(angle))*raw[0]*scale+Math.abs(Math.cos(angle))*raw[1]*scale;
+      const edgeX=Math.abs(ux)>0.001?halfX/Math.abs(ux):Infinity;
+      const edgeY=Math.abs(uy)>0.001?halfY/Math.abs(uy):Infinity;
+      const distance=Math.min(edgeX,edgeY)+22;
+      return {x:component.x+ux*distance,y:component.y+uy*distance};
     };
     const portA=leave(a,startOwner,b), portB=leave(b,endOwner,a);
     const step=28, cols=Math.floor(1200/step)+1, rows=Math.floor(1120/step)+1, total=cols*rows;
