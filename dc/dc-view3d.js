@@ -48,13 +48,13 @@ export function createDCView3D(stage, api) {
   const contactShadowTexture=shadowTexture();
   const objectGroup=new THREE.Group(),wireGroup=new THREE.Group();scene.add(wireGroup,objectGroup);
   const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),-.03);
-  const terminalMap=new Map(),terminalDirectionMap=new Map(),componentMap=new Map(),wireMap=new Map();let currentState=null,selectedWire=null,selectedComponentId=null,selectionOutline=null,wireStart=null,drag=null,hovered=null,raf=0,dragRenderRaf=0,active=false,disposed=false,frameCount=0,quality="auto",labelsVisible=true,hasAutoFramed=false;
+  const terminalMap=new Map(),terminalDirectionMap=new Map(),componentMap=new Map(),wireMap=new Map();let currentState=null,selectedWire=null,selectedComponentId=null,selectionOutline=null,wireStart=null,drag=null,hovered=null,raf=0,dragRenderRaf=0,active=false,disposed=false,frameCount=0,quality="auto",labelsVisible=true,hasAutoFramed=false,hoverTip=null,hoverTimer=0,hoverTarget=null,hoverX=0,hoverY=0;
   const pbrMaterials=createPBRMaterialFactories();
   const mat=pbrMaterials.standard;
   const physical=pbrMaterials.physical;
   function rounded(parent,name,size,pos,material,radius=.35,userData={}){const o=new THREE.Mesh(new RoundedBoxGeometry(size[0],size[1],size[2],5,radius),material);o.name=name;o.position.set(...pos);o.castShadow=true;o.receiveShadow=true;o.userData={...userData,kind:userData.kind||"component",id:userData.id||parent.userData?.id};parent.add(o);return o;}
   function lineTube(parent,points,radius,material){const mesh=new THREE.Mesh(straightWireGeometry(points.map(p=>new THREE.Vector3(...p)),radius),material);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;}
-  function faceLabel(parent,text,pos,size=[2,.55],bg="#1d2b35",fg="#edf5f8"){const mesh=new THREE.Mesh(new THREE.PlaneGeometry(size[0],size[1]),new THREE.MeshBasicMaterial({map:textTexture([text],512,128,bg,fg),transparent:true,toneMapped:false}));mesh.position.set(...pos);mesh.userData.kind="label";parent.add(mesh);return mesh;}
+  function faceLabel(parent,text,pos,size=[2,.55],bg="#1d2b35",fg="#edf5f8"){const mesh=new THREE.Mesh(new THREE.PlaneGeometry(size[0],size[1]),new THREE.MeshBasicMaterial({map:textTexture([text],512,128,bg,fg),transparent:true,toneMapped:false}));mesh.name=String(text);mesh.position.set(...pos);mesh.userData.kind="label";parent.add(mesh);return mesh;}
   function screw(parent,pos){const base=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.18,24),mat(0x9ba5ab,.28,.82));base.position.set(...pos);base.castShadow=true;parent.add(base);const slot=new THREE.Mesh(new THREE.BoxGeometry(.34,.035,.06),mat(0x26313a,.35,.7));slot.position.set(pos[0],pos[1]+.105,pos[2]);parent.add(slot);}
   function foot(parent,pos){const f=new THREE.Mesh(new THREE.CylinderGeometry(.55,.62,.48,24),mat(0x171b20,.86,.02));f.position.set(...pos);f.castShadow=true;parent.add(f);}
   function addContactShadow(parent,width,depth){const material=new THREE.MeshBasicMaterial({map:contactShadowTexture,transparent:true,opacity:.46,depthWrite:false,toneMapped:false});material.userData.sharedTexture=true;const m=new THREE.Mesh(new THREE.PlaneGeometry(width,depth),material);m.rotation.x=-Math.PI/2;m.position.y=.018;m.renderOrder=1;m.userData={kind:"contact-shadow"};parent.add(m);}
@@ -456,7 +456,52 @@ export function createDCView3D(stage, api) {
   }
   function ray(e){const r=canvas.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);raycaster.setFromCamera(pointer,camera);return raycaster.intersectObjects([...objectGroup.children,...wireGroup.children],true);}
   function tagged(obj){while(obj&&obj!==scene){if(obj.userData?.kind)return obj;obj=obj.parent;}return null;}
-  function pick(e){const hits=ray(e).map(h=>tagged(h.object)).filter(Boolean),order=e.button===2?["wire","plug","terminal","control","meter-control","resize-handle","component"]:["resize-handle","terminal","control","meter-control","component","wire","plug"];for(const kind of order){const hit=hits.find(h=>h.userData.kind===kind);if(hit)return hit;}return hits[0]||null;}
+  function componentForHit(hit){let node=hit;while(node&&node!==scene){if(node.userData?.kind==="component"&&node.userData.id)return node;node=node.parent;}return null;}
+  function componentLabel(c){if(!c)return "قطعه";if(c.type==="psu")return "منبع تغذیه DC";if(c.type==="resistor")return "مقاومت "+(c.nominal||"")+" Ω";return "مولتی‌متر "+(c.model||"");}
+  function terminalLabel(owner,key){
+    if(owner?.type==="psu")return ({ch2n:"پورت CH2− · منفی کانال ۲",ch2p:"پورت CH2+ · مثبت کانال ۲",gnd:"پورت GND · زمین",ch1n:"پورت CH1− · منفی کانال ۱",ch1p:"پورت CH1+ · مثبت کانال ۱"})[key]||"پورت "+key;
+    if(String(owner?.type||"").startsWith("meter"))return ({com:"ورودی COM · مشترک",v:"ورودی VΩ · ولتاژ و مقاومت",ma:"ورودی mA · میلی‌آمپر",a10:"ورودی 10A · جریان بالا"})[key]||"ورودی "+key;
+    return "ترمینال "+String(key||"")+" مقاومت";
+  }
+  function terminalDescription(id){const c=currentState?.components.find(item=>Object.values(item.terminals||{}).includes(id));const key=c?Object.keys(c.terminals).find(k=>c.terminals[k]===id):"";return terminalLabel(c,key);}
+  function translateLabel(text){
+    const raw=String(text||"").trim(),key=raw.toUpperCase();
+    const words={"DC POWER SUPPLY":"منبع تغذیه DC","DUAL OUTPUT / CC / CV":"خروجی دوگانه · CC / CV","CURRENT":"تنظیم جریان","VOLTAGE":"تنظیم ولتاژ","CH1":"کانال ۱ · CH1","CH2":"کانال ۲ · CH2","POWER":"روشن / خاموش","OUTPUT":"خروجی","TRACKING":"ردیابی کانال‌ها","CV":"ولتاژ ثابت · CV","CC":"جریان ثابت · CC","DIGITAL MULTIMETER":"مولتی‌متر دیجیتال","V⎓":"ولتاژ DC","V~":"ولتاژ AC","Ω":"مقاومت","A⎓":"جریان DC","A~":"جریان AC","MA":"میلی‌آمپر · mA","HFE":"بهره ترانزیستور · hFE","DIODE":"تست دیود","CAP":"ظرفیت خازنی","OFF":"خاموش","COM":"ورودی مشترک · COM","VΩ":"ورودی ولتاژ / مقاومت · VΩ","10A":"ورودی جریان · 10A"};
+    return words[key]||raw;
+  }
+  function detailLabel(name,c){
+    const key=String(name||"").toLowerCase();
+    const names={"acrylic-base":"پایهٔ شفاف","acrylic-top":"روکش شفاف","terminal-block":"محفظهٔ ترمینال","lower-chassis":"بدنهٔ منبع تغذیه","front-bezel":"قاب جلویی","front-face":"پنل جلویی","upper-lip":"لبهٔ بالایی","lower-lip":"لبهٔ پایینی","top-vent":"شیار تهویهٔ بالا","side-vent":"شیار تهویهٔ کناری","display-recess":"فرورفتگی نمایشگر","display-glass":"شیشهٔ نمایشگر","knob-knurl":"شیارهای دستگیره","knob-index":"نشانگر دستگیره","rubber-sleeve":"روکش لاستیکی","upper-shoulder":"قسمت بالایی بدنه","lower-bumper":"ضربه‌گیر پایینی","inner-case":"قاب داخلی","front-fascia":"پنل جلویی","lcd-surround":"قاب نمایشگر","lcd-bezel":"حاشیهٔ نمایشگر","dial-knurl":"شیارهای کلید انتخاب حالت","side-grip":"گریپ کناری","tilt-stand":"پایهٔ نگهدارنده","terminal":"ترمینال","detail":"جزئیات قطعه"};
+    return names[key]||((key&&key!=="component")?"بخش "+String(name).replaceAll("-"," "):componentLabel(c));
+  }
+  function describeHit(hit){
+    const d=hit?.userData||{},component=componentForHit(hit),c=component?api.componentById(component.userData.id):d.owner?api.componentById(d.owner):d.id?api.componentById(d.id):null,base=componentLabel(c);
+    if(d.kind==="terminal")return base+" · "+terminalLabel(c,d.key);
+    if(d.kind==="control"){const names={"ch2-current":"تنظیم جریان کانال ۲","ch2-voltage":"تنظیم ولتاژ کانال ۲","ch1-current":"تنظیم جریان کانال ۱","ch1-voltage":"تنظیم ولتاژ کانال ۱",power:"کلید روشن / خاموش",output:"کلید خروجی",tracking:"کلید ردیابی کانال‌ها"};return base+" · "+(names[d.control]||"کنترل "+d.control);}
+    if(d.kind==="meter-control"){const names={power:"کلید روشن / خاموش",hold:"کلید نگه‌داشتن مقدار · HOLD",range:"کلید بازهٔ اندازه‌گیری",mode:"کلید انتخاب حالت اندازه‌گیری"};return base+" · "+(names[d.control]||"کنترل "+d.control);}
+    if(d.kind==="wire"||d.kind==="plug"){const w=currentState?.wires.find(item=>item.id===(d.id||d.wire));const colors={red:"قرمز",black:"مشکی",blue:"آبی",yellow:"زرد",teal:"فیروزه‌ای",brown:"قهوه‌ای"};return "سیم "+(colors[w?.color]||"")+" · "+(w?terminalDescription(w.from)+" تا "+terminalDescription(w.to):"سیم اتصال");}
+    if(d.kind==="label")return base+" · "+translateLabel(hit.name);
+    if(d.kind==="detail")return base+" · "+detailLabel(hit.name,c);
+    if(d.kind==="component"&&hit!==component&&hit.name)return base+" · "+detailLabel(hit.name,c);
+    return base;
+  }
+  function ensureHoverTip(){
+    if(hoverTip?.isConnected)return;
+    hoverTip=document.createElement("div");hoverTip.setAttribute("role","tooltip");hoverTip.setAttribute("aria-hidden","true");
+    Object.assign(hoverTip.style,{position:"fixed",display:"none",zIndex:"2147483647",maxWidth:"min(320px,75vw)",padding:"7px 11px",border:"1px solid rgba(208,224,235,.42)",borderRadius:"7px",background:"rgba(13,22,30,.97)",color:"#f5f8fa",boxShadow:"0 5px 18px rgba(0,0,0,.4)",font:"600 13px/1.55 Arial,sans-serif",textAlign:"right",direction:"rtl",whiteSpace:"normal",pointerEvents:"none"});
+    document.body.appendChild(hoverTip);
+  }
+  function placeHoverTip(x,y){if(!hoverTip)return;const left=Math.min(x+15,window.innerWidth-hoverTip.offsetWidth-8),top=Math.min(y+17,window.innerHeight-hoverTip.offsetHeight-8);hoverTip.style.left=Math.max(8,left)+"px";hoverTip.style.top=Math.max(8,top)+"px";}
+  function hideHoverTip(){if(hoverTimer){clearTimeout(hoverTimer);hoverTimer=0;}hoverTarget=null;if(hoverTip){hoverTip.style.display="none";hoverTip.setAttribute("aria-hidden","true");}}
+  function updateHoverTip(e,hit){
+    hoverX=e.clientX;hoverY=e.clientY;const text=hit?describeHit(hit):"",target=hit?.uuid||"";
+    if(!text||!target||drag){hideHoverTip();return;}ensureHoverTip();
+    if(target!==hoverTarget){
+      if(hoverTimer)clearTimeout(hoverTimer);hoverTarget=target;hoverTip.style.display="none";hoverTip.setAttribute("aria-hidden","true");
+      hoverTimer=setTimeout(()=>{hoverTimer=0;if(hoverTarget!==target||drag||!hoverTip)return;hoverTip.textContent=text;hoverTip.style.display="block";hoverTip.setAttribute("aria-hidden","false");placeHoverTip(hoverX,hoverY);},380);
+    }else if(hoverTip.style.display!=="none")placeHoverTip(hoverX,hoverY);
+  }
+  function pick(e){const hits=ray(e).map(h=>tagged(h.object)).filter(Boolean),order=e.button===2?["wire","plug","terminal","control","meter-control","resize-handle","label","detail","component"]:["resize-handle","terminal","control","meter-control","label","detail","wire","plug","component"];for(const kind of order){const hit=hits.find(h=>h.userData.kind===kind);if(hit)return hit;}return hits[0]||null;}
   function ground(e){const r=canvas.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);raycaster.setFromCamera(pointer,camera);const v=new THREE.Vector3();return raycaster.ray.intersectPlane(plane,v)?v:null;}
   function toModel(v){return {x:600+v.x*25,y:380+v.z*25};}
   canvas.addEventListener("pointermove",e=>{
@@ -466,22 +511,25 @@ export function createDCView3D(stage, api) {
     const hit=pick(e),visual=hit?.userData.kind==="terminal"?(hit.userData.terminal?hit.parent:hit):hit;
     if(hovered&&hovered!==visual)hovered.scale.setScalar(1);
     if(visual?.userData.kind==="terminal"&&hovered!==visual){visual.scale.setScalar(1.16);hovered=visual;}else if(!visual||visual.userData.kind!=="terminal")hovered=null;
+    updateHoverTip(e,hit);
     canvas.style.cursor=hit?.userData.kind==="terminal"?"crosshair":hit?.userData.kind==="resize-handle"?"nwse-resize":hit?"pointer":"grab";
   });
+  canvas.addEventListener("pointerleave",()=>hideHoverTip());
   canvas.addEventListener("pointerdown",e=>{
+    hideHoverTip();
     if(e.button===2){e.preventDefault();e.stopImmediatePropagation();return;}if(e.button!==0)return;
     const hit=pick(e);if(!hit){selectedComponentId=null;updateSelectionOutline();api.selectComponent(null);drag={kind:"orbit"};return;}const d=hit.userData;
     if(d.kind==="resize-handle"){const c=api.componentById(d.id);if(!c)return;drag={kind:"resize",id:d.id,startY:e.clientY,startScale:Number(c.visualScale)||1,moved:false};canvas.setPointerCapture(e.pointerId);controls.enabled=false;return;}if(d.kind==="terminal"){if(wirePreviewStart)clearWirePreview();else wirePreviewStart=terminalMap.get(d.terminal)?.clone()||null;api.selectTerminal(d.terminal);return;}
     if(d.kind==="wire"||d.kind==="plug"){selectedComponentId=null;updateSelectionOutline();api.selectComponent(null);selectedWire=d.id||d.wire;api.selectWire(selectedWire);return;}
     if(d.kind==="control"){if(d.control==="output"||d.control==="power"||d.control==="tracking"){api.control(d.control);return;}drag={kind:"knob",control:d.control,owner:d.owner,lastY:e.clientY,moved:false};canvas.setPointerCapture(e.pointerId);controls.enabled=false;return;}
     if(d.kind==="meter-control"){if(d.control!=="mode"){api.meterControl(d.control,d.owner);return;}drag={kind:"dial",owner:d.owner,lastY:e.clientY,moved:false};canvas.setPointerCapture(e.pointerId);controls.enabled=false;return;}
-    if(d.kind==="component"){selectedComponentId=d.id;updateSelectionOutline();api.selectComponent(d.id);drag={kind:"part",id:d.id,startX:e.clientX,startY:e.clientY,moved:false};canvas.setPointerCapture(e.pointerId);controls.enabled=false;}
+    if(d.kind==="component"||d.kind==="detail"||d.kind==="label"){const target=componentForHit(hit);if(!target)return;const id=target.userData.id;selectedComponentId=id;updateSelectionOutline();api.selectComponent(id);drag={kind:"part",id,startX:e.clientX,startY:e.clientY,moved:false};canvas.setPointerCapture(e.pointerId);controls.enabled=false;}
   });
   canvas.addEventListener("pointerup",()=>{if(drag?.kind==="part"&&!drag.moved)window.dispatchEvent(new CustomEvent("dc:component-clicked",{detail:{id:drag.id}}));if((drag?.kind==="part"||drag?.kind==="resize")&&drag.moved)api.finishDrag();if(drag?.kind==="knob"&&!drag.moved)api.control(drag.control,drag.owner);if(drag?.kind==="dial"&&!drag.moved)api.meterControl("mode",drag.owner);drag=null;controls.enabled=true;});
   canvas.addEventListener("contextmenu",e=>{e.preventDefault();if(suppressContextMenu){suppressContextMenu=false;return;}const hit=pick(e);if(hit?.userData.kind==="wire"||hit?.userData.kind==="plug")api.deleteWire(hit.userData.id||hit.userData.wire);});
   canvas.addEventListener("wheel",e=>{const hit=pick(e);if(hit?.userData.kind==="control")api.control(hit.userData.control,hit.userData.owner);else if(hit?.userData.kind==="meter-control")api.meterControl(hit.userData.control,hit.userData.owner);},{passive:true});
   document.addEventListener("dc:activate",()=>{active=true;resize.disconnect();resize.observe(stage);draw();});
-  document.addEventListener("dc:deactivate",()=>{active=false;if(raf)cancelAnimationFrame(raf);raf=0;clearWirePreview();api.cancelWire();});
+  document.addEventListener("dc:deactivate",()=>{active=false;if(raf)cancelAnimationFrame(raf);raf=0;clearWirePreview();hideHoverTip();api.cancelWire();});
   function dropPoint(clientX,clientY){const p=ground({clientX,clientY});return p?toModel(p):{x:600,y:380};}
   function topView(){
     const bounds=new THREE.Box3().setFromObject(objectGroup);bounds.expandByObject(desk);const center=bounds.getCenter(new THREE.Vector3());
@@ -518,5 +566,5 @@ export function createDCView3D(stage, api) {
   resize.observe(stage);active=!document.getElementById("tab-dc")?.hidden;
   window.dc3dViewAPI={setGridVisible,setLabelsVisible,setQuality,setZoom,getZoom,panBy,zoomBy,rotateView,topView,perspective,fitAll,focus,getGridVisible:()=>grid.visible,getLabelsVisible:()=>labelsVisible,getQuality:()=>quality,getPixelRatio:()=>renderer.getPixelRatio()};window.dispatchEvent(new Event("dc:view-ready"));
   controls.addEventListener("change",()=>window.dispatchEvent(new CustomEvent("dc:camera-change",{detail:{zoom:getZoom()}})));
-  return {render,dropPoint,topView,perspective,fitAll,focus,rotateView,zoomBy,setZoom,setGridVisible,setLabelsVisible,setQuality,getZoom,getFrameCount:()=>frameCount,dispose(){disposed=true;resize.disconnect();controls.dispose();clearWirePreview();clearSelectionOutline();previewMat.dispose();clear(objectGroup);clear(wireGroup);scene.remove(workbenchGroup);disposeTree(workbenchGroup);contactShadowTexture.dispose();disposePBRTexture(scene.environment);renderer.dispose();}};
+  return {render,dropPoint,topView,perspective,fitAll,focus,rotateView,zoomBy,setZoom,setGridVisible,setLabelsVisible,setQuality,getZoom,getFrameCount:()=>frameCount,dispose(){disposed=true;resize.disconnect();controls.dispose();clearWirePreview();hideHoverTip();hoverTip?.remove();hoverTip=null;clearSelectionOutline();previewMat.dispose();clear(objectGroup);clear(wireGroup);scene.remove(workbenchGroup);disposeTree(workbenchGroup);contactShadowTexture.dispose();disposePBRTexture(scene.environment);renderer.dispose();}};
 }
