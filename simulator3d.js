@@ -1132,25 +1132,6 @@ function onCanvasHover(e) {
 
   const tooltip = document.getElementById('holeTooltip');
   const stageRect = document.getElementById('boardStage').getBoundingClientRect();
-  const showTooltip = (label) => {
-    tooltip.textContent = label;
-    tooltip.style.left = \`\${e.clientX - stageRect.left}px\`;
-    tooltip.style.top = \`\${e.clientY - stageRect.top}px\`;
-    tooltip.classList.remove('hidden');
-  };
-
-  // Prefer a placed component over the breadboard hole beneath it.
-  const componentHits = raycaster.intersectObjects(componentsGroup.children, true);
-  let component = componentHits[0]?.object;
-  while (component && !component.userData?.kind) component = component.parent;
-  if (component?.userData?.hoverLabel) {
-    if (state.hoveredHoleId !== null) {
-      state.hoveredHoleId = null;
-      updateHoleColors();
-    }
-    showTooltip(component.userData.hoverLabel);
-    return;
-  }
 
   const hits = raycaster.intersectObject(holesMesh, false);
   if (hits.length > 0) {
@@ -1159,7 +1140,10 @@ function onCanvasHover(e) {
       state.hoveredHoleId = hole.holeId;
       updateHoleColors();
     }
-    showTooltip(\`سوراخ بردبرد / Breadboard hole: \${hole.holeId}\`);
+    tooltip.textContent = hole.holeId;
+    tooltip.style.left = `${e.clientX - stageRect.left}px`;
+    tooltip.style.top = `${e.clientY - stageRect.top}px`;
+    tooltip.classList.remove('hidden');
   } else {
     if (state.hoveredHoleId !== null) {
       state.hoveredHoleId = null;
@@ -1168,6 +1152,7 @@ function onCanvasHover(e) {
     tooltip.classList.add('hidden');
   }
 }
+
 function onCanvasClick(e) {
   updatePointer(e);
   raycaster.setFromCamera(pointer, camera);
@@ -1568,38 +1553,32 @@ function render3DComponents() {
   const pinMat = sharedPBRMaterials.metal(0xc7d0d8, { metalness: 0.92, roughness: 0.22, clearcoat: 0.16, envMapIntensity: 1.25 });
 
   // 1. 3D Jumper Wires
-  state.wires.forEach((w, wireIndex) => {
+  state.wires.forEach(w => {
     const h1 = state.holeById.get(w.from);
     const h2 = state.holeById.get(w.to);
     if (!h1 || !h2) return;
 
-    // Keep wire ends anchored directly above their selected breadboard holes.
-    // Spread the center section into repeatable height/side lanes so long
-    // jumpers do not all occupy the same arch and visually tangle together.
     const p1 = h1.pos.clone();
     const p2 = h2.pos.clone();
-    const delta = p2.clone().sub(p1);
-    const dist = delta.length();
-    const horizontal = new THREE.Vector3(delta.x, 0, delta.z);
-    const perpendicular = horizontal.lengthSq() > 0
-      ? new THREE.Vector3(-horizontal.z, 0, horizontal.x).normalize()
-      : new THREE.Vector3(1, 0, 0);
-    const lane = wireIndex % 7;
-    const sideOffset = (lane - 3) * 0.11;
-    const arcH = 0.48 + Math.min(0.95, dist * 0.035) + lane * 0.10;
-    const start = p1.clone().setY(0.08);
-    const end = p2.clone().setY(0.08);
-    const control1 = p1.clone().lerp(p2, 1 / 3).addScaledVector(perpendicular, sideOffset).setY(arcH);
-    const control2 = p1.clone().lerp(p2, 2 / 3).addScaledVector(perpendicular, sideOffset).setY(arcH);
+    const dist = p1.distanceTo(p2);
+    const arcH = Math.min(2.6, 0.5 + dist * 0.22);
+    const mid = p1.clone().add(p2).multiplyScalar(0.5);
+    mid.y += arcH;
 
-    const curve = new THREE.CubicBezierCurve3(start, control1, control2, end);
+    const curve = new THREE.CatmullRomCurve3([
+      p1.clone().add(new THREE.Vector3(0, 0.05, 0)),
+      p1.clone().add(new THREE.Vector3(0, arcH * 0.65, 0)),
+      mid,
+      p2.clone().add(new THREE.Vector3(0, arcH * 0.65, 0)),
+      p2.clone().add(new THREE.Vector3(0, 0.05, 0))
+    ]);
 
     const tube = new THREE.Mesh(
       new THREE.TubeGeometry(curve, 24, 0.065, 8, false),
       sharedPBRMaterials.polymer(w.color, { roughness: 0.58, metalness: 0.0, clearcoat: 0.18, clearcoatRoughness: 0.48 })
     );
     tube.castShadow = true;
-    tube.userData = { kind: 'wire', id: w.id, hoverLabel: `سیم رابط / Jumper wire: ${w.from} → ${w.to}` };
+    tube.userData = { kind: 'wire', id: w.id };
     componentsGroup.add(tube);
   });
 
@@ -1617,7 +1596,6 @@ function render3DComponents() {
       sharedPBRMaterials.polymer(colorHex, { roughness: 0.62, metalness: 0.0, clearcoat: 0.12, clearcoatRoughness: 0.55 })
     );
     cable.castShadow = true;
-    cable.userData = { kind: 'wire', hoverLabel: `سیم منبع تغذیه / PSU lead: ${holeId}` };
     componentsGroup.add(cable);
 
     // Metallic alligator jaw
@@ -1627,7 +1605,6 @@ function render3DComponents() {
     );
     clip.position.copy(endPos).add(new THREE.Vector3(0, 0.22, 0));
     clip.rotation.x = Math.PI;
-    clip.userData = { kind: 'wire', hoverLabel: `گیرهٔ منبع تغذیه / PSU clip: ${holeId}` };
     componentsGroup.add(clip);
   };
 
@@ -1648,7 +1625,7 @@ function render3DComponents() {
     const height = 0.42;
 
     const icGroup = new THREE.Group();
-    icGroup.userData = { kind: 'ic', id: ic.id, hoverLabel: `آی‌سی / IC: ${ic.type} — ${IC_SPECS[ic.type]?.name || ''}` };
+    icGroup.userData = { kind: 'ic', id: ic.id };
 
     // IC Epoxy Body with Canvas Label
     const tex = createIcLabelTexture(ic.type);
@@ -1688,7 +1665,7 @@ function render3DComponents() {
     const spec = RESISTOR_TYPES[r.specIdx];
 
     const resGroup = new THREE.Group();
-    resGroup.userData = { kind: 'resistor', id: r.id, hoverLabel: `مقاومت / Resistor: ${spec.label} (${r.holeA}–${r.holeB})` };
+    resGroup.userData = { kind: 'resistor', id: r.id };
 
     // Leads
     const leadCurve = new THREE.CatmullRomCurve3([
@@ -1734,7 +1711,7 @@ function render3DComponents() {
 
     const mid = h1.pos.clone().add(h2.pos).multiplyScalar(0.5);
     const ledGroup = new THREE.Group();
-    ledGroup.userData = { kind: 'led', id: led.id, hoverLabel: `LED: ${led.anode} → ${led.cathode} (${led.lit ? 'روشن / on' : 'خاموش / off'})` };
+    ledGroup.userData = { kind: 'led', id: led.id };
 
     // Legs
     [h1.pos, h2.pos].forEach(p => {
@@ -1784,7 +1761,7 @@ function render3DComponents() {
     if (!h) return;
 
     const swGroup = new THREE.Group();
-    swGroup.userData = { kind: 'switch', id: sw.id, hoverLabel: `کلید ورودی / Input switch: ${sw.hole} (${sw.value ? '۱ / ON' : '۰ / OFF'})` };
+    swGroup.userData = { kind: 'switch', id: sw.id };
 
     const base = new THREE.Mesh(
       new RoundedBoxGeometry(0.46, 0.25, 0.46, 3, 0.055),
