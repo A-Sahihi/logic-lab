@@ -53,7 +53,7 @@ export function createDCView3D(stage, api) {
   const mat=pbrMaterials.standard;
   const physical=pbrMaterials.physical;
   function rounded(parent,name,size,pos,material,radius=.35,userData={}){const o=new THREE.Mesh(new RoundedBoxGeometry(size[0],size[1],size[2],5,radius),material);o.name=name;o.position.set(...pos);o.castShadow=true;o.receiveShadow=true;o.userData={...userData,kind:userData.kind||"component",id:userData.id||parent.userData?.id};parent.add(o);return o;}
-  function lineTube(parent,points,radius,material){const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,28,radius,8,false),material);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;}
+  function lineTube(parent,points,radius,material){const mesh=new THREE.Mesh(straightWireGeometry(points.map(p=>new THREE.Vector3(...p)),radius),material);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;}
   function faceLabel(parent,text,pos,size=[2,.55],bg="#1d2b35",fg="#edf5f8"){const mesh=new THREE.Mesh(new THREE.PlaneGeometry(size[0],size[1]),new THREE.MeshBasicMaterial({map:textTexture([text],512,128,bg,fg),transparent:true,toneMapped:false}));mesh.position.set(...pos);mesh.userData.kind="label";parent.add(mesh);return mesh;}
   function screw(parent,pos){const base=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.18,24),mat(0x9ba5ab,.28,.82));base.position.set(...pos);base.castShadow=true;parent.add(base);const slot=new THREE.Mesh(new THREE.BoxGeometry(.34,.035,.06),mat(0x26313a,.35,.7));slot.position.set(pos[0],pos[1]+.105,pos[2]);parent.add(slot);}
   function foot(parent,pos){const f=new THREE.Mesh(new THREE.CylinderGeometry(.55,.62,.48,24),mat(0x171b20,.86,.02));f.position.set(...pos);f.castShadow=true;parent.add(f);}
@@ -70,7 +70,7 @@ export function createDCView3D(stage, api) {
   const panFromPointer=(e,gesture)=>{const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;gesture.x=e.clientX;gesture.y=e.clientY;gesture.moved=gesture.moved||Math.abs(dx)+Math.abs(dy)>1;if(gesture===rightPan&&gesture.moved)suppressContextMenu=true;camera.updateMatrixWorld();const el=camera.matrixWorld.elements,scale=camera.position.distanceTo(controls.target)*.0018;const move=new THREE.Vector3(-el[0]*dx+el[4]*dy,-el[1]*dx+el[5]*dy,-el[2]*dx+el[6]*dy).multiplyScalar(scale);camera.position.add(move);controls.target.add(move);draw();};
   const previewMat=new THREE.MeshBasicMaterial({color:0xf0c84b,transparent:true,opacity:.9});
   function clearWirePreview(){if(wirePreview){scene.remove(wirePreview);wirePreview.geometry.dispose();wirePreview=null;}wirePreviewStart=null;}
-  function updateWirePreview(e){if(!wirePreviewStart)return;const p=ground(e);if(!p)return;const mid=wirePreviewStart.clone().add(p).multiplyScalar(.5);mid.y-=1.2;const curve=new THREE.CatmullRomCurve3([wirePreviewStart,wirePreviewStart.clone().add(new THREE.Vector3(0,2,0)),mid.clone().add(new THREE.Vector3(0,1,0)),p.clone().add(new THREE.Vector3(0,2,0)),p]);if(!wirePreview){wirePreview=new THREE.Mesh(new THREE.TubeGeometry(curve,24,.27,8,false),previewMat);scene.add(wirePreview);}else{wirePreview.geometry.dispose();wirePreview.geometry=new THREE.TubeGeometry(curve,24,.27,8,false);}draw();}
+  function updateWirePreview(e){if(!wirePreviewStart)return;const p=ground(e);if(!p)return;const geometry=straightWireGeometry([wirePreviewStart,p],.27);if(!wirePreview){wirePreview=new THREE.Mesh(geometry,previewMat);scene.add(wirePreview);}else{wirePreview.geometry.dispose();wirePreview.geometry=geometry;}draw();}
   canvas.addEventListener("pointerdown",e=>{if(e.button===2){e.preventDefault();e.stopImmediatePropagation();rightPan={x:e.clientX,y:e.clientY,moved:false};canvas.setPointerCapture(e.pointerId);controls.enabled=false;return;}if(e.button===0&&e.shiftKey){e.preventDefault();e.stopImmediatePropagation();shiftPan={x:e.clientX,y:e.clientY,moved:false};canvas.setPointerCapture(e.pointerId);controls.enabled=false;}},true);
   canvas.addEventListener("pointermove",e=>{if(rightPan){panFromPointer(e,rightPan);return;}if(shiftPan)panFromPointer(e,shiftPan);},true);
   const finishPan=()=>{if(rightPan||shiftPan){rightPan=null;shiftPan=null;controls.enabled=true;controls.update();draw();}};canvas.addEventListener("pointerup",finishPan,true);canvas.addEventListener("pointercancel",finishPan,true);canvas.addEventListener("lostpointercapture",finishPan,true);
@@ -306,24 +306,139 @@ export function createDCView3D(stage, api) {
     const cableStub=new THREE.Mesh(new THREE.CylinderGeometry(.19,.24,.36,20),sleeve);cableStub.position.y=2.55;g.add(cableStub);
     wireGroup.add(g);return g;
   }
+  function componentFootprint(c){
+    const scale=THREE.MathUtils.clamp(Number(c.visualScale)||1,.72,1.55);
+    let hx=5.4,hz=3.4;
+    if(c.type==="psu"){hx=14.4;hz=14.9;}
+    else if(c.type==="resistor"){hx=5.4;hz=3.4;}
+    else if(String(c.type||"").startsWith("meter")){
+      const compact=c.type==="meterC",yellow=c.type==="meterY";
+      const width=compact?8.5:yellow?9.8:9.5,height=compact?17.6:yellow?19.6:19,depth=compact?3.9:yellow?4.7:4.5;
+      hx=width/2+.5;hz=c.lay==="flat"?height/2+.7:depth/2+.7;
+    }
+    hx*=scale;hz*=scale;
+    const angle=(Number(c.rotation)||0)*Math.PI/180,cos=Math.abs(Math.cos(angle)),sin=Math.abs(Math.sin(angle));
+    const rx=cos*hx+sin*hz+1.15,rz=sin*hx+cos*hz+1.15;
+    const x=(c.x-600)/25,z=(c.y-380)/25;
+    return {minX:x-rx,maxX:x+rx,minZ:z-rz,maxZ:z+rz};
+  }
+  function insideFootprint(x,z,rects){return rects.some(r=>x>=r.minX&&x<=r.maxX&&z>=r.minZ&&z<=r.maxZ);}
+  function mergeWireParts(parts){
+    const positions=[],normals=[],uvs=[],indices=[];let offset=0;
+    for(const geometry of parts){
+      const p=geometry.getAttribute("position"),n=geometry.getAttribute("normal"),uv=geometry.getAttribute("uv");
+      for(let i=0;i<p.count;i++)positions.push(p.getX(i),p.getY(i),p.getZ(i));
+      if(n)for(let i=0;i<n.count;i++)normals.push(n.getX(i),n.getY(i),n.getZ(i));
+      if(uv)for(let i=0;i<uv.count;i++)uvs.push(uv.getX(i),uv.getY(i));
+      if(geometry.index){for(const i of geometry.index.array)indices.push(i+offset);}
+      else{for(let i=0;i<p.count;i++)indices.push(i+offset);}
+      offset+=p.count;geometry.dispose();
+    }
+    const merged=new THREE.BufferGeometry();
+    merged.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));
+    if(normals.length)merged.setAttribute("normal",new THREE.Float32BufferAttribute(normals,3));
+    if(uvs.length)merged.setAttribute("uv",new THREE.Float32BufferAttribute(uvs,2));
+    merged.setIndex(indices);merged.computeBoundingSphere();return merged;
+  }
+  function straightWireGeometry(points,radius){
+    const parts=[],up=new THREE.Vector3(0,1,0);
+    for(let i=1;i<points.length;i++){
+      const a=points[i-1],b=points[i],delta=b.clone().sub(a),length=delta.length();
+      if(length<.001)continue;
+      const geometry=new THREE.CylinderGeometry(radius,radius,length,12,1,false);
+      geometry.applyMatrix4(new THREE.Matrix4().compose(a.clone().add(b).multiplyScalar(.5),new THREE.Quaternion().setFromUnitVectors(up,delta.normalize()),new THREE.Vector3(1,1,1)));
+      parts.push(geometry);
+    }
+    for(let i=1;i<points.length-1;i++){const joint=new THREE.SphereGeometry(radius,12,8);joint.translate(points[i].x,points[i].y,points[i].z);parts.push(joint);}
+    if(!parts.length)return new THREE.BufferGeometry();
+    return mergeWireParts(parts);
+  }
+  function routeOnTable(startPoint,endPoint,rects,reserved){
+    const step=1.15,limit=Math.max(85,Math.ceil(Math.max(Math.abs(startPoint.x),Math.abs(startPoint.z),Math.abs(endPoint.x),Math.abs(endPoint.z))+28));
+    const min=-Math.ceil(limit/step),max=Math.ceil(limit/step),blocked=(x,z)=>insideFootprint(x*step,z*step,rects);
+    const nearestOpen=(x,z)=>{
+      if(!blocked(x,z))return {x,z};
+      for(let r=1;r<=16;r++){
+        const candidates=[];
+        for(let dx=-r;dx<=r;dx++){const dz=r-Math.abs(dx);candidates.push({x:x+dx,z:z+dz},{x:x+dx,z:z-dz});}
+        for(const q of candidates)if(q.x>=min&&q.x<=max&&q.z>=min&&q.z<=max&&!blocked(q.x,q.z))return q;
+      }
+      return {x,z};
+    };
+    const start=nearestOpen(Math.round(startPoint.x/step),Math.round(startPoint.z/step));
+    const goal=nearestOpen(Math.round(endPoint.x/step),Math.round(endPoint.z/step));
+    const keyOf=(x,z,d)=>x+","+z+","+d,parse=k=>k.split(",").map(Number),heap=[];
+    const push=node=>{let i=heap.length;heap.push(node);while(i>0){const parent=(i-1)>>1;if(heap[parent].f<=node.f)break;heap[i]=heap[parent];i=parent;}heap[i]=node;};
+    const pop=()=>{const first=heap[0],last=heap.pop();if(heap.length){let i=0;while(true){let child=i*2+1;if(child>=heap.length)break;if(child+1<heap.length&&heap[child+1].f<heap[child].f)child++;if(heap[child].f>=last.f)break;heap[i]=heap[child];i=child;}heap[i]=last;}return first;};
+    const startKey=keyOf(start.x,start.z,-1),gScore=new Map([[startKey,0]]),came=new Map(),closed=new Set();
+    push({key:startKey,x:start.x,z:start.z,d:-1,g:0,f:(Math.abs(goal.x-start.x)+Math.abs(goal.z-start.z))*step});
+    let found=null,iterations=0;const dirs=[[1,0],[-1,0],[0,1],[0,-1]];
+    while(heap.length&&iterations++<65000){
+      const current=pop();if(closed.has(current.key))continue;closed.add(current.key);
+      if(current.x===goal.x&&current.z===goal.z){found=current.key;break;}
+      for(let d=0;d<4;d++){
+        const x=current.x+dirs[d][0],z=current.z+dirs[d][1];if(x<min||x>max||z<min||z>max||blocked(x,z))continue;
+        const key=keyOf(x,z,d),turn=current.d!==-1&&current.d!==d?1.8:0,traffic=reserved?.has(x+","+z)&&!(x===goal.x&&z===goal.z)?2.4:0;
+        const nextG=current.g+step+turn+traffic;if(nextG>=(gScore.get(key)??Infinity))continue;
+        gScore.set(key,nextG);came.set(key,current.key);
+        const h=(Math.abs(goal.x-x)+Math.abs(goal.z-z))*step;push({key,x,z,d,g:nextG,f:nextG+h});
+      }
+    }
+    let cells=[];
+    if(found){for(let key=found;key;key=came.get(key)){const [x,z]=parse(key);cells.push(new THREE.Vector3(x*step,.45,z*step));}cells.reverse();}
+    else{const sx=start.x*step,sz=start.z*step,ex=goal.x*step,ez=goal.z*step;cells=[new THREE.Vector3(sx,.45,sz),new THREE.Vector3(ex,.45,sz),new THREE.Vector3(ex,.45,ez)];}
+    if(reserved)for(const p of cells)reserved.add(Math.round(p.x/step)+","+Math.round(p.z/step));
+    const first=cells[0],points=[startPoint.clone()];
+    if(Math.abs(points.at(-1).x-first.x)>.01)points.push(new THREE.Vector3(first.x,.45,points.at(-1).z));
+    if(Math.abs(points.at(-1).z-first.z)>.01)points.push(new THREE.Vector3(first.x,.45,first.z));
+    for(let i=1;i<cells.length;i++)points.push(cells[i]);
+    if(Math.abs(points.at(-1).x-endPoint.x)>.01)points.push(new THREE.Vector3(endPoint.x,.45,points.at(-1).z));
+    if(Math.abs(points.at(-1).z-endPoint.z)>.01)points.push(endPoint.clone());else points.push(endPoint.clone());
+    const clean=[];
+    for(const point of points){
+      if(clean.length&&clean[clean.length-1].distanceToSquared(point)<1e-6)continue;
+      while(clean.length>=2){const a=clean[clean.length-2],b=clean[clean.length-1],v1=b.clone().sub(a),v2=point.clone().sub(b);if(v1.lengthSq()&&v2.lengthSq()&&v1.clone().normalize().cross(v2.clone().normalize()).lengthSq()<1e-8&&v1.dot(v2)>0)clean.pop();else break;}
+      clean.push(point);
+    }
+    return clean;
+  }
+  function endpointRoute(terminalId,rects){
+    const point=terminalMap.get(terminalId)?.clone();if(!point)return null;
+    const c=currentState?.components.find(item=>Object.values(item.terminals||{}).includes(terminalId));
+    const key=c?Object.keys(c.terminals).find(k=>c.terminals[k]===terminalId):null;
+    const direction=(terminalDirectionMap.get(terminalId)||new THREE.Vector3(0,1,0)).clone().normalize();
+    const points=[point],floorY=.45;let outward=direction.clone(),clear=point.clone();
+    if(c?.type==="resistor"){
+      const g=componentMap.get(c.id),scale=THREE.MathUtils.clamp(Number(c.visualScale)||1,.72,1.55);
+      const top=point.clone();top.y=Math.max(point.y+1.15,(g?.position.y||0)+4.05*scale);points.push(top);
+      outward=new THREE.Vector3(key==="a"?-1:1,0,0);if(g){g.updateWorldMatrix(true,false);outward.transformDirection(g.matrixWorld);}
+      clear=top.clone().add(outward.clone().multiplyScalar(3.2*scale));
+    }else if(String(c?.type||"").startsWith("meter")&&c.lay==="flat"){
+      const centerX=(c.x-600)/25,centerZ=(c.y-380)/25,r=rects.find(box=>centerX>=box.minX&&centerX<=box.maxX&&centerZ>=box.minZ&&centerZ<=box.maxZ);
+      const dx=(r?r.maxX-centerX:6.2)-Math.abs(point.x-centerX),dz=(r?r.maxZ-centerZ:11)-Math.abs(point.z-centerZ);
+      outward=dx<=dz?new THREE.Vector3(point.x>=centerX?1:-1,0,0):new THREE.Vector3(0,0,point.z>=centerZ?1:-1);
+      const up=point.clone().add(direction.clone().multiplyScalar(1.7));points.push(up);clear=up.clone().add(outward.clone().multiplyScalar(Math.max(1.8,Math.min(dx,dz)+.5)));
+    }else{
+      points.push(point.clone().add(direction.clone().multiplyScalar(1.05)));
+      clear=point.clone().add(direction.clone().multiplyScalar(c?.type==="psu"?2.9:2.2));
+    }
+    const horizontal=outward.clone();horizontal.y=0;if(horizontal.lengthSq()<.001)horizontal.set(0,0,1);horizontal.normalize();
+    let tries=0;while(insideFootprint(clear.x,clear.z,rects)&&tries++<36)clear.add(horizontal.clone().multiplyScalar(1.15));
+    if(points.at(-1).distanceToSquared(clear)>.0001)points.push(clear.clone());
+    const floor=clear.clone();floor.y=floorY;points.push(floor);return {points,floor,outward:horizontal};
+  }
   function renderWires(state){clear(wireGroup);wireMap.clear();
-    const stackMap=new Map(),colors={red:0xe33b42,black:0x20242a,blue:0x3478c8,yellow:0xedc83d,teal:0x20a7a1,brown:0xa66a42};
+    const colors={red:0xe33b42,black:0x20242a,blue:0x3478c8,yellow:0xedc83d,teal:0x20a7a1,brown:0xa66a42};
+    const rects=state.components.map(componentFootprint),reserved=new Set(),terminalStacks=new Map();
     state.wires.forEach(w=>{
       const a=terminalMap.get(w.from),b=terminalMap.get(w.to);if(!a||!b)return;
       const d1=terminalDirectionMap.get(w.from)||new THREE.Vector3(0,1,0),d2=terminalDirectionMap.get(w.to)||new THREE.Vector3(0,1,0);
-      const p1=a.clone(),p2=b.clone(),start=p1.clone().add(d1.clone().multiplyScalar(1.05)),end=p2.clone().add(d2.clone().multiplyScalar(1.05));
-      const owner=id=>currentState.components.find(c=>Object.values(c.terminals).includes(id));
-      const bounds=c=>c?.type==="psu"?[14,15]:c?.type==="resistor"?[5.4,3.4]:c?.type==="meterC"?[4.5,2.5]:[4.8,2.7];
-      const ca=owner(w.from),cb=owner(w.to),ba=bounds(ca),bb=bounds(cb);
-      const centerA=new THREE.Vector3((ca.x-600)/25,0,(ca.y-380)/25),centerB=new THREE.Vector3((cb.x-600)/25,0,(cb.y-380)/25);
-      const dx=centerB.x-centerA.x,sign=Math.abs(dx)>.15?Math.sign(dx):(p2.x>=p1.x?1:-1);
-      const sideA=new THREE.Vector3(centerA.x+sign*(ba[0]+1.35),start.y,start.z),backA=new THREE.Vector3(sideA.x,start.y,centerA.z-ba[1]-1.45);
-      const sideB=new THREE.Vector3(centerB.x-sign*(bb[0]+1.35),end.y,end.z),backB=new THREE.Vector3(sideB.x,end.y,centerB.z-bb[1]-1.45);
-      const mid=backA.clone().add(backB).multiplyScalar(.5);mid.y=Math.max(.65,Math.min(backA.y,backB.y)-.65);
-      const curve=new THREE.CatmullRomCurve3([p1,start,sideA,backA,mid,backB,sideB,end,p2],false,"centripetal");
+      const routeA=endpointRoute(w.from,rects),routeB=endpointRoute(w.to,rects);if(!routeA||!routeB)return;
+      const floorRoute=routeOnTable(routeA.floor,routeB.floor,rects,reserved);
+      const points=[...routeA.points,...floorRoute.slice(1,-1),...routeB.points.slice().reverse()];
       const wireMat=physical(colors[w.color]||colors.red,.38,.02,{clearcoat:.3,clearcoatRoughness:.28});
-      const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,56,.155,12,false),wireMat);mesh.userData={kind:"wire",id:w.id};mesh.castShadow=false;mesh.receiveShadow=false;wireGroup.add(mesh);wireMap.set(w.id,mesh);
-      [[p1,w.from,d1],[p2,w.to,d2]].forEach(([point,terminal,direction])=>{const n=stackMap.get(terminal)||0;stackMap.set(terminal,n+1);makePlug(point,direction,colors[w.color]||colors.red,w.id,n);});
+      const mesh=new THREE.Mesh(straightWireGeometry(points,.155),wireMat);mesh.userData={kind:"wire",id:w.id};mesh.castShadow=false;mesh.receiveShadow=false;wireGroup.add(mesh);wireMap.set(w.id,mesh);
+      [[a,w.from,d1],[b,w.to,d2]].forEach(([point,terminal,direction])=>{const stack=terminalStacks.get(terminal)||0;terminalStacks.set(terminal,stack+1);makePlug(point,direction,colors[w.color]||colors.red,w.id,stack);});
     });
   }
   function render(state){
