@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { initTabManager } from './tab-manager.js';
+import { initTabManager } from './tab-manager.js?v=20261225-0308';
 import { configurePBRRenderer, createPBRStudioEnvironment, createBrushedTitaniumTexture, createBrushedTitaniumMaterial, createPBRMaterialFactories, createPBRStudioLighting, configureTexture, getPBRPixelRatio, getPBRShadowMapSize } from './three-pbr.js';
 
 const sharedPBRMaterials = createPBRMaterialFactories();
