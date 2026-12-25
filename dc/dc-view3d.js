@@ -53,10 +53,10 @@ export function createDCView3D(stage, api) {
   const mat=pbrMaterials.standard;
   const physical=pbrMaterials.physical;
   function rounded(parent,name,size,pos,material,radius=.35,userData={}){const o=new THREE.Mesh(new RoundedBoxGeometry(size[0],size[1],size[2],5,radius),material);o.name=name;o.position.set(...pos);o.castShadow=true;o.receiveShadow=true;o.userData={...userData,kind:userData.kind||"component",id:userData.id||parent.userData?.id};parent.add(o);return o;}
-  function lineTube(parent,points,radius,material){const mesh=new THREE.Mesh(straightWireGeometry(points.map(p=>new THREE.Vector3(...p)),radius),material);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;}
+  function lineTube(parent,points,radius,material){const mesh=new THREE.Mesh(straightWireGeometry(points.map(p=>new THREE.Vector3(...p)),radius),material);mesh.name="resistor-lead";mesh.userData={kind:"detail"};mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;}
   function faceLabel(parent,text,pos,size=[2,.55],bg="#1d2b35",fg="#edf5f8"){const mesh=new THREE.Mesh(new THREE.PlaneGeometry(size[0],size[1]),new THREE.MeshBasicMaterial({map:textTexture([text],512,128,bg,fg),transparent:true,toneMapped:false}));mesh.name=String(text);mesh.position.set(...pos);mesh.userData.kind="label";parent.add(mesh);return mesh;}
-  function screw(parent,pos){const base=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.18,24),mat(0x9ba5ab,.28,.82));base.position.set(...pos);base.castShadow=true;parent.add(base);const slot=new THREE.Mesh(new THREE.BoxGeometry(.34,.035,.06),mat(0x26313a,.35,.7));slot.position.set(pos[0],pos[1]+.105,pos[2]);parent.add(slot);}
-  function foot(parent,pos){const f=new THREE.Mesh(new THREE.CylinderGeometry(.55,.62,.48,24),mat(0x171b20,.86,.02));f.position.set(...pos);f.castShadow=true;parent.add(f);}
+  function screw(parent,pos){const base=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.18,24),mat(0x9ba5ab,.28,.82));base.name="screw-head";base.userData={kind:"detail"};base.position.set(...pos);base.castShadow=true;parent.add(base);const slot=new THREE.Mesh(new THREE.BoxGeometry(.34,.035,.06),mat(0x26313a,.35,.7));slot.name="screw-slot";slot.userData={kind:"detail"};slot.position.set(pos[0],pos[1]+.105,pos[2]);parent.add(slot);}
+  function foot(parent,pos){const f=new THREE.Mesh(new THREE.CylinderGeometry(.55,.62,.48,24),mat(0x171b20,.86,.02));f.name="rubber-foot";f.userData={kind:"detail"};f.position.set(...pos);f.castShadow=true;parent.add(f);}
   function addContactShadow(parent,width,depth){const material=new THREE.MeshBasicMaterial({map:contactShadowTexture,transparent:true,opacity:.46,depthWrite:false,toneMapped:false});material.userData.sharedTexture=true;const m=new THREE.Mesh(new THREE.PlaneGeometry(width,depth),material);m.rotation.x=-Math.PI/2;m.position.y=.018;m.renderOrder=1;m.userData={kind:"contact-shadow"};parent.add(m);}
   function disposeTree(root){root.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>{if(m.map&&!m.userData?.sharedTexture)m.map.dispose();m.dispose();});}});}
   function clear(group){while(group.children.length){const o=group.children.pop();disposeTree(o);}}
@@ -97,23 +97,23 @@ export function createDCView3D(stage, api) {
     }
     const spacer=mat(0x9fb8b5,.24,.48);
     [[-4.5,-2.55],[4.5,-2.55],[-4.5,2.55],[4.5,2.55]].forEach(([x,z])=>{
-      const b=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.9,32),spacer);b.position.set(x,1.66,z);b.castShadow=true;g.add(b);
-      const washer=new THREE.Mesh(new THREE.TorusGeometry(.38,.07,10,32),mat(0xc3d0d1,.22,.78));washer.position.set(x,2.22,z);g.add(washer);
+      const b=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.9,32),spacer);b.name="resistor-spacer";b.userData={kind:"detail"};b.position.set(x,1.66,z);b.castShadow=true;g.add(b);
+      const washer=new THREE.Mesh(new THREE.TorusGeometry(.38,.07,10,32),mat(0xc3d0d1,.22,.78));washer.name="mounting-washer";washer.userData={kind:"detail"};washer.position.set(x,2.22,z);g.add(washer);
       screw(g,[x,2.76,z]);foot(g,[x,.12,z]);
     });
     const ceramic=Number(c.powerRating||0)>2,bodyRadius=ceramic?.72:.54,bodyLength=ceramic?4.7:4.05;
     const bodyMat=ceramic?pbrMaterials.ceramic(0xf0eee4,{roughness:.38,metalness:.015,clearcoat:.42,clearcoatRoughness:.22}):pbrMaterials.polymer(0xe7d4b3,{roughness:.38,metalness:.035,clearcoat:.42,clearcoatRoughness:.22});
-    const body=new THREE.Mesh(new THREE.CylinderGeometry(bodyRadius,bodyRadius,bodyLength,48,1,false),bodyMat);
+    const body=new THREE.Mesh(new THREE.CylinderGeometry(bodyRadius,bodyRadius,bodyLength,48,1,false),bodyMat);body.name="resistor-body";body.userData={kind:"detail"};
     body.rotation.z=Math.PI/2;body.position.set(0,1.72,0);body.castShadow=true;body.receiveShadow=true;g.add(body);
     for(const side of [-1,1]){
-      const cap=new THREE.Mesh(new THREE.CylinderGeometry(bodyRadius*.92,bodyRadius*.92,.24,40),physical(0xb7bfc2,.25,.62));
+      const cap=new THREE.Mesh(new THREE.CylinderGeometry(bodyRadius*.92,bodyRadius*.92,.24,40),physical(0xb7bfc2,.25,.62));cap.name="resistor-end-cap";cap.userData={kind:"detail"};
       cap.rotation.z=Math.PI/2;cap.position.set(side*(bodyLength/2-.05),1.72,0);g.add(cap);
-      const shoulder=new THREE.Mesh(new THREE.TorusGeometry(bodyRadius*.9,.055,10,40),mat(0x9ea7aa,.22,.76));
+      const shoulder=new THREE.Mesh(new THREE.TorusGeometry(bodyRadius*.9,.055,10,40),mat(0x9ea7aa,.22,.76));shoulder.name="resistor-end-ring";shoulder.userData={kind:"detail"};
       shoulder.rotation.y=Math.PI/2;shoulder.position.set(side*(bodyLength/2-.17),1.72,0);g.add(shoulder);
     }
     resistorBands(c.nominal).forEach((col,i)=>{
       const x=-1.42+i*.92;
-      const band=new THREE.Mesh(new THREE.CylinderGeometry(bodyRadius*1.012,bodyRadius*1.012,.19,40),pbrMaterials.polymer(col,{roughness:.42,metalness:.02,clearcoat:.25}));
+      const band=new THREE.Mesh(new THREE.CylinderGeometry(bodyRadius*1.012,bodyRadius*1.012,.19,40),pbrMaterials.polymer(col,{roughness:.42,metalness:.02,clearcoat:.25}));band.name="resistor-color-band";band.userData={kind:"detail"};
       band.rotation.z=Math.PI/2;band.position.set(x,1.72,0);g.add(band);
     });
     const leadMat=mat(0xb8c2c7,.2,.9);
@@ -122,12 +122,12 @@ export function createDCView3D(stage, api) {
     // Insulated terminal blocks with knurled binding nuts.
     for(const [key,x] of [["a",-4.2],["b",4.2]]){
       const block=rounded(g,"terminal-block",[1.1,.72,1.05],[x,1.5,0],mat(0x39454d,.42,.34),.18);
-      const post=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.42,32),physical(0xb4c0c5,.22,.86));post.position.set(x,2.12,0);g.add(post);
-      const nut=new THREE.Mesh(new THREE.TorusGeometry(.31,.075,10,32),mat(0xe0c17a,.24,.82));nut.position.set(x,2.36,0);g.add(nut);
+      const post=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.42,32),physical(0xb4c0c5,.22,.86));post.name="binding-post";post.userData={kind:"detail"};post.position.set(x,2.12,0);g.add(post);
+      const nut=new THREE.Mesh(new THREE.TorusGeometry(.31,.075,10,32),mat(0xe0c17a,.24,.82));nut.name="binding-nut";nut.userData={kind:"detail"};nut.position.set(x,2.36,0);g.add(nut);
       addTerminal(g,c.terminals[key],c.id,key,[x,2.4,0],0xc58a34,"top");
     }
     const label=new THREE.Mesh(new THREE.PlaneGeometry(2.7,.82),new THREE.MeshBasicMaterial({map:textTexture([c.nominal+" Ω"],512,160,"#fffdf4","#164f87"),transparent:true,toneMapped:false}));
-    label.rotation.x=-Math.PI/2;label.position.set(0,2.73,1.55);label.userData.kind="label";g.add(label);
+    label.name="مقدار مقاومت";label.rotation.x=-Math.PI/2;label.position.set(0,2.73,1.55);label.userData.kind="label";g.add(label);
     const etched=new THREE.Mesh(new THREE.PlaneGeometry(2.5,.34),new THREE.MeshBasicMaterial({map:textTexture(["LAB RESISTOR"],512,96,"#d7e9e6","#58716d"),transparent:true,toneMapped:false}));
     etched.rotation.x=-Math.PI/2;etched.position.set(0,2.73,-1.7);etched.userData.kind="label";g.add(etched);
     addContactShadow(g,13,9);objectGroup.add(g);return g;
@@ -170,9 +170,9 @@ export function createDCView3D(stage, api) {
     const knobXs=[-9.2,-3.1,3.1,9.2],controlsList=["ch2-current","ch2-voltage","ch1-current","ch1-voltage"];
     knobXs.forEach((x,i)=>{
       const control=controlsList[i],angle=[-.5,.2,-.35,.55][i];
-      const recess=new THREE.Mesh(new THREE.TorusGeometry(1.42,.18,16,48),mat(0x202a32,.48,.52));recess.position.set(x,7.55,15.48);g.add(recess);
-      const base=cyl(g,1.23,.56,[x,7.55,15.66],0x77838b,{kind:"detail",owner:c.id});
-      const ring=new THREE.Mesh(new THREE.TorusGeometry(1.2,.11,12,48),mat(0xc0c8cc,.28,.72));ring.position.set(x,7.55,15.98);g.add(ring);
+      const recess=new THREE.Mesh(new THREE.TorusGeometry(1.42,.18,16,48),mat(0x202a32,.48,.52));recess.name="control-recess";recess.userData={kind:"control",control,owner:c.id};recess.position.set(x,7.55,15.48);g.add(recess);
+      const base=cyl(g,1.23,.56,[x,7.55,15.66],0x77838b,{kind:"control",control,owner:c.id});base.name="control-knob";
+      const ring=new THREE.Mesh(new THREE.TorusGeometry(1.2,.11,12,48),mat(0xc0c8cc,.28,.72));ring.name="control-ring";ring.userData={kind:"control",control,owner:c.id};ring.position.set(x,7.55,15.98);g.add(ring);
       const knob=cyl(g,.98,.82,[x,7.55,16.03],0x4c5963,{kind:"control",control,owner:c.id});
       knob.userData={kind:"control",control,owner:c.id};
       for(let tooth=0;tooth<28;tooth++){
@@ -199,7 +199,7 @@ export function createDCView3D(stage, api) {
     // Insulated, recessed banana binding posts retain the original terminal IDs.
     const specs=[["ch2n",-11,0x24272b],["ch2p",-5.5,0xdc343c],["gnd",0,0x32935a],["ch1n",5.5,0x24272b],["ch1p",11,0xdc343c]];
     specs.forEach(([key,x,col])=>{
-      const well=new THREE.Mesh(new THREE.TorusGeometry(.64,.12,12,36),mat(0xc2cbd0,.3,.75));well.position.set(x,1.6,15.5);g.add(well);
+      const well=new THREE.Mesh(new THREE.TorusGeometry(.64,.12,12,36),mat(0xc2cbd0,.3,.75));well.name="banana-port-rim";well.userData={kind:"terminal",terminal:c.terminals[key],owner:c.id,key};well.position.set(x,1.6,15.5);g.add(well);
       addTerminal(g,c.terminals[key],c.id,key,[x,1.6,15.48],col,"front");
       faceLabel(g,key.endsWith("n")?"−":key.endsWith("p")?"+":"GND",[x,.58,15.48],[1.2,.34],"#34414b","#e7edf1");
     });
@@ -230,7 +230,7 @@ export function createDCView3D(stage, api) {
     const lcd=api.meterDisplay(c),connected=api.state.wires.some(w=>Object.values(c.terminals).includes(w.from)||Object.values(c.terminals).includes(w.to));
     const tex=sevenSegmentTexture(connected?lcd.display:"0.00",yellow?"#a9bba8":"#aebcae",yellow?"#17271e":"#18271e");
     const screen=new THREE.Mesh(new THREE.PlaneGeometry(width-2.75,2.82),new THREE.MeshBasicMaterial({map:tex,toneMapped:false}));
-    screen.position.set(0,height*.765,depth/2+.72);screen.userData.kind="label";g.add(screen);
+    screen.name="نمایشگر دیجیتال";screen.position.set(0,height*.765,depth/2+.72);screen.userData.kind="label";g.add(screen);
     faceLabel(g,model,[0,height*.91,depth/2+.55],[5.6,.42],yellow?"#1a3044":compact?"#1b3044":"#dce2df",yellow?"#f1f4f7":compact?"#e6edf3":"#3e5056");
     faceLabel(g,"DIGITAL MULTIMETER",[0,height*.64,depth/2+.56],[5.6,.34],yellow?"#1a3044":compact?"#1b3044":"#dce2df",yellow?"#dce8ef":compact?"#cbd8e2":"#53636a");
     faceLabel(g,lcd.unit||"V",[width*.31,height*.765-.88,depth/2+.75],[.72,.34],"#a6b7a6","#17231b");
@@ -238,9 +238,9 @@ export function createDCView3D(stage, api) {
     if(compact)faceLabel(g,"AUTO POWER OFF",[0,height*.57,depth/2+.56],[3.7,.3],"#1b3044","#b9cbd8");
     // Selector well, metallic index ring, tactile grip and a clear pointer.
     const dialY=height*.475,dialZ=depth/2+.76,dialR=compact?1.72:1.92;
-    const well=new THREE.Mesh(new THREE.TorusGeometry(dialR+.23,.19,16,64),mat(0x87939a,.3,.72));well.position.set(0,dialY,dialZ);g.add(well);
-    const inset=new THREE.Mesh(new THREE.CircleGeometry(dialR+.08,64),mat(yellow?0x25384a:compact?0x101c28:0xc5ccca,.48,.16));inset.position.set(0,dialY,dialZ-.02);g.add(inset);
-    const dialRing=new THREE.Mesh(new THREE.TorusGeometry(dialR,.13,14,64),mat(0xd0d7d9,.22,.88));dialRing.position.set(0,dialY,dialZ+.08);g.add(dialRing);
+    const well=new THREE.Mesh(new THREE.TorusGeometry(dialR+.23,.19,16,64),mat(0x87939a,.3,.72));well.name="selector-well";well.userData={kind:"meter-control",control:"mode",owner:c.id};well.position.set(0,dialY,dialZ);g.add(well);
+    const inset=new THREE.Mesh(new THREE.CircleGeometry(dialR+.08,64),mat(yellow?0x25384a:compact?0x101c28:0xc5ccca,.48,.16));inset.name="selector-face";inset.userData={kind:"meter-control",control:"mode",owner:c.id};inset.position.set(0,dialY,dialZ-.02);g.add(inset);
+    const dialRing=new THREE.Mesh(new THREE.TorusGeometry(dialR,.13,14,64),mat(0xd0d7d9,.22,.88));dialRing.name="selector-ring";dialRing.userData={kind:"meter-control",control:"mode",owner:c.id};dialRing.position.set(0,dialY,dialZ+.08);g.add(dialRing);
     for(let i=0;i<36;i++){
       const a=i*Math.PI*2/36;
       const tooth=rounded(g,"dial-knurl",[.2,.34,.22],[Math.cos(a)*(dialR-.03),dialY+Math.sin(a)*(dialR-.03),dialZ+.16],mat(0x3c4851,.42,.46),.055);
@@ -253,7 +253,7 @@ export function createDCView3D(stage, api) {
     });
     const dial=cyl(g,dialR*.72,.78,[0,dialY,dialZ+.28],yellow?0x354656:compact?0x3b4c59:0x7c878b,{kind:"meter-control",control:"mode",owner:c.id});
     dial.userData={kind:"meter-control",control:"mode",owner:c.id};
-    cyl(g,dialR*.39,.18,[0,dialY,dialZ+.72],yellow?0x64727b:0x9ba5a8,{},[Math.PI/2,0,0]);
+    const dialCap=cyl(g,dialR*.39,.18,[0,dialY,dialZ+.72],yellow?0x64727b:0x9ba5a8,{kind:"meter-control",control:"mode",owner:c.id},[Math.PI/2,0,0]);dialCap.name="selector-cap";
     const modeAngles={DCV:-.85,ACV:-.35,OHM:.25,DCA:.9,OFF:Math.PI,ACA:1.35};
     const pointer=rounded(g,"dial-pointer",[.13,dialR*1.05,.14],[0,dialY+dialR*.45,dialZ+.84],mat(0xf5f7f7,.22,.42),.05);
     pointer.rotation.z=modeAngles[c.mode]??-.85;pointer.userData.kind="detail";
@@ -262,13 +262,13 @@ export function createDCView3D(stage, api) {
     [["power",0x64717a],["hold",0xe6c33c],["range",0xe6c33c]].forEach(([control,color],i)=>{
       const x=buttonXs[i],button=cyl(g,.54,.34,[x,buttonY,dialZ],color,{kind:"meter-control",control,owner:c.id});
       button.userData={kind:"meter-control",control,owner:c.id};
-      const ring=new THREE.Mesh(new THREE.TorusGeometry(.55,.07,10,32),mat(0x9ba5a8,.3,.62));ring.position.set(x,buttonY,dialZ+.18);g.add(ring);
+      const ring=new THREE.Mesh(new THREE.TorusGeometry(.55,.07,10,32),mat(0x9ba5a8,.3,.62));ring.name="button-ring";ring.userData={kind:"meter-control",control,owner:c.id};ring.position.set(x,buttonY,dialZ+.18);g.add(ring);
       faceLabel(g,control.toUpperCase(),[x,buttonY-.83,dialZ-.02],[1.5,.3],yellow?"#172b40":compact?"#1c2c3c":"#e7e9e5",yellow?"#e9eff2":compact?"#dce5eb":"#53636a");
     });
     const jackY=.92,jackZ=depth/2+.42;
     const jacks=[["com",-3.35,0x22272c,"COM"],["v",-1.12,0xdc343c,"VΩ"],["ma",1.12,0xdc343c,"mA"],["a10",3.35,0xdc343c,"10A"]];
     jacks.forEach(([key,x,col,label])=>{
-      const bezel=new THREE.Mesh(new THREE.TorusGeometry(.58,.13,12,36),mat(0xc2cbd0,.26,.84));bezel.position.set(x,jackY,jackZ);g.add(bezel);
+      const bezel=new THREE.Mesh(new THREE.TorusGeometry(.58,.13,12,36),mat(0xc2cbd0,.26,.84));bezel.name="meter-jack-rim";bezel.userData={kind:"terminal",terminal:c.terminals[key],owner:c.id,key};bezel.position.set(x,jackY,jackZ);g.add(bezel);
       addTerminal(g,c.terminals[key],c.id,key,[x,jackY,jackZ],col,"front");
       faceLabel(g,label,[x,.28,jackZ-.05],[1.22,.34],yellow?"#172b40":compact?"#1c2c3c":"#e7e9e5",yellow?"#eef2f4":compact?"#dce5eb":"#45575d");
     });
@@ -482,7 +482,7 @@ export function createDCView3D(stage, api) {
     if(d.kind==="wire"||d.kind==="plug"){const w=currentState?.wires.find(item=>item.id===(d.id||d.wire));const colors={red:"قرمز",black:"مشکی",blue:"آبی",yellow:"زرد",teal:"فیروزه‌ای",brown:"قهوه‌ای"};return "سیم "+(colors[w?.color]||"")+" · "+(w?terminalDescription(w.from)+" تا "+terminalDescription(w.to):"سیم اتصال");}
     if(d.kind==="label")return base+" · "+translateLabel(hit.name);
     if(d.kind==="detail")return base+" · "+detailLabel(hit.name,c);
-    if(d.kind==="component"&&hit!==component&&hit.name)return base+" · "+detailLabel(hit.name,c);
+    if(d.kind==="component"&&hit.name)return base+" · "+detailLabel(hit.name,c);
     return base;
   }
   function ensureHoverTip(){
