@@ -540,13 +540,13 @@ function initSidebarCardToggles() {
 
 function initViewportDrawers() {
   const drawers = [
-    { id: 'toolDrawer', buttonId: 'toolDrawerToggle', key: 'logicLabToolDrawerOpen' }
+    { id: 'toolDrawer', buttonId: 'toolDrawerToggle', key: 'logicLabToolDrawerOpenV2' }
   ];
   drawers.forEach(({ id, buttonId, key }) => {
     const drawer = document.getElementById(id);
     const button = document.getElementById(buttonId);
     if (!drawer || !button) return;
-    let open = true;
+    let open = false;
     try {
       const saved = localStorage.getItem(key);
       if (saved !== null) open = saved === 'true';
