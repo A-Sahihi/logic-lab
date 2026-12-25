@@ -129,7 +129,7 @@ export function createDCView3D(stage, api) {
     const label=new THREE.Mesh(new THREE.PlaneGeometry(2.7,.82),new THREE.MeshBasicMaterial({map:textTexture([c.nominal+" Ω"],512,160,"#fffdf4","#164f87"),transparent:true,toneMapped:false}));
     label.name="مقدار مقاومت";label.rotation.x=-Math.PI/2;label.position.set(0,2.73,1.55);label.userData.kind="label";g.add(label);
     const etched=new THREE.Mesh(new THREE.PlaneGeometry(2.5,.34),new THREE.MeshBasicMaterial({map:textTexture(["LAB RESISTOR"],512,96,"#d7e9e6","#58716d"),transparent:true,toneMapped:false}));
-    etched.rotation.x=-Math.PI/2;etched.position.set(0,2.73,-1.7);etched.userData.kind="label";g.add(etched);
+    etched.name="اطلاعات مقاومت";etched.rotation.x=-Math.PI/2;etched.position.set(0,2.73,-1.7);etched.userData.kind="label";g.add(etched);
     addContactShadow(g,13,9);objectGroup.add(g);return g;
   }
   function makePSU(c){
@@ -161,7 +161,7 @@ export function createDCView3D(stage, api) {
       rounded(g,"display-recess",[5.95,4.15,.28],[x,13.0,15.37],mat(0x20282e,.28,.42),.24);
       rounded(g,"display-glass",[5.48,3.55,.12],[x,13.0,15.57],physical(0x0b1217,.12,.12,{clearcoat:1,clearcoatRoughness:.06}),.14);
       const t=new THREE.Mesh(new THREE.PlaneGeometry(5.02,3.05),new THREE.MeshBasicMaterial({map:sevenSegmentTexture(v,"#080d12",i%2===0?"#ff637b":"#78e4d2"),toneMapped:false}));
-      t.position.set(x,13.0,15.66);t.userData.kind="label";g.add(t);
+      t.name="نمایش مقدار "+labels[i]+" "+units[i];t.position.set(x,13.0,15.66);t.userData.kind="label";g.add(t);
       faceLabel(g,labels[i]+"  "+units[i],[x,15.12,15.61],[2.7,.38],"#34414b","#e5edf2");
       for(const dx of [-2.65,2.65]){const led=new THREE.Mesh(new THREE.SphereGeometry(.075,12,8),physical(0x5a9f83,.2,.1,{emissive:0x2c8d66,emissiveIntensity:.35}));led.position.set(x+dx,14.55,15.65);g.add(led);}
     });
@@ -471,7 +471,7 @@ export function createDCView3D(stage, api) {
   }
   function detailLabel(name,c){
     const key=String(name||"").toLowerCase();
-    const names={"acrylic-base":"پایهٔ شفاف","acrylic-top":"روکش شفاف","terminal-block":"محفظهٔ ترمینال","lower-chassis":"بدنهٔ منبع تغذیه","front-bezel":"قاب جلویی","front-face":"پنل جلویی","upper-lip":"لبهٔ بالایی","lower-lip":"لبهٔ پایینی","top-vent":"شیار تهویهٔ بالا","side-vent":"شیار تهویهٔ کناری","display-recess":"فرورفتگی نمایشگر","display-glass":"شیشهٔ نمایشگر","knob-knurl":"شیارهای دستگیره","knob-index":"نشانگر دستگیره","rubber-sleeve":"روکش لاستیکی","upper-shoulder":"قسمت بالایی بدنه","lower-bumper":"ضربه‌گیر پایینی","inner-case":"قاب داخلی","front-fascia":"پنل جلویی","lcd-surround":"قاب نمایشگر","lcd-bezel":"حاشیهٔ نمایشگر","dial-knurl":"شیارهای کلید انتخاب حالت","side-grip":"گریپ کناری","tilt-stand":"پایهٔ نگهدارنده","terminal":"ترمینال","detail":"جزئیات قطعه"};
+    const names={"acrylic-base":"پایهٔ شفاف","acrylic-top":"روکش شفاف","terminal-block":"محفظهٔ ترمینال","lower-chassis":"بدنهٔ منبع تغذیه","front-bezel":"قاب جلویی","front-face":"پنل جلویی","upper-lip":"لبهٔ بالایی","lower-lip":"لبهٔ پایینی","top-vent":"شیار تهویهٔ بالا","side-vent":"شیار تهویهٔ کناری","display-recess":"فرورفتگی نمایشگر","display-glass":"شیشهٔ نمایشگر","knob-knurl":"شیارهای دستگیره","knob-index":"نشانگر دستگیره","rubber-sleeve":"روکش لاستیکی","upper-shoulder":"قسمت بالایی بدنه","lower-bumper":"ضربه‌گیر پایینی","inner-case":"قاب داخلی","front-fascia":"پنل جلویی","lcd-surround":"قاب نمایشگر","lcd-bezel":"حاشیهٔ نمایشگر","dial-knurl":"شیارهای کلید انتخاب حالت","side-grip":"گریپ کناری","tilt-stand":"پایهٔ نگهدارنده","resistor-body":"بدنهٔ مقاومت","resistor-end-cap":"درپوش انتهایی مقاومت","resistor-end-ring":"حلقهٔ انتهایی مقاومت","resistor-color-band":"حلقهٔ رنگی مقدار مقاومت","resistor-lead":"سیم رابط داخلی مقاومت","resistor-spacer":"پایهٔ نگهدارندهٔ مقاومت","mounting-washer":"واشر پایه","binding-post":"پایهٔ اتصال","binding-nut":"مهرهٔ اتصال","screw-head":"سر پیچ","screw-slot":"شیار پیچ","rubber-foot":"پایهٔ لاستیکی","banana-port-rim":"حاشیهٔ پورت خروجی","control-recess":"حاشیهٔ دستگیرهٔ تنظیم","control-knob":"دستگیرهٔ تنظیم","control-ring":"حلقهٔ دستگیره","selector-well":"حاشیهٔ کلید انتخاب","selector-face":"صفحهٔ کلید انتخاب","selector-ring":"حلقهٔ کلید انتخاب","selector-cap":"مرکز کلید انتخاب","button-ring":"حلقهٔ دکمه","meter-jack-rim":"حاشیهٔ ورودی مولتی‌متر","terminal":"ترمینال","detail":"جزئیات قطعه"};
     return names[key]||((key&&key!=="component")?"بخش "+String(name).replaceAll("-"," "):componentLabel(c));
   }
   function describeHit(hit){
