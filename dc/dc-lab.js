@@ -408,10 +408,35 @@ import { createDCView3D } from "./dc-view3d.js";
     updateHistoryButtons();
   }
 
+  function describeComponent(c) {
+    if (!c) return "";
+    if (c.type==="resistor") return "مقاومت / Resistor: "+c.nominal+"Ω";
+    if (c.type==="psu") return "منبع تغذیه DC / DC power supply";
+    return "مولتی‌متر / Digital multimeter: "+(c.model||c.id);
+  }
   function svgEl(tag,attrs={},parent) {
     const el=document.createElementNS(NS,tag);
     Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,String(v)));
     if (parent) parent.appendChild(el);
+    let label="";
+    if (attrs["data-component"]) label=describeComponent(componentById(attrs["data-component"]));
+    else if (attrs["data-wire"]) {
+      const wire=state.wires.find(item=>item.id===attrs["data-wire"]);
+      label=wire ? "سیم رابط / Wire: "+wire.from+" → "+wire.to : "سیم رابط / Wire";
+    } else if (attrs["data-terminal"]) {
+      const owner=componentById(attrs["data-owner"]);
+      const key=attrs["data-key"]||"";
+      const names={a:"پایه A",b:"پایه B",com:"COM",v:"VΩ",ma:"mA",a10:"10A",ch1p:"CH1 مثبت",ch1n:"CH1 منفی",ch2p:"CH2 مثبت",ch2n:"CH2 منفی",gnd:"زمین"};
+      label=(owner?describeComponent(owner)+" — ":"")+"ترمینال / Terminal: "+(names[key]||key);
+    } else if (attrs["data-meter-control"]) {
+      const names={power:"روشن/خاموش / Power",hold:"نگه‌داشتن عدد / Hold",range:"تغییر رنج / Range",mode:"انتخاب حالت / Mode"};
+      label=names[attrs["data-meter-control"]]||"کنترل مولتی‌متر / Multimeter control";
+    } else if (attrs["data-control"]) label="کنترل / Control: "+attrs["data-control"];
+    if (label) {
+      const title=document.createElementNS(NS,"title");
+      title.textContent=label;
+      el.appendChild(title);
+    }
     return el;
   }
   function textEl(parent,x,y,text,attrs={}) {
@@ -595,6 +620,105 @@ import { createDCView3D } from "./dc-view3d.js";
     }
   }
 
+  function terminalOwner(id) {
+    for (const component of state.components) {
+      const key=Object.keys(component.terminals).find(name=>component.terminals[name]===id);
+      if (key) return {component,key};
+    }
+    return null;
+  }
+
+  function wireRoutePoints(wire, wireIndex, routeUse) {
+    const a=terminalWorld(wire.from), b=terminalWorld(wire.to);
+    if (!a||!b) return [];
+    const startOwner=terminalOwner(wire.from)?.component;
+    const endOwner=terminalOwner(wire.to)?.component;
+    const leave=(point,component,other)=>{
+      const dx=point.x-(component?.x??point.x),dy=point.y-(component?.y??point.y);
+      const length=Math.hypot(dx,dy)||1;
+      if (length===1) {
+        const d=Math.hypot(other.x-point.x,other.y-point.y)||1;
+        return {x:point.x+(point.x-other.x)/d*34,y:point.y+(point.y-other.y)/d*34};
+      }
+      return {x:point.x+dx/length*36,y:point.y+dy/length*36};
+    };
+    const portA=leave(a,startOwner,b), portB=leave(b,endOwner,a);
+    const step=28, cols=Math.floor(1200/step)+1, rows=Math.floor(1120/step)+1, total=cols*rows;
+    const nodeFor=p=>Math.max(0,Math.min(cols-1,Math.round(p.x/step)))+
+      Math.max(0,Math.min(rows-1,Math.round(p.y/step)))*cols;
+    const pointFor=n=>({x:(n%cols)*step,y:Math.floor(n/cols)*step});
+    const start=nodeFor(portA), goal=nodeFor(portB);
+    const blocked=new Uint8Array(total), closed=new Uint8Array(total);
+    const halfSize=c=>{
+      const raw=c.type==="resistor"?[116,52]:c.type==="psu"?[205,108]:[102,132];
+      const scale=c.type==="meterC"?.86:1, angle=(c.rotation||0)*Math.PI/180;
+      const w=raw[0]*scale,h=raw[1]*scale;
+      return {x:Math.abs(Math.cos(angle))*w+Math.abs(Math.sin(angle))*h+30,
+        y:Math.abs(Math.sin(angle))*w+Math.abs(Math.cos(angle))*h+30};
+    };
+    const excluded=new Set([startOwner?.id,endOwner?.id]);
+    for (const c of state.components) {
+      if (excluded.has(c.id)) continue;
+      const box=halfSize(c);
+      const minX=Math.max(0,Math.floor((c.x-box.x)/step)),maxX=Math.min(cols-1,Math.ceil((c.x+box.x)/step));
+      const minY=Math.max(0,Math.floor((c.y-box.y)/step)),maxY=Math.min(rows-1,Math.ceil((c.y+box.y)/step));
+      for(let y=minY;y<=maxY;y++)for(let x=minX;x<=maxX;x++)blocked[y*cols+x]=1;
+    }
+    blocked[start]=0;blocked[goal]=0;
+
+    const prev=new Int32Array(total);prev.fill(-1);
+    const cost=new Float64Array(total);cost.fill(Infinity);cost[start]=0;
+    const heap=[];
+    const push=item=>{
+      let i=heap.length;heap.push(item);
+      while(i>0){const parent=(i-1)>>1;if(heap[parent].f<=item.f)break;heap[i]=heap[parent];i=parent;}
+      heap[i]=item;
+    };
+    const pop=()=>{
+      const root=heap[0],last=heap.pop();
+      if(heap.length){let i=0;while(true){let child=i*2+1;if(child>=heap.length)break;if(child+1<heap.length&&heap[child+1].f<heap[child].f)child++;if(heap[child].f>=last.f)break;heap[i]=heap[child];i=child;}heap[i]=last;}
+      return root;
+    };
+    const heuristic=n=>{const p=pointFor(n),q=pointFor(goal);return (Math.abs(p.x-q.x)+Math.abs(p.y-q.y))/step;};
+    push({n:start,f:heuristic(start)});
+    const directions=[[1,0],[0,1],[-1,0],[0,-1]];
+    const turn=wireIndex%4;
+    while(heap.length){
+      const current=pop(),n=current.n;
+      if(closed[n])continue;
+      if(n===goal)break;
+      closed[n]=1;
+      const x=n%cols,y=Math.floor(n/cols);
+      for(let k=0;k<4;k++){
+        const [dx,dy]=directions[(k+turn)%4],nx=x+dx,ny=y+dy;
+        if(nx<0||nx>=cols||ny<0||ny>=rows)continue;
+        const next=ny*cols+nx;
+        if(blocked[next]||closed[next])continue;
+        const nextCost=cost[n]+1+(routeUse.get(next)?18:0);
+        if(nextCost>=cost[next])continue;
+        cost[next]=nextCost;prev[next]=n;push({n:next,f:nextCost+heuristic(next)});
+      }
+    }
+    const grid=[];
+    if(start===goal)grid.push(pointFor(start));
+    else if(prev[goal]!==-1){
+      let n=goal;while(n!==-1){grid.push(pointFor(n));if(n===start)break;n=prev[n];}
+      grid.reverse();
+    } else {
+      const corridorY=24+(wireIndex%6)*18;
+      return [a,portA,{x:portA.x,y:corridorY},{x:portB.x,y:corridorY},portB,b];
+    }
+    for(const n of grid.map(p=>nodeFor(p)))routeUse.set(n,(routeUse.get(n)||0)+1);
+    const points=[a,portA,...grid,portB,b],out=[];
+    for(const p of points)if(!out.length||Math.hypot(p.x-out[out.length-1].x,p.y-out[out.length-1].y)>1)out.push(p);
+    return out;
+  }
+
+  function wirePath(points) {
+    if(!points.length)return "";
+    return "M"+points.map((p,i)=>(i?"L":"")+p.x+" "+p.y).join(" ");
+  }
+
   function render() {
     const svg=$("dcSvg");
     const scene=$("dcScene");
@@ -613,14 +737,14 @@ import { createDCView3D } from "./dc-view3d.js";
     const world=svgEl("g",{transform:`translate(${state.panX} ${state.panY}) scale(${state.zoom})`},scene);
     renderDesk(world);
     const wireLayer=svgEl("g",{},world);
-    for (const wire of state.wires) {
-      const a=terminalWorld(wire.from), b=terminalWorld(wire.to);
-      if (!a||!b) continue;
-      const dx=b.x-a.x, bend=Math.max(45,Math.abs(dx)*.42);
-      const d=`M${a.x} ${a.y} C${a.x+Math.sign(dx||1)*bend} ${a.y-35}, ${b.x-Math.sign(dx||1)*bend} ${b.y+35}, ${b.x} ${b.y}`;
-      svgEl("path",{class:"dc-wire",d,stroke:COLORS[wire.color]||COLORS.red,"data-wire":wire.id},wireLayer);
-      svgEl("path",{class:"dc-wire-highlight",d,stroke:"#ffffff","stroke-opacity":".3"},wireLayer);
-    }
+    const routeUse=new Map();
+    state.wires.forEach((wire,wireIndex)=>{
+      const points=wireRoutePoints(wire,wireIndex,routeUse);
+      if(!points.length) return;
+      const d=wirePath(points);
+      svgEl("path",{class:"dc-wire",d,stroke:COLORS[wire.color]||COLORS.red,"stroke-linejoin":"round","data-wire":wire.id},wireLayer);
+      svgEl("path",{class:"dc-wire-highlight",d,stroke:"#ffffff","stroke-opacity":".3","stroke-linejoin":"round"},wireLayer);
+    });
     if (wireStart) {
       const a=terminalWorld(wireStart);
       if (a) {
