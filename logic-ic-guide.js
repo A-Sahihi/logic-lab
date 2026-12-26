@@ -128,13 +128,16 @@ function init() {
       done:()=>{const ic=getSelectedIc();if(!ic)return false;const hole=api.getIcPinHole(ic,gnd);return api.boardState().wires.some(w=>(w.from===hole&&/^rail-(top|bot)-neg-\d+$/.test(w.to))||(w.to===hole&&/^rail-(top|bot)-neg-\d+$/.test(w.from)));}
     });
     if(gate?.in?.length && Number.isInteger(gate.out)) {
-      list.push({
-        title:'قرار دادن ورودی‌های گیت اول',
+      const inputStep={
+        title:'ورودی‌های گیت اول (اختیاری)',
         target:'#toolPalette',
-        text:()=>{const ic=getSelectedIc();if(!ic)return 'ابتدا آی‌سی را روی برد نصب کنید.';return 'ابزار «کلید ورودی منطقی 0/1» را انتخاب کنید و روی سوراخ‌های '+gate.in.map(pin=>'پایه '+pin+' ('+api.getIcPinHole(ic,pin)+')').join('، ')+' کلید نصب کنید. مختصات دقیق بر اساس محل واقعی آی‌سی محاسبه شده است.';},
-        action:'پس از نصب کلید روی تمام پایه‌های ورودی گیت اول، مرحله خودکار جلو می‌رود.',
-        done:()=>{const ic=getSelectedIc();if(!ic)return false;const holes=gate.in.map(pin=>api.getIcPinHole(ic,pin));return holes.every(h=>api.boardState().switches.some(sw=>sw.hole===h));}
-      });
+        optional:true,
+        skipped:false,
+        text:()=>{const ic=getSelectedIc();if(!ic)return 'ابتدا آی‌سی را روی برد نصب کنید.';return 'اگر می‌خواهید از کلیدهای آماده استفاده کنید، ابزار «کلید ورودی منطقی 0/1» را از نوار ابزار انتخاب کنید و روی سوراخ‌های '+gate.in.map(pin=>'پایه '+pin+' ('+api.getIcPinHole(ic,pin)+')').join('، ')+' کلید نصب کنید. اگر ترجیح می‌دهید ورودی‌ها را با سیم‌کشی یا روش دیگری بسازید، این مرحله را رد کنید.';},
+        action:'نصب کلید اجباری نیست؛ با «رد کردن این مرحله» مستقیم به راهنمای مرحله بعد می‌روید.',
+        done:()=>{if(inputStep.skipped)return true;const ic=getSelectedIc();if(!ic)return false;const holes=gate.in.map(pin=>api.getIcPinHole(ic,pin));return holes.every(h=>api.boardState().switches.some(sw=>sw.hole===h));}
+      };
+      list.push(inputStep);
       list.push({
         title:'اتصال مقاومت به خروجی گیت',
         target:'#toolPalette',
@@ -180,7 +183,14 @@ function init() {
     const hint=document.createElement('div');hint.className='logic-guide-hint';hint.textContent=s.action;
     body.append(count,h,p,hint);progress.textContent=(index+1)+' / '+steps.length;
     const actions=overlay.querySelector('.logic-guide-actions');
-    back.hidden=false;next.hidden=false;actions.replaceChildren(back,next);
+    back.hidden=false;next.hidden=false;
+    if(s.optional) {
+      const skip=document.createElement('button');
+      skip.type='button';skip.className='logic-guide-next logic-guide-skip';
+      skip.textContent='رد کردن این مرحله';
+      skip.addEventListener('click',()=>{s.skipped=true;advance();});
+      actions.replaceChildren(back,skip,next);
+    } else actions.replaceChildren(back,next);
     back.disabled=index===0;next.disabled=index===steps.length-1;next.textContent=index===steps.length-1?'آخرین مرحله':'مرحله بعد';
     document.querySelectorAll('.logic-guide-target').forEach(x=>x.classList.remove('logic-guide-target'));
     const target=document.querySelector(s.target);if(target){target.classList.add('logic-guide-target');if(s.target!=='#canvas3d')target.scrollIntoView({block:'nearest',behavior:'smooth'});}
