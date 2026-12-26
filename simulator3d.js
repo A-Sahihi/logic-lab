@@ -1221,7 +1221,15 @@ function finishMoveDrag(e){
     if(h)moveSelectedPartTo(h.holeId);
   }else setStatus('قطعه را روی یکی از سوراخ‌های برد رها کنید.');
 }
-function onCanvasClick(e){updatePointer(e);raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(componentsGroup.children,true);if(hits.length){const hit=hits[0];let obj=hit.object;while(obj&&!obj.userData?.kind)obj=obj.parent;if(obj?.userData?.kind){const {kind,id}=obj.userData;if(state.activeTool!=='delete'&&!state.pendingPsuTerminal&&findPlacedPart(kind,id)){let endpoint=hit.object.userData?.endpoint||null,anchorHoleId=hit.object.userData?.holeId||obj.userData?.anchorHoleId;if(kind==='wire'){const w=state.wires.find(x=>x.id===id),p=state.holeById.get(w?.from)?.pos,q=state.holeById.get(w?.to)?.pos;if(w&&p&&q)endpoint=hit.point.distanceTo(p)<=hit.point.distanceTo(q)?'from':'to';anchorHoleId=endpoint==='from'?w?.from:w?.to;}if(kind==='psu'){endpoint=obj.userData?.terminal;anchorHoleId=endpoint==='vcc'?state.psuVccHole:state.psuGndHole;const jack=endpoint==='vcc'?psuVccJackPos:psuGndJackPos,board=state.holeById.get(anchorHoleId)?.pos;if(jack&&board&&hit.point.distanceTo(jack)<hit.point.distanceTo(board))return;}if(anchorHoleId){state.moveSelection={kind,id,anchorHoleId,endpoint,implicit:state.activeTool!=='move'};setStatus('قطعه یا سر انتخاب‌شده است. حالا سوراخ مقصد را کلیک کنید یا قطعه را بکشید و روی مقصد رها کنید.');}return;}if(state.activeTool==='delete'){recordHistory(()=>{if(kind==='wire')state.wires=state.wires.filter(x=>x.id!==id);if(kind==='ic')state.ics=state.ics.filter(x=>x.id!==id);if(kind==='led')state.leds=state.leds.filter(x=>x.id!==id);if(kind==='resistor')state.resistors=state.resistors.filter(x=>x.id!==id);if(kind==='switch')state.switches=state.switches.filter(x=>x.id!==id);});updateSimulation();return;}if(kind==='switch'){const sw=state.switches.find(x=>x.id===id);if(sw){sw.value=1-sw.value;updateSimulation();return;}}if(kind==='ic'){const ic=state.ics.find(x=>x.id===id);if(ic){setStatus(`${IC_SPECS[ic.type].name}: ${IC_SPECS[ic.type].desc} | تغذیه: ${ic.powered?'متصل ✓':'قطع'}`);return;}}}}const hh=raycaster.intersectObject(holesMesh,false);if(hh.length){const h=state.holes[hh[0].instanceId];handleHoleClick(h.holeId);}}
+function onCanvasClick(e){updatePointer(e);raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(componentsGroup.children,true);if(hits.length){const hit=hits[0];let obj=hit.object;while(obj&&!obj.userData?.kind)obj=obj.parent;if(obj?.userData?.kind){const {kind,id}=obj.userData;if(state.activeTool!=='delete'&&!state.pendingPsuTerminal&&findPlacedPart(kind,id)){let endpoint=hit.object.userData?.endpoint||null,anchorHoleId=hit.object.userData?.holeId||obj.userData?.anchorHoleId;if(kind==='wire'){const w=state.wires.find(x=>x.id===id),p=state.holeById.get(w?.from)?.pos,q=state.holeById.get(w?.to)?.pos;if(w&&p&&q)endpoint=hit.point.distanceTo(p)<=hit.point.distanceTo(q)?'from':'to';anchorHoleId=endpoint==='from'?w?.from:w?.to;}if(kind==='psu'){endpoint=obj.userData?.terminal;anchorHoleId=endpoint==='vcc'?state.psuVccHole:state.psuGndHole;const jack=endpoint==='vcc'?psuVccJackPos:psuGndJackPos,board=state.holeById.get(anchorHoleId)?.pos;if(jack&&board&&hit.point.distanceTo(jack)<hit.point.distanceTo(board))return;}if(anchorHoleId){
+  let switchValueBeforeClick=null;
+  if(kind==='switch'&&state.activeTool!=='move'){
+    const sw=state.switches.find(x=>x.id===id);
+    if(sw){switchValueBeforeClick=sw.value;sw.value=1-sw.value;updateSimulation();}
+  }
+  state.moveSelection={kind,id,anchorHoleId,endpoint,implicit:state.activeTool!=='move',switchValueBeforeClick};
+  setStatus('قطعه یا سر انتخاب‌شده است. حالا سوراخ مقصد را کلیک کنید یا قطعه را بکشید و روی مقصد رها کنید.');
+}return;}if(state.activeTool==='delete'){recordHistory(()=>{if(kind==='wire')state.wires=state.wires.filter(x=>x.id!==id);if(kind==='ic')state.ics=state.ics.filter(x=>x.id!==id);if(kind==='led')state.leds=state.leds.filter(x=>x.id!==id);if(kind==='resistor')state.resistors=state.resistors.filter(x=>x.id!==id);if(kind==='switch')state.switches=state.switches.filter(x=>x.id!==id);});updateSimulation();return;}if(kind==='switch'){const sw=state.switches.find(x=>x.id===id);if(sw){sw.value=1-sw.value;updateSimulation();return;}}if(kind==='ic'){const ic=state.ics.find(x=>x.id===id);if(ic){setStatus(`${IC_SPECS[ic.type].name}: ${IC_SPECS[ic.type].desc} | تغذیه: ${ic.powered?'متصل ✓':'قطع'}`);return;}}}}const hh=raycaster.intersectObject(holesMesh,false);if(hh.length){const h=state.holes[hh[0].instanceId];handleHoleClick(h.holeId);}}
 
 function findPlacedPart(kind,id){if(kind==='ic'){const x=state.ics.find(v=>v.id===id);return x?{kind,id,anchorHoleId:getIcPinHole(x,1)}:null;}if(kind==='resistor'){const x=state.resistors.find(v=>v.id===id);return x?{kind,id,anchorHoleId:x.holeA}:null;}if(kind==='led'){const x=state.leds.find(v=>v.id===id);return x?{kind,id,anchorHoleId:x.anode}:null;}if(kind==='switch'){const x=state.switches.find(v=>v.id===id);return x?{kind,id,anchorHoleId:x.hole}:null;}if(kind==='wire'){const x=state.wires.find(v=>v.id===id);return x?{kind,id,anchorHoleId:x.from}:null;}if(kind==='psu')return (id==='vcc'&&state.psuVccHole)||(id==='gnd'&&state.psuGndHole)?{kind,id,anchorHoleId:id==='vcc'?state.psuVccHole:state.psuGndHole}:null;return null;}
 function findPartAtHole(holeId) {
@@ -1274,7 +1282,13 @@ function handleHoleClick(holeId) {
 
 function handleHoleClickRaw(holeId) {
   if (state.moveSelection?.implicit) {
+    const selection=state.moveSelection;
+    if(selection.kind==='switch'&&selection.switchValueBeforeClick!==null&&selection.switchValueBeforeClick!==undefined){
+      const sw=state.switches.find(x=>x.id===selection.id);
+      if(sw)sw.value=selection.switchValueBeforeClick;
+    }
     moveSelectedPartTo(holeId);
+    if(state.moveSelection===selection&&selection.kind==='switch')updateSimulation();
     return;
   }
   if (state.activeTool === 'move') {
