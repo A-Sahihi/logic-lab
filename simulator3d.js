@@ -858,15 +858,8 @@ function init3DScene() {
 
   // Pointer Events (distinguish click vs orbit drag)
   let downPos = { x: 0, y: 0 };
-  canvas.addEventListener('pointerdown', (e) => {
-    downPos = { x: e.clientX, y: e.clientY };
-  });
-  canvas.addEventListener('pointerup', (e) => {
-    const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
-    if (dist < 8 && e.button === 0) {
-      onCanvasClick(e);
-    }
-  });
+  canvas.addEventListener('pointerdown',e=>{downPos={x:e.clientX,y:e.clientY};if(e.button===0&&state.activeTool==='move')primeMoveDrag(e);});
+  canvas.addEventListener('pointerup',e=>{const dist=Math.hypot(e.clientX-downPos.x,e.clientY-downPos.y);if(e.button!==0)return;if(state.activeTool==='move'&&dist>=8&&state.moveSelection){finishMoveDrag(e);return;}if(dist<8)onCanvasClick(e);});
   canvas.addEventListener('pointermove', onCanvasHover);
   if (typeof ResizeObserver !== 'undefined') {
     const stageResizeObserver = new ResizeObserver(() => { if (simActive) onWindowResize(); });
@@ -1156,71 +1149,11 @@ function onCanvasHover(e) {
   }
 }
 
-function onCanvasClick(e) {
-  updatePointer(e);
-  raycaster.setFromCamera(pointer, camera);
+function primeMoveDrag(e){updatePointer(e);raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(componentsGroup.children,true);if(!hits.length)return;const hit=hits[0];let obj=hit.object;while(obj&&!obj.userData?.kind)obj=obj.parent;if(!obj?.userData?.kind)return;const {kind,id}=obj.userData;if(!findPlacedPart(kind,id))return;let endpoint=hit.object.userData?.endpoint||null,anchorHoleId=hit.object.userData?.holeId||obj.userData?.anchorHoleId;if(kind==='wire'){const w=state.wires.find(x=>x.id===id),p=state.holeById.get(w?.from)?.pos,q=state.holeById.get(w?.to)?.pos;if(w&&p&&q)endpoint=hit.point.distanceTo(p)<=hit.point.distanceTo(q)?'from':'to';anchorHoleId=endpoint==='from'?w?.from:w?.to;}if(kind==='psu'){endpoint=obj.userData?.terminal;anchorHoleId=endpoint==='vcc'?state.psuVccHole:state.psuGndHole;}if(anchorHoleId)state.moveSelection={kind,id,anchorHoleId,endpoint};}
+function finishMoveDrag(e){updatePointer(e);raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObject(holesMesh,false);if(hits.length){const h=state.holes[hits[0].instanceId];if(h)moveSelectedPartTo(h.holeId);}else setStatus('قطعه را روی یکی از سوراخ‌های برد رها کنید.');}
+function onCanvasClick(e){updatePointer(e);raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(componentsGroup.children,true);if(hits.length){const hit=hits[0];let obj=hit.object;while(obj&&!obj.userData?.kind)obj=obj.parent;if(obj?.userData?.kind){const {kind,id}=obj.userData;if(state.activeTool==='move'&&findPlacedPart(kind,id)){let endpoint=hit.object.userData?.endpoint||null,anchorHoleId=hit.object.userData?.holeId||obj.userData?.anchorHoleId;if(kind==='wire'){const w=state.wires.find(x=>x.id===id),p=state.holeById.get(w?.from)?.pos,q=state.holeById.get(w?.to)?.pos;if(w&&p&&q)endpoint=hit.point.distanceTo(p)<=hit.point.distanceTo(q)?'from':'to';anchorHoleId=endpoint==='from'?w?.from:w?.to;}if(kind==='psu'){endpoint=obj.userData?.terminal;anchorHoleId=endpoint==='vcc'?state.psuVccHole:state.psuGndHole;}if(anchorHoleId){state.moveSelection={kind,id,anchorHoleId,endpoint};setStatus('سر یا قطعه انتخاب شد. سوراخ مقصد را کلیک کنید یا آن را بکشید و روی مقصد رها کنید.');}return;}if(state.activeTool==='delete'){recordHistory(()=>{if(kind==='wire')state.wires=state.wires.filter(x=>x.id!==id);if(kind==='ic')state.ics=state.ics.filter(x=>x.id!==id);if(kind==='led')state.leds=state.leds.filter(x=>x.id!==id);if(kind==='resistor')state.resistors=state.resistors.filter(x=>x.id!==id);if(kind==='switch')state.switches=state.switches.filter(x=>x.id!==id);});updateSimulation();return;}if(kind==='switch'){const sw=state.switches.find(x=>x.id===id);if(sw){sw.value=1-sw.value;updateSimulation();return;}}if(kind==='ic'){const ic=state.ics.find(x=>x.id===id);if(ic){setStatus(`${IC_SPECS[ic.type].name}: ${IC_SPECS[ic.type].desc} | تغذیه: ${ic.powered?'متصل ✓':'قطع'}`);return;}}}}const hh=raycaster.intersectObject(holesMesh,false);if(hh.length){const h=state.holes[hh[0].instanceId];handleHoleClick(h.holeId);}}
 
-  // Check if user clicked a placed 3D component (Switch toggle or Delete mode)
-  const compHits = raycaster.intersectObjects(componentsGroup.children, true);
-  if (compHits.length > 0) {
-    let obj = compHits[0].object;
-    while (obj && !obj.userData?.kind) {
-      obj = obj.parent;
-    }
-    if (obj && obj.userData?.kind) {
-      const { kind, id } = obj.userData;
-      if (state.activeTool === 'move' && kind !== 'wire') {
-        const item = findPlacedPart(kind, id);
-        if (item) {
-          state.moveSelection = { kind, id, anchorHoleId: compHits[0].object.userData?.holeId || item.anchorHoleId };
-          setStatus('قطعه انتخاب شد. حالا روی سوراخ مقصد کلیک کنید تا قطعه به آنجا منتقل شود.');
-          return;
-        }
-      }
-      if (state.activeTool === 'delete') {
-        recordHistory(() => {
-          if (kind === 'wire') state.wires = state.wires.filter(x => x.id !== id);
-          if (kind === 'ic') state.ics = state.ics.filter(x => x.id !== id);
-          if (kind === 'led') state.leds = state.leds.filter(x => x.id !== id);
-          if (kind === 'resistor') state.resistors = state.resistors.filter(x => x.id !== id);
-          if (kind === 'switch') state.switches = state.switches.filter(x => x.id !== id);
-        });
-        updateSimulation();
-        return;
-      }
-      if (kind === 'switch') {
-        const sw = state.switches.find(s => s.id === id);
-        if (sw) {
-          sw.value = sw.value === 1 ? 0 : 1;
-          updateSimulation();
-          return;
-        }
-      }
-      if (kind === 'ic') {
-        const ic = state.ics.find(x => x.id === id);
-        if (ic) {
-          setStatus(`${IC_SPECS[ic.type].name}: ${IC_SPECS[ic.type].desc} | تغذیه: ${ic.powered ? 'متصل ✓' : 'قطع'}`);
-          return;
-        }
-      }
-    }
-  }
-
-  // Otherwise check breadboard holes
-  const holeHits = raycaster.intersectObject(holesMesh, false);
-  if (holeHits.length > 0) {
-    const hole = state.holes[holeHits[0].instanceId];
-    handleHoleClick(hole.holeId);
-  }
-}
-
-function findPlacedPart(kind, id) {
-  if (kind === 'ic') { const x=state.ics.find(v=>v.id===id); return x?{kind,id,anchorHoleId:getIcPinHole(x,1)}:null; }
-  if (kind === 'resistor') { const x=state.resistors.find(v=>v.id===id); return x?{kind,id,anchorHoleId:x.holeA}:null; }
-  if (kind === 'led') { const x=state.leds.find(v=>v.id===id); return x?{kind,id,anchorHoleId:x.anode}:null; }
-  if (kind === 'switch') { const x=state.switches.find(v=>v.id===id); return x?{kind,id,anchorHoleId:x.hole}:null; }
-  return null;
-}
+function findPlacedPart(kind,id){if(kind==='ic'){const x=state.ics.find(v=>v.id===id);return x?{kind,id,anchorHoleId:getIcPinHole(x,1)}:null;}if(kind==='resistor'){const x=state.resistors.find(v=>v.id===id);return x?{kind,id,anchorHoleId:x.holeA}:null;}if(kind==='led'){const x=state.leds.find(v=>v.id===id);return x?{kind,id,anchorHoleId:x.anode}:null;}if(kind==='switch'){const x=state.switches.find(v=>v.id===id);return x?{kind,id,anchorHoleId:x.hole}:null;}if(kind==='wire'){const x=state.wires.find(v=>v.id===id);return x?{kind,id,anchorHoleId:x.from}:null;}if(kind==='psu')return (id==='vcc'&&state.psuVccHole)||(id==='gnd'&&state.psuGndHole)?{kind,id,anchorHoleId:id==='vcc'?state.psuVccHole:state.psuGndHole}:null;return null;}
 function findPartAtHole(holeId) {
   for (const ic of state.ics) {
     const pins=IC_SPECS[ic.type]?.pins||14;
@@ -1229,6 +1162,9 @@ function findPartAtHole(holeId) {
   for(const r of state.resistors) if(r.holeA===holeId||r.holeB===holeId) return {kind:'resistor',id:r.id,anchorHoleId:holeId};
   for(const l of state.leds) if(l.anode===holeId||l.cathode===holeId) return {kind:'led',id:l.id,anchorHoleId:holeId};
   for(const sw of state.switches) if(sw.hole===holeId) return {kind:'switch',id:sw.id,anchorHoleId:holeId};
+  for(const w of state.wires) if(w.from===holeId||w.to===holeId)return {kind:'wire',id:w.id,anchorHoleId:holeId,endpoint:w.from===holeId?'from':'to'};
+  if(state.psuVccHole===holeId)return {kind:'psu',id:'vcc',anchorHoleId:holeId,endpoint:'vcc'};
+  if(state.psuGndHole===holeId)return {kind:'psu',id:'gnd',anchorHoleId:holeId,endpoint:'gnd'};
   return null;
 }
 function holeOffset(fromId,toId) {
@@ -1698,6 +1634,7 @@ function render3DComponents() {
       sharedPBRMaterials.polymer(colorHex, { roughness: 0.62, metalness: 0.0, clearcoat: 0.12, clearcoatRoughness: 0.55 })
     );
     cable.castShadow = true;
+    cable.userData = { kind: 'psu', id: colorHex === 0xef4444 ? 'vcc' : 'gnd', terminal: colorHex === 0xef4444 ? 'vcc' : 'gnd' };
     componentsGroup.add(cable);
 
     // Metallic alligator jaw
@@ -1776,7 +1713,7 @@ function render3DComponents() {
     const leadBCurve = new THREE.CatmullRomCurve3([p2.clone(),p2.clone().add(new THREE.Vector3(0,resY,0)),leadMid.clone()]);
     const leadA = new THREE.Mesh(new THREE.TubeGeometry(leadACurve, 8, 0.035, 6, false), pinMat);
     const leadB = new THREE.Mesh(new THREE.TubeGeometry(leadBCurve, 8, 0.035, 6, false), pinMat);
-    leadA.userData.holeId = r.holeA; leadB.userData.holeId = r.holeB;
+    leadA.userData = { holeId: r.holeA, endpoint: 'a' }; leadB.userData = { holeId: r.holeB, endpoint: 'b' };
     resGroup.add(leadA,leadB);
 
     // Ceramic Body
@@ -1823,7 +1760,7 @@ function render3DComponents() {
         new THREE.Vector3(mid.x, 0.45, mid.z)
       ]);
       const leg = new THREE.Mesh(new THREE.TubeGeometry(legCurve, 8, 0.03, 6, false), pinMat);
-      leg.userData.holeId = legIndex === 0 ? led.anode : led.cathode;
+      leg.userData = { holeId: legIndex === 0 ? led.anode : led.cathode, endpoint: legIndex === 0 ? 'anode' : 'cathode' };
       ledGroup.add(leg);
     });
 
