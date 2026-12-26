@@ -1518,6 +1518,7 @@ function updateSimulation() {
   updateHoleColors();
   render3DComponents();
   renderSimOnce();
+  window.dispatchEvent(new Event('logiclab:board-updated'));
 }
 
 function updateHoleColors() {
