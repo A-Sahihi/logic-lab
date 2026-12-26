@@ -335,7 +335,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initViewportDrawers();
   init3DScene();
   window.logicLabTestAPI = { cameraPose: () => camera.position.toArray(), renderStats: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries }), renderCount: () => simRenderCount, contextLost: () => renderer.getContext().isContextLost(), panBy: panCamera };
-  Object.assign(window.logicLabTestAPI, { recordHistory, undoBoard, redoBoard, boardState: () => state });
+  Object.assign(window.logicLabTestAPI, { recordHistory, undoBoard, redoBoard, boardState: () => state, icSpecs: IC_SPECS, getIcPinHole, getBoardConfig, setActiveTool: (tool) => document.querySelector(`#toolPalette .tool-btn[data-tool="${tool}"]`)?.click(), setIcType: (code) => window.selectIcType?.(code) });
   document.getElementById('logicUndoBtn')?.addEventListener('click', undoBoard);
   document.getElementById('logicRedoBtn')?.addEventListener('click', redoBoard);
   document.addEventListener('keydown', (e) => {
