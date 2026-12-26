@@ -4658,3 +4658,9 @@ html body[data-site-theme="dark"]:not(#glassA):not(#glassB) .music-panel:not(#gl
   height: 18px !important;
   flex: 0 0 18px !important;
 }
+
+
+/* Keep the Logic Lab music shortcut visible beside the guide in the normal 3D view. */
+#tab-simulator #boardStage > .music-stage-launch {
+  display: inline-flex !important;
+}
