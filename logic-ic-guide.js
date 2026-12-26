@@ -30,7 +30,7 @@ function init() {
   stage.append(overlay);
   const body=overlay.querySelector('.logic-guide-body'), progress=overlay.querySelector('.logic-guide-progress');
   const back=overlay.querySelector('.logic-guide-back'), next=overlay.querySelector('.logic-guide-next');
-  let selected=null, steps=[], index=-1, previousFocus=null;
+  let selected=null, steps=[], index=-1, furthestIndex=0, previousFocus=null;
 
   function close() {
     if (overlay.hidden) return;
@@ -41,7 +41,11 @@ function init() {
   let baselineIcIds = new Set(), selectedIcId = null, autoAdvanceLock = false;
   function getSelectedIc() {
     const board = api.boardState();
-    if (selectedIcId) return board.ics.find(ic => ic.id === selectedIcId && ic.type === selected) || null;
+    if (selectedIcId) {
+      const current = board.ics.find(ic => ic.id === selectedIcId && ic.type === selected);
+      if (current) return current;
+      selectedIcId = null;
+    }
     const added = board.ics.filter(ic => ic.type === selected && !baselineIcIds.has(ic.id));
     if (added.length) {
       selectedIcId = added[added.length - 1].id;
@@ -78,7 +82,7 @@ function init() {
       const existing=board.ics.filter(ic=>ic.type===selected);
       selectedIcId=existing.length?existing[existing.length-1].id:null;
       api.setIcType(selected); api.setActiveTool('ic');
-      steps=buildSteps(selected); index=0; renderStep();
+      steps=buildSteps(selected); index=0; furthestIndex=0; renderStep();
       checkAutoAdvance();
     });
     body.append(intro,search,select,desc);
@@ -180,22 +184,50 @@ function init() {
     back.disabled=index===0;next.disabled=index===steps.length-1;next.textContent=index===steps.length-1?'آخرین مرحله':'مرحله بعد';
     document.querySelectorAll('.logic-guide-target').forEach(x=>x.classList.remove('logic-guide-target'));
     const target=document.querySelector(s.target);if(target){target.classList.add('logic-guide-target');if(s.target!=='#canvas3d')target.scrollIntoView({block:'nearest',behavior:'smooth'});}
-    const board=api.boardState(), ic=getSelectedIc();
-    if(s.title.startsWith('قرار دادن آی‌سی'))api.setActiveTool('ic');
-    if(s.title.startsWith('اتصال تغذیه')||s.title.startsWith('اتصال زمین')||s.title.startsWith('نصب LED'))api.setActiveTool('wire');
-    if(s.title.startsWith('قرار دادن ورودی'))api.setActiveTool('switch');
-    if(s.title.startsWith('اتصال مقاومت'))api.setActiveTool('resistor');
+    // Steps after the initial IC choice are instructional only.
+    // The user chooses every subsequent tool from the toolbar.
   }
   function checkAutoAdvance() {
     if(overlay.hidden||index<0||autoAdvanceLock)return;
+
+    // Re-check every verifiable step the user has already reached.
+    // If a part was removed, return to the earliest step that needs repair.
+    for(let i=0;i<furthestIndex;i++) {
+      const prior=steps[i];
+      if(prior && typeof prior.done==='function' && !prior.done()) {
+        if(index!==i) { index=i; renderStep(); }
+        return;
+      }
+    }
+
+    // Once the missing part is restored, resume the furthest reached step
+    // instead of making the user repeat the remaining completed work.
+    if(index<furthestIndex) {
+      index=furthestIndex;
+      renderStep();
+      return;
+    }
+
     const step=steps[index];
     if(!step||typeof step.done!=='function'||!step.done())return;
     if(index>=steps.length-1)return;
     autoAdvanceLock=true;
-    window.setTimeout(()=>{if(!overlay.hidden&&steps[index]===step){index++;renderStep();}autoAdvanceLock=false;},180);
+    window.setTimeout(()=>{
+      if(!overlay.hidden&&steps[index]===step) {
+        index++;
+        furthestIndex=Math.max(furthestIndex,index);
+        renderStep();
+      }
+      autoAdvanceLock=false;
+    },180);
   }
 
-  function advance(){if(index<0||index>=steps.length-1)return;index++;renderStep();}
+  function advance(){
+    if(index<0||index>=steps.length-1)return;
+    index++;
+    furthestIndex=Math.max(furthestIndex,index);
+    renderStep();
+  }
   button.addEventListener('click',showPicker);overlay.querySelector('.logic-guide-close').addEventListener('click',close);
   window.addEventListener('logiclab:board-updated',checkAutoAdvance);
   next.addEventListener('click',()=>{if(index<0)return;advance();});
