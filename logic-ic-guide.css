@@ -52,10 +52,12 @@
   top: 10px !important;
   left: 50% !important;
   transform: translateX(-50%) !important;
-  width: min(700px, calc(100% - 32px)) !important;
-  max-height: min(210px, calc(100% - 20px)) !important;
+  width: min(780px, calc(100% - 48px)) !important;
+  height: min(180px, calc(100% - 20px)) !important;
+  max-height: min(180px, calc(100% - 20px)) !important;
   pointer-events: auto !important;
   border-radius: 13px !important;
+  min-height: 0 !important;
 }
 #tab-simulator #boardStage > .logic-guide-overlay:not(.is-picker) .logic-guide-header {
   gap: 8px !important;
@@ -75,6 +77,8 @@
   font-size: 18px !important;
 }
 #tab-simulator #boardStage > .logic-guide-overlay:not(.is-picker) .logic-guide-body {
+  min-height: 0 !important;
+  flex: 1 1 auto !important;
   padding: 8px 14px !important;
   overflow: auto !important;
   line-height: 1.55 !important;
