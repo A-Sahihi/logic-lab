@@ -1178,49 +1178,24 @@ function shiftedHole(holeId,offset) {
   const id=row+col; return state.holeById.has(id)?id:null;
 }
 function moveSelectedPartTo(targetHole) {
-  const selection=state.moveSelection;
-  if(!selection)return;
-  const {kind,id,anchorHoleId}=selection;
-  let moved=false, reason='مقصد انتخاب‌شده برای این قطعه معتبر نیست.';
-  if(kind==='ic') {
-    const ic=state.ics.find(x=>x.id===id),m=anchorHoleId?.match(/^([EF])(\d+)$/);
-    if(ic&&m) {
-      let pin=1;const pinCount=IC_SPECS[ic.type]?.pins||14;
-      for(let p=1;p<=pinCount;p++) if(getIcPinHole(ic,p)===anchorHoleId){pin=p;break;}
-      const tm=targetHole.match(/^([EF])(\d+)$/);
-      const expectedRow=pin<=pinCount/2?'F':'E';
-      if(tm&&tm[1]===expectedRow) {
-        const newStart=Number(tm[2])-(pin<=pinCount/2?pin-1:pinCount-pin);
-        const span=pinCount/2-1,cfg=getBoardConfig();
-        const overlap=state.ics.some(other=>other.id!==id&&!(newStart+span<other.startCol||newStart>other.startCol+((IC_SPECS[other.type]?.pins||14)/2-1)));
-        if(newStart>=1&&newStart+span<=cfg.cols&&!overlap) {
-          recordHistory(()=>{ic.startCol=newStart;state.moveSelection=null;updateSimulation();});
-          setStatus('آی‌سی به محل جدید منتقل شد.');return;
-        }
-        reason='محل جدید فضای کافی ندارد یا با آی‌سی دیگری تداخل دارد.';
-      } else reason='برای جابه‌جایی آی‌سی، سوراخ مقصد باید در ردیف متناظر پایه انتخاب‌شده (E یا F) باشد.';
-    }
-  } else {
-    const offset=holeOffset(anchorHoleId,targetHole);
-    if(offset) {
-      if(kind==='switch') {
-        const sw=state.switches.find(x=>x.id===id),occupied=state.switches.some(x=>x.id!==id&&x.hole===targetHole);
-        if(sw&&!occupied){recordHistory(()=>{sw.hole=targetHole;state.moveSelection=null;updateSimulation();});setStatus('کلید به سوراخ جدید منتقل شد.');return;}
-        reason='سوراخ مقصد قبلاً یک کلید دارد.';
-      } else if(kind==='resistor'||kind==='led') {
-        const item=(kind==='resistor'?state.resistors:state.leds).find(x=>x.id===id);
-        const first=kind==='resistor'?item?.holeA:item?.anode,second=kind==='resistor'?item?.holeB:item?.cathode;
-        const nextFirst=first===anchorHoleId?targetHole:shiftedHole(first,offset);
-        const nextSecond=second===anchorHoleId?targetHole:shiftedHole(second,offset);
-        if(item&&nextFirst&&nextSecond&&nextFirst!==nextSecond) {
-          recordHistory(()=>{if(kind==='resistor'){item.holeA=nextFirst;item.holeB=nextSecond;}else{item.anode=nextFirst;item.cathode=nextSecond;}state.moveSelection=null;updateSimulation();});
-          setStatus((kind==='resistor'?'مقاومت':'LED')+' به محل جدید منتقل شد.');return;
-        }
-        reason='جابجایی در این جهت از محدوده سوراخ‌های برد خارج می‌شود.';
-      }
-    }
-  }
-  setStatus(reason+' قطعه همچنان انتخاب‌شده است؛ یک سوراخ مقصد دیگر انتخاب کنید.');
+ const sel=state.moveSelection;if(!sel)return;const {kind,id,anchorHoleId,endpoint}=sel;let reason='مقصد انتخاب‌شده معتبر نیست.';
+ if(kind==='ic'){
+  const ic=state.ics.find(x=>x.id===id),count=IC_SPECS[ic?.type]?.pins||14;let pin=1;for(let p=1;p<=count;p++)if(getIcPinHole(ic,p)===anchorHoleId){pin=p;break;}
+  const m=targetHole.match(/^([EF])(\d+)$/),row=pin<=count/2?'F':'E';
+  if(ic&&m&&m[1]===row){const start=Number(m[2])-(pin<=count/2?pin-1:count-pin),span=count/2-1,cfg=getBoardConfig();const overlap=state.ics.some(o=>o.id!==id&&!(start+span<o.startCol||start>o.startCol+((IC_SPECS[o.type]?.pins||14)/2-1)));
+   if(start>=1&&start+span<=cfg.cols&&!overlap){recordHistory(()=>{ic.startCol=start;state.moveSelection=null;updateSimulation();});setStatus('آی‌سی منتقل شد.');return;}reason='فضای مقصد کافی نیست یا با آی‌سی دیگری تداخل دارد.';
+  }else reason='مقصد آی‌سی باید در ردیف متناظر پایهٔ انتخاب‌شده باشد.';
+ }else if(kind==='switch'){
+  const sw=state.switches.find(x=>x.id===id);if(sw&&state.holeById.has(targetHole)&&!state.switches.some(x=>x.id!==id&&x.hole===targetHole)){recordHistory(()=>{sw.hole=targetHole;state.moveSelection=null;updateSimulation();});setStatus('کلید ورودی منطقی منتقل شد.');return;}reason='سوراخ مقصد معتبر نیست یا کلید دیگری آنجاست.';
+ }else if(kind==='wire'){
+  const w=state.wires.find(x=>x.id===id);if(w&&endpoint&&state.holeById.has(targetHole)&&targetHole!==(endpoint==='from'?w.to:w.from)){recordHistory(()=>{w[endpoint]=targetHole;state.moveSelection=null;updateSimulation();});setStatus('فقط سر انتخاب‌شدهٔ سیم منتقل شد؛ سر دیگر ثابت ماند.');return;}reason='سر سیم نمی‌تواند روی سر دیگر خودش قرار بگیرد.';
+ }else if(kind==='psu'){
+  const key=endpoint==='vcc'?'psuVccHole':endpoint==='gnd'?'psuGndHole':null;if(key&&state[key]&&state.holeById.has(targetHole)){recordHistory(()=>{state[key]=targetHole;state.moveSelection=null;updateSimulation();});setStatus('سر متصل به برد منبع تغذیه منتقل شد؛ سمت منبع ثابت ماند.');return;}reason='فقط سر متصل به برد قابل جابه‌جایی است.';
+ }else if((kind==='resistor'||kind==='led')&&state.holeById.has(targetHole)){
+  const item=(kind==='resistor'?state.resistors:state.leds).find(x=>x.id===id),ka=kind==='resistor'?'holeA':'anode',kb=kind==='resistor'?'holeB':'cathode';const selected=item?.[ka]===anchorHoleId?ka:item?.[kb]===anchorHoleId?kb:null;
+  if(item&&selected&&targetHole!==item[selected===ka?kb:ka]){recordHistory(()=>{item[selected]=targetHole;state.moveSelection=null;updateSimulation();});setStatus(kind==='resistor'?'سر انتخاب‌شدهٔ مقاومت منتقل شد؛ سر دیگر ثابت ماند.':'پایهٔ انتخاب‌شدهٔ LED منتقل شد؛ پایهٔ دیگر ثابت ماند.');return;}reason='مقصد باید سوراخی متفاوت از سر دیگر قطعه باشد.';
+ }
+ setStatus(reason+' انتخاب فعلی حفظ شد؛ مقصد دیگری انتخاب کنید.');
 }
 function handleHoleClick(holeId) {
   if (state.activeTool === 'move') { handleHoleClickRaw(holeId); return; }
