@@ -1771,15 +1771,13 @@ function render3DComponents() {
     resGroup.userData = { kind: 'resistor', id: r.id, anchorHoleId: r.holeA };
 
     // Leads
-    const leadCurve = new THREE.CatmullRomCurve3([
-      p1.clone(),
-      p1.clone().add(new THREE.Vector3(0, resY, 0)),
-      p2.clone().add(new THREE.Vector3(0, resY, 0)),
-      p2.clone()
-    ]);
-    const leads = new THREE.Mesh(new THREE.TubeGeometry(leadCurve, 12, 0.035, 6, false), pinMat);
-    leads.userData.holeId = r.holeA;
-    resGroup.add(leads);
+    const leadMid = mid.clone(); leadMid.y = resY;
+    const leadACurve = new THREE.CatmullRomCurve3([p1.clone(),p1.clone().add(new THREE.Vector3(0,resY,0)),leadMid.clone()]);
+    const leadBCurve = new THREE.CatmullRomCurve3([p2.clone(),p2.clone().add(new THREE.Vector3(0,resY,0)),leadMid.clone()]);
+    const leadA = new THREE.Mesh(new THREE.TubeGeometry(leadACurve, 8, 0.035, 6, false), pinMat);
+    const leadB = new THREE.Mesh(new THREE.TubeGeometry(leadBCurve, 8, 0.035, 6, false), pinMat);
+    leadA.userData.holeId = r.holeA; leadB.userData.holeId = r.holeB;
+    resGroup.add(leadA,leadB);
 
     // Ceramic Body
     const body = new THREE.Mesh(
