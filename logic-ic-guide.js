@@ -30,7 +30,7 @@ function init() {
   stage.append(overlay);
   const body=overlay.querySelector('.logic-guide-body'), progress=overlay.querySelector('.logic-guide-progress');
   const back=overlay.querySelector('.logic-guide-back'), next=overlay.querySelector('.logic-guide-next');
-  let selected=null, steps=[], index=-1, furthestIndex=0, previousFocus=null;
+  let selected=null, steps=[], index=-1, furthestIndex=0, repairingProgress=false, previousFocus=null;
 
   function close() {
     if (overlay.hidden) return;
@@ -82,7 +82,7 @@ function init() {
       const existing=board.ics.filter(ic=>ic.type===selected);
       selectedIcId=existing.length?existing[existing.length-1].id:null;
       api.setIcType(selected); api.setActiveTool('ic');
-      steps=buildSteps(selected); index=0; furthestIndex=0; renderStep();
+      steps=buildSteps(selected); index=0; furthestIndex=0; repairingProgress=false; renderStep();
       checkAutoAdvance();
     });
     body.append(intro,search,select,desc);
@@ -195,18 +195,20 @@ function init() {
     for(let i=0;i<furthestIndex;i++) {
       const prior=steps[i];
       if(prior && typeof prior.done==='function' && !prior.done()) {
+        repairingProgress=true;
         if(index!==i) { index=i; renderStep(); }
         return;
       }
     }
 
-    // Once the missing part is restored, resume the furthest reached step
-    // instead of making the user repeat the remaining completed work.
-    if(index<furthestIndex) {
+    // Resume the saved frontier only after a detected regression is repaired.
+    if(repairingProgress && index<furthestIndex) {
+      repairingProgress=false;
       index=furthestIndex;
       renderStep();
       return;
     }
+    if(repairingProgress) repairingProgress=false;
 
     const step=steps[index];
     if(!step||typeof step.done!=='function'||!step.done())return;
