@@ -715,6 +715,7 @@ function updateToolHint() {
     led: 'ابزار «ال‌ای‌دی» فعال است. ابتدا سوراخ آند (+) و سپس سوراخ کاتد (−) را کلیک کنید.',
     resistor: 'ابزار «مقاومت» فعال است. دو سوراخ را برای دو سر مقاومت سه‌بعدی کلیک کنید.',
     ic: 'ابزار «آی‌سی» فعال است. روی سوراخ ردیف E یا F کلیک کنید تا آی‌سی ۱۴ پایه روی شیار میانی نصب شود.',
+    move: 'ابزار «جابه‌جایی قطعه» فعال است. روی بدنه یا یکی از پایه‌های قطعه کلیک کنید، سپس سوراخ مقصد را انتخاب کنید.',
     delete: 'ابزار «حذف» فعال است. روی هر قطعه یا سیم سه‌بعدی کلیک کنید تا حذف شود.'
   };
   setStatus(hints[state.activeTool] || '');
@@ -1409,6 +1410,7 @@ function restoreBoard(snap) {
   HISTORY_KEYS.forEach(k => { state[k] = data[k]; });
   state.pendingStartHole = null;
   state.pendingPsuTerminal = null;
+  state.moveSelection = null;
 }
 function refreshBoardUI() {
   render3DComponents();
@@ -1457,6 +1459,7 @@ function clearBoardData() {
   state.psuVccHole = null;
   state.psuGndHole = null;
   state.pendingStartHole = null;
+  state.moveSelection = null;
 }
 
 // ============================================================
