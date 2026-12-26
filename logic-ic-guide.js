@@ -236,6 +236,7 @@ function init() {
 
   function advance(){
     if(index<0||index>=steps.length-1)return;
+    if(steps[index]?.optional)steps[index].skipped=true;
     index++;
     furthestIndex=Math.max(furthestIndex,index);
     renderStep();
