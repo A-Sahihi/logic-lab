@@ -302,6 +302,7 @@ const state = {
 
   pendingStartHole: null,
   hoveredHoleId: null,
+  moveSelection: null,
   wires: [],
   switches: [],
   leds: [],
@@ -437,6 +438,7 @@ function initSidebarControls() {
     document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     state.activeTool = btn.dataset.tool;
+    state.moveSelection = null;
     state.pendingStartHole = null;
     state.pendingPsuTerminal = null;
     updatePsuTerminalButtons();
@@ -1166,6 +1168,14 @@ function onCanvasClick(e) {
     }
     if (obj && obj.userData?.kind) {
       const { kind, id } = obj.userData;
+      if (state.activeTool === 'move' && kind !== 'wire') {
+        const item = findPlacedPart(kind, id);
+        if (item) {
+          state.moveSelection = { kind, id, anchorHoleId: compHits[0].object.userData?.holeId || item.anchorHoleId };
+          setStatus('قطعه انتخاب شد. حالا روی سوراخ مقصد کلیک کنید تا قطعه به آنجا منتقل شود.');
+          return;
+        }
+      }
       if (state.activeTool === 'delete') {
         recordHistory(() => {
           if (kind === 'wire') state.wires = state.wires.filter(x => x.id !== id);
@@ -1203,11 +1213,98 @@ function onCanvasClick(e) {
   }
 }
 
+function findPlacedPart(kind, id) {
+  if (kind === 'ic') { const x=state.ics.find(v=>v.id===id); return x?{kind,id,anchorHoleId:getIcPinHole(x,1)}:null; }
+  if (kind === 'resistor') { const x=state.resistors.find(v=>v.id===id); return x?{kind,id,anchorHoleId:x.holeA}:null; }
+  if (kind === 'led') { const x=state.leds.find(v=>v.id===id); return x?{kind,id,anchorHoleId:x.anode}:null; }
+  if (kind === 'switch') { const x=state.switches.find(v=>v.id===id); return x?{kind,id,anchorHoleId:x.hole}:null; }
+  return null;
+}
+function findPartAtHole(holeId) {
+  for (const ic of state.ics) {
+    const pins=IC_SPECS[ic.type]?.pins||14;
+    for(let p=1;p<=pins;p++) if(getIcPinHole(ic,p)===holeId) return {kind:'ic',id:ic.id,anchorHoleId:holeId};
+  }
+  for(const r of state.resistors) if(r.holeA===holeId||r.holeB===holeId) return {kind:'resistor',id:r.id,anchorHoleId:holeId};
+  for(const l of state.leds) if(l.anode===holeId||l.cathode===holeId) return {kind:'led',id:l.id,anchorHoleId:holeId};
+  for(const sw of state.switches) if(sw.hole===holeId) return {kind:'switch',id:sw.id,anchorHoleId:holeId};
+  return null;
+}
+function holeOffset(fromId,toId) {
+  const a=fromId.match(/^([A-J])(\\d+)$/),b=toId.match(/^([A-J])(\\d+)$/);
+  if(!a||!b||!state.holeById.has(fromId)||!state.holeById.has(toId)) return null;
+  return {row:b[1].charCodeAt(0)-a[1].charCodeAt(0),col:Number(b[2])-Number(a[2])};
+}
+function shiftedHole(holeId,offset) {
+  const m=holeId.match(/^([A-J])(\\d+)$/); if(!m)return null;
+  const row=String.fromCharCode(m[1].charCodeAt(0)+offset.row),col=Number(m[2])+offset.col;
+  const id=row+col; return state.holeById.has(id)?id:null;
+}
+function moveSelectedPartTo(targetHole) {
+  const selection=state.moveSelection;
+  if(!selection)return;
+  const {kind,id,anchorHoleId}=selection;
+  let moved=false, reason='مقصد انتخاب‌شده برای این قطعه معتبر نیست.';
+  if(kind==='ic') {
+    const ic=state.ics.find(x=>x.id===id),m=anchorHoleId?.match(/^([EF])(\\d+)$/);
+    if(ic&&m) {
+      let pin=1;const pinCount=IC_SPECS[ic.type]?.pins||14;
+      for(let p=1;p<=pinCount;p++) if(getIcPinHole(ic,p)===anchorHoleId){pin=p;break;}
+      const tm=targetHole.match(/^([EF])(\\d+)$/);
+      const expectedRow=pin<=pinCount/2?'F':'E';
+      if(tm&&tm[1]===expectedRow) {
+        const newStart=Number(tm[2])-(pin<=pinCount/2?pin-1:pinCount-pin);
+        const span=pinCount/2-1,cfg=getBoardConfig();
+        const overlap=state.ics.some(other=>other.id!==id&&!(newStart+span<other.startCol||newStart>other.startCol+((IC_SPECS[other.type]?.pins||14)/2-1)));
+        if(newStart>=1&&newStart+span<=cfg.cols&&!overlap) {
+          recordHistory(()=>{ic.startCol=newStart;state.moveSelection=null;updateSimulation();});
+          setStatus('آی‌سی به محل جدید منتقل شد.');return;
+        }
+        reason='محل جدید فضای کافی ندارد یا با آی‌سی دیگری تداخل دارد.';
+      } else reason='برای جابه‌جایی آی‌سی، سوراخ مقصد باید در ردیف متناظر پایه انتخاب‌شده (E یا F) باشد.';
+    }
+  } else {
+    const offset=holeOffset(anchorHoleId,targetHole);
+    if(offset) {
+      if(kind==='switch') {
+        const sw=state.switches.find(x=>x.id===id),occupied=state.switches.some(x=>x.id!==id&&x.hole===targetHole);
+        if(sw&&!occupied){recordHistory(()=>{sw.hole=targetHole;state.moveSelection=null;updateSimulation();});setStatus('کلید به سوراخ جدید منتقل شد.');return;}
+        reason='سوراخ مقصد قبلاً یک کلید دارد.';
+      } else if(kind==='resistor'||kind==='led') {
+        const item=(kind==='resistor'?state.resistors:state.leds).find(x=>x.id===id);
+        const first=kind==='resistor'?item?.holeA:item?.anode,second=kind==='resistor'?item?.holeB:item?.cathode;
+        const nextFirst=first===anchorHoleId?targetHole:shiftedHole(first,offset);
+        const nextSecond=second===anchorHoleId?targetHole:shiftedHole(second,offset);
+        if(item&&nextFirst&&nextSecond&&nextFirst!==nextSecond) {
+          recordHistory(()=>{if(kind==='resistor'){item.holeA=nextFirst;item.holeB=nextSecond;}else{item.anode=nextFirst;item.cathode=nextSecond;}state.moveSelection=null;updateSimulation();});
+          setStatus((kind==='resistor'?'مقاومت':'LED')+' به محل جدید منتقل شد.');return;
+        }
+        reason='جابجایی در این جهت از محدوده سوراخ‌های برد خارج می‌شود.';
+      }
+    }
+  }
+  setStatus(reason+' قطعه همچنان انتخاب‌شده است؛ یک سوراخ مقصد دیگر انتخاب کنید.');
+}
 function handleHoleClick(holeId) {
   recordHistory(() => handleHoleClickRaw(holeId));
 }
 
 function handleHoleClickRaw(holeId) {
+  if (state.activeTool === 'move') {
+    if (state.moveSelection) {
+      moveSelectedPartTo(holeId);
+      return;
+    }
+    const part = findPartAtHole(holeId);
+    if (part) {
+      state.moveSelection = part;
+      setStatus('قطعه انتخاب شد. حالا روی سوراخ مقصد کلیک کنید تا قطعه به آنجا منتقل شود.');
+    } else {
+      setStatus('ابتدا روی یکی از پایه‌ها یا بدنه قطعه موردنظر کلیک کنید تا انتخاب شود.');
+    }
+    return;
+  }
+
   // 1. PSU Alligator Clips
   if (state.pendingPsuTerminal) {
     if (state.pendingPsuTerminal === 'vcc') {
@@ -1626,7 +1723,7 @@ function render3DComponents() {
     const height = 0.42;
 
     const icGroup = new THREE.Group();
-    icGroup.userData = { kind: 'ic', id: ic.id };
+    icGroup.userData = { kind: 'ic', id: ic.id, anchorHoleId: getIcPinHole(ic, 1) };
 
     // IC Epoxy Body with Canvas Label
     const tex = createIcLabelTexture(ic.type);
@@ -1647,6 +1744,7 @@ function render3DComponents() {
       if (!pHole) continue;
       const pin = new THREE.Mesh(pinGeo, pinMat);
       pin.position.set(pHole.pos.x, 0.18, pHole.pos.z);
+      pin.userData.holeId = getIcPinHole(ic, p);
       icGroup.add(pin);
     }
 
@@ -1666,7 +1764,7 @@ function render3DComponents() {
     const spec = RESISTOR_TYPES[r.specIdx];
 
     const resGroup = new THREE.Group();
-    resGroup.userData = { kind: 'resistor', id: r.id };
+    resGroup.userData = { kind: 'resistor', id: r.id, anchorHoleId: r.holeA };
 
     // Leads
     const leadCurve = new THREE.CatmullRomCurve3([
@@ -1676,6 +1774,7 @@ function render3DComponents() {
       p2.clone()
     ]);
     const leads = new THREE.Mesh(new THREE.TubeGeometry(leadCurve, 12, 0.035, 6, false), pinMat);
+    leads.userData.holeId = r.holeA;
     resGroup.add(leads);
 
     // Ceramic Body
@@ -1712,16 +1811,17 @@ function render3DComponents() {
 
     const mid = h1.pos.clone().add(h2.pos).multiplyScalar(0.5);
     const ledGroup = new THREE.Group();
-    ledGroup.userData = { kind: 'led', id: led.id };
+    ledGroup.userData = { kind: 'led', id: led.id, anchorHoleId: led.anode };
 
     // Legs
-    [h1.pos, h2.pos].forEach(p => {
+    [h1.pos, h2.pos].forEach((p, legIndex) => {
       const legCurve = new THREE.CatmullRomCurve3([
         p.clone(),
         p.clone().add(new THREE.Vector3(0, 0.35, 0)),
         new THREE.Vector3(mid.x, 0.45, mid.z)
       ]);
       const leg = new THREE.Mesh(new THREE.TubeGeometry(legCurve, 8, 0.03, 6, false), pinMat);
+      leg.userData.holeId = legIndex === 0 ? led.anode : led.cathode;
       ledGroup.add(leg);
     });
 
@@ -1762,7 +1862,7 @@ function render3DComponents() {
     if (!h) return;
 
     const swGroup = new THREE.Group();
-    swGroup.userData = { kind: 'switch', id: sw.id };
+    swGroup.userData = { kind: 'switch', id: sw.id, anchorHoleId: sw.hole };
 
     const base = new THREE.Mesh(
       new RoundedBoxGeometry(0.46, 0.25, 0.46, 3, 0.055),
@@ -1770,6 +1870,7 @@ function render3DComponents() {
     );
     base.position.set(h.pos.x, 0.16, h.pos.z);
     base.castShadow = true;
+    base.userData.holeId = sw.hole;
     swGroup.add(base);
 
     const capColor = sw.value === 1 ? 0xef4444 : 0x3b82f6;
@@ -1786,6 +1887,7 @@ function render3DComponents() {
       })
     );
     cap.position.set(h.pos.x, 0.36, h.pos.z);
+    cap.userData.holeId = sw.hole;
     swGroup.add(cap);
 
     componentsGroup.add(swGroup);
