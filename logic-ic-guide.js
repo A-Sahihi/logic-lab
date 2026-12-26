@@ -27,19 +27,19 @@ function init() {
     '<footer class="logic-guide-footer"><span class="logic-guide-progress" aria-live="polite"></span><div class="logic-guide-actions"><button type="button" class="logic-guide-back" disabled>مرحله قبل</button><button type="button" class="logic-guide-next">انتخاب آی‌سی</button></div></footer>',
     '</section>'
   ].join('');
-  document.body.append(overlay);
+  stage.append(overlay);
   const body=overlay.querySelector('.logic-guide-body'), progress=overlay.querySelector('.logic-guide-progress');
   const back=overlay.querySelector('.logic-guide-back'), next=overlay.querySelector('.logic-guide-next');
   let selected=null, steps=[], index=-1, previousFocus=null;
 
   function close() {
     if (overlay.hidden) return;
-    overlay.hidden=true; document.body.classList.remove('logic-guide-open');
+    overlay.hidden=true; overlay.classList.remove('is-picker'); document.body.classList.remove('logic-guide-open');
     document.querySelectorAll('.logic-guide-target').forEach(x=>x.classList.remove('logic-guide-target'));
     if(previousFocus?.focus) previousFocus.focus({preventScroll:true});
   }
   function showPicker() {
-    previousFocus=document.activeElement; body.replaceChildren();
+    previousFocus=document.activeElement; body.replaceChildren(); overlay.classList.add('is-picker');
     const intro=document.createElement('p'); intro.className='logic-guide-intro';
     intro.textContent='ابتدا آی‌سی مورد آزمایش را انتخاب کنید. فهرست از مدل‌های واقعی پشتیبانی‌شده در شبیه‌ساز ساخته شده است.';
     const search=document.createElement('input'); search.type='search'; search.className='logic-guide-search';
@@ -96,24 +96,22 @@ function init() {
   }
 
   function renderStep() {
-    const s=steps[index];if(!s)return;body.replaceChildren();
+    const s=steps[index];if(!s)return;overlay.classList.remove('is-picker');body.replaceChildren();
     const count=document.createElement('div');count.className='logic-guide-step-count';count.textContent='مرحله '+(index+1)+' از '+steps.length;
     const h=document.createElement('h3');h.textContent=s.title;
     const p=document.createElement('p');p.textContent=s.text;
     const hint=document.createElement('div');hint.className='logic-guide-hint';hint.textContent=s.action;
     body.append(count,h,p,hint);progress.textContent=(index+1)+' / '+steps.length;
-    back.disabled=index===0;next.disabled=false;next.textContent=index===steps.length-1?'پایان':'مرحله بعد';
+    back.disabled=index===0;next.disabled=index===steps.length-1;next.textContent=index===steps.length-1?'آخرین مرحله':'مرحله بعد';
     document.querySelectorAll('.logic-guide-target').forEach(x=>x.classList.remove('logic-guide-target'));
     const target=document.querySelector(s.target);if(target){target.classList.add('logic-guide-target');if(s.target!=='#canvas3d')target.scrollIntoView({block:'nearest',behavior:'smooth'});}
     if(s.title.startsWith('اتصال تغذیه')||s.title.startsWith('اتصال زمین'))api.setActiveTool('wire');
     if(s.title.startsWith('قرار دادن ورودی'))api.setActiveTool('switch');
     if(s.title.startsWith('ساخت مسیر خروجی'))api.setActiveTool('resistor');
   }
-  function advance(){if(index<0)return;if(index>=steps.length-1){close();return;}index++;renderStep();}
+  function advance(){if(index<0||index>=steps.length-1)return;index++;renderStep();}
   button.addEventListener('click',showPicker);overlay.querySelector('.logic-guide-close').addEventListener('click',close);
-  overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
   next.addEventListener('click',()=>{if(index<0)return;advance();});
   back.addEventListener('click',()=>{if(index>0){index--;renderStep();}else showPicker();});
-  document.addEventListener('keydown',e=>{if(!overlay.hidden&&e.key==='Escape'){e.preventDefault();close();}});
 }
 })();
