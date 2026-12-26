@@ -1231,12 +1231,12 @@ function findPartAtHole(holeId) {
   return null;
 }
 function holeOffset(fromId,toId) {
-  const a=fromId.match(/^([A-J])(\\d+)$/),b=toId.match(/^([A-J])(\\d+)$/);
+  const a=fromId.match(/^([A-J])(\d+)$/),b=toId.match(/^([A-J])(\d+)$/);
   if(!a||!b||!state.holeById.has(fromId)||!state.holeById.has(toId)) return null;
   return {row:b[1].charCodeAt(0)-a[1].charCodeAt(0),col:Number(b[2])-Number(a[2])};
 }
 function shiftedHole(holeId,offset) {
-  const m=holeId.match(/^([A-J])(\\d+)$/); if(!m)return null;
+  const m=holeId.match(/^([A-J])(\d+)$/); if(!m)return null;
   const row=String.fromCharCode(m[1].charCodeAt(0)+offset.row),col=Number(m[2])+offset.col;
   const id=row+col; return state.holeById.has(id)?id:null;
 }
@@ -1246,11 +1246,11 @@ function moveSelectedPartTo(targetHole) {
   const {kind,id,anchorHoleId}=selection;
   let moved=false, reason='مقصد انتخاب‌شده برای این قطعه معتبر نیست.';
   if(kind==='ic') {
-    const ic=state.ics.find(x=>x.id===id),m=anchorHoleId?.match(/^([EF])(\\d+)$/);
+    const ic=state.ics.find(x=>x.id===id),m=anchorHoleId?.match(/^([EF])(\d+)$/);
     if(ic&&m) {
       let pin=1;const pinCount=IC_SPECS[ic.type]?.pins||14;
       for(let p=1;p<=pinCount;p++) if(getIcPinHole(ic,p)===anchorHoleId){pin=p;break;}
-      const tm=targetHole.match(/^([EF])(\\d+)$/);
+      const tm=targetHole.match(/^([EF])(\d+)$/);
       const expectedRow=pin<=pinCount/2?'F':'E';
       if(tm&&tm[1]===expectedRow) {
         const newStart=Number(tm[2])-(pin<=pinCount/2?pin-1:pinCount-pin);
@@ -1286,6 +1286,7 @@ function moveSelectedPartTo(targetHole) {
   setStatus(reason+' قطعه همچنان انتخاب‌شده است؛ یک سوراخ مقصد دیگر انتخاب کنید.');
 }
 function handleHoleClick(holeId) {
+  if (state.activeTool === 'move') { handleHoleClickRaw(holeId); return; }
   recordHistory(() => handleHoleClickRaw(holeId));
 }
 
