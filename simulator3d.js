@@ -511,7 +511,7 @@ function initSidebarCardToggles() {
     const heading = header?.querySelector('h2');
     if (!header || !heading) return;
     const key = 'logicLabSidebarCard' + index + 'Open';
-    let open = false;
+    let open = true;
     try {
       const saved = localStorage.getItem(key);
       if (saved !== null) open = saved === 'true';
@@ -542,7 +542,7 @@ function initSidebarCardToggles() {
 
 function initViewportDrawers() {
   const drawers = [
-    { id: 'toolDrawer', buttonId: 'toolDrawerToggle', key: 'logicLabToolDrawerOpenV2' }
+    { id: 'toolDrawer', buttonId: 'toolDrawerToggle', key: 'logicLabToolDrawerOpenV3' }
   ];
   drawers.forEach(({ id, buttonId, key }) => {
     const drawer = document.getElementById(id);
@@ -858,8 +858,9 @@ function init3DScene() {
 
   // Pointer Events (distinguish click vs orbit drag)
   let downPos = { x: 0, y: 0 };
-  canvas.addEventListener('pointerdown',e=>{downPos={x:e.clientX,y:e.clientY};if(e.button===0&&state.activeTool==='move')primeMoveDrag(e);});
-  canvas.addEventListener('pointerup',e=>{const dist=Math.hypot(e.clientX-downPos.x,e.clientY-downPos.y);if(e.button!==0)return;if(state.activeTool==='move'&&dist>=8&&state.moveSelection){finishMoveDrag(e);return;}if(dist<8)onCanvasClick(e);});
+  canvas.addEventListener('pointerdown',e=>{downPos={x:e.clientX,y:e.clientY};if(e.button===0&&state.activeTool==='move'){try{canvas.setPointerCapture(e.pointerId);}catch(_){}if(controls)controls.enabled=false;primeMoveDrag(e);}});
+  canvas.addEventListener('pointerup',e=>{const dist=Math.hypot(e.clientX-downPos.x,e.clientY-downPos.y);if(e.button!==0)return;try{if(canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);}catch(_){}if(state.activeTool==='move'){if(dist>=8&&state.moveSelection)finishMoveDrag(e);else if(dist<8)onCanvasClick(e);if(controls)controls.enabled=true;return;}if(dist<8)onCanvasClick(e);});
+  canvas.addEventListener('pointercancel',e=>{try{if(canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);}catch(_){}if(controls)controls.enabled=true;});
   canvas.addEventListener('pointermove', onCanvasHover);
   if (typeof ResizeObserver !== 'undefined') {
     const stageResizeObserver = new ResizeObserver(() => { if (simActive) onWindowResize(); });
