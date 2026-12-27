@@ -603,7 +603,7 @@ import { createDCView3D } from "./dc-view3d.js?v=20261228-selector-r1";
     svgEl("circle",{cx:0,cy:43,r:29,fill:yellow?"#253b53":"#8e999d",stroke:yellow?"#a9b7c2":"#eef1f1","stroke-width":2,"data-meter-control":"mode"},g);
     const modes=[{label:"OFF",x:0,y:1},{label:"DCV",x:39,y:27},{label:"ACV",x:31,y:76},{label:"Ω",x:-31,y:76},{label:"DCA",x:-39,y:27}];
     modes.forEach(m=>textEl(g,m.x,m.y,m.label,{class:"dc-label",fill:ink,"font-size":8,"font-weight":700,"text-anchor":"middle","data-meter-control":"mode"}));
-    const pointerAngle=({DCV:-45,ACV:-135,DCA:45,OHM:135,OFF:0})[meter.mode]??0;
+    const pointerAngle=({DCV:45,ACV:135,DCA:-45,OHM:-135,OFF:0})[meter.mode]??0;
     const rad=pointerAngle*Math.PI/180;
     svgEl("path",{d:`M0 43 L${Math.sin(rad)*32} ${43-Math.cos(rad)*32}`,stroke:yellow?"#f8f9fb":"#29343a","stroke-width":4,"stroke-linecap":"round","pointer-events":"none"},g);
     textEl(g,0,94,meter.mode==="OHM"?"Ω":meter.mode,{class:"dc-label",fill:ink,"font-size":9,"text-anchor":"middle"});
