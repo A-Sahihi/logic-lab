@@ -153,7 +153,8 @@ export function createDCView3D(stage, api) {
     }
     [[-11,-12],[-11,12],[11,-12],[11,12]].forEach(([x,z])=>{foot(g,[x,.22,z]);const pad=new THREE.Mesh(new THREE.CylinderGeometry(.72,.72,.12,32),rubber);pad.position.set(x,.08,z);g.add(pad);});
     const states=[api.sourceState("ch2"),api.sourceState("ch2"),api.sourceState("ch1"),api.sourceState("ch1")];
-    const vals=[states[0].current.toFixed(2),states[1].voltage.toFixed(2),states[2].current.toFixed(2),states[3].voltage.toFixed(2)];
+    const currentDigits=value=>value===0?"0.000":Math.abs(value)<1?value.toFixed(3):value.toFixed(2);
+    const vals=[currentDigits(states[0].current),states[1].voltage.toFixed(2),currentDigits(states[2].current),states[3].voltage.toFixed(2)];
     const units=["A","V","A","V"],labels=["CH2","CH2","CH1","CH1"],xs=[-9.9,-3.35,3.35,9.9];
     // Four recessed, glass-covered LED displays with independent bezels.
     vals.forEach((v,i)=>{
