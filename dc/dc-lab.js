@@ -6,7 +6,7 @@ import {
   DC_METER_MODE_OPTIONS, DC_METER_RANGES, dcMeterRange,
   dcMeterJackForRange, dcMeterFormat
 } from "./dc-instruments.js";
-import { createDCView3D } from "./dc-view3d.js?v=20261228-visibility-r1";
+import { createDCView3D } from "./dc-view3d.js?v=20261228-controls-r2";
 
 (() => {
   "use strict";
