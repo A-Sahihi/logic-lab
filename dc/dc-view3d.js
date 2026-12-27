@@ -168,9 +168,9 @@ export function createDCView3D(stage, api) {
     });
     faceLabel(g,"DC POWER SUPPLY",[0,10.65,15.48],[4.8,.56],"#34414b","#f0f4f6");
     faceLabel(g,"DUAL OUTPUT / CC / CV",[0,10.0,15.48],[7.2,.42],"#34414b","#b9cbd5");
-    const knobXs=[-9.2,-3.1,3.1,9.2],controlsList=["ch2-current","ch2-voltage","ch1-current","ch1-voltage"];
+    const knobXs=[-9.2,-3.1,3.1,9.2],controlsList=["ch2-current","ch2-voltage","ch1-current","ch1-voltage"],knobValues=[api.state.ch2.currentLimit,api.state.ch2.voltage,api.state.ch1.currentLimit,api.state.ch1.voltage],knobMax=[3,30,3,30];
     knobXs.forEach((x,i)=>{
-      const control=controlsList[i],angle=[-.5,.2,-.35,.55][i];
+      const control=controlsList[i],angle=-Math.PI*.75+(THREE.MathUtils.clamp(Number(knobValues[i])||0,0,knobMax[i])/knobMax[i])*Math.PI*1.5;
       const recess=new THREE.Mesh(new THREE.TorusGeometry(1.42,.18,16,48),mat(0x202a32,.48,.52));recess.name="control-recess";recess.userData={kind:"control",control,owner:c.id};recess.position.set(x,7.55,15.48);g.add(recess);
       const base=cyl(g,1.23,.56,[x,7.55,15.66],0x77838b,{kind:"control",control,owner:c.id});base.name="control-knob";
       const ring=new THREE.Mesh(new THREE.TorusGeometry(1.2,.11,12,48),mat(0xc0c8cc,.28,.72));ring.name="control-ring";ring.userData={kind:"control",control,owner:c.id};ring.position.set(x,7.55,15.98);g.add(ring);
@@ -252,7 +252,7 @@ export function createDCView3D(stage, api) {
     const dial=cyl(g,dialR*.72,.78,[0,dialY,dialZ+.28],yellow?0x354656:compact?0x3b4c59:0x7c878b,{kind:"meter-control",control:"mode",owner:c.id});
     dial.userData={kind:"meter-control",control:"mode",owner:c.id};
     const dialCap=cyl(g,dialR*.39,.18,[0,dialY,dialZ+.72],yellow?0x64727b:0x9ba5a8,{kind:"meter-control",control:"mode",owner:c.id},[Math.PI/2,0,0]);dialCap.name="selector-cap";
-    const modeAngles={OFF:0,DCV:-Math.PI/4,ACV:-3*Math.PI/4,OHM:3*Math.PI/4,DCA:Math.PI/4};
+    const modeAngles={OFF:0,DCV:Math.PI/4,ACV:3*Math.PI/4,OHM:-3*Math.PI/4,DCA:-Math.PI/4};
     const angle=modeAngles[c.mode]??0;
     const pointer=rounded(g,"dial-pointer",[.16,dialR*.95,.15],[Math.sin(angle)*dialR*.43,dialY+Math.cos(angle)*dialR*.43,dialZ+.84],mat(0xf5f7f7,.22,.42),.05);
     pointer.rotation.z=angle;pointer.userData.kind="detail";
