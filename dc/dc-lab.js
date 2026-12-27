@@ -601,9 +601,9 @@ import { createDCView3D } from "./dc-view3d.js?v=dc-hover-wires-r3-20261225";
     });
     svgEl("circle",{cx:0,cy:43,r:42,fill:yellow?"#101c2b":"#c9ceca",stroke:yellow?"#71849a":"#778187","stroke-width":2},g);
     svgEl("circle",{cx:0,cy:43,r:29,fill:yellow?"#253b53":"#8e999d",stroke:yellow?"#a9b7c2":"#eef1f1","stroke-width":2,"data-meter-control":"mode"},g);
-    const modes=[{label:"OFF",x:0,y:5},{label:"V",x:37,y:28},{label:"Ω",x:33,y:68},{label:"A",x:-34,y:68},{label:"AC",x:-38,y:28}];
-    modes.forEach(m=>textEl(g,m.x,m.y,m.label,{class:"dc-label",fill:ink,"font-size":7,"text-anchor":"middle"}));
-    const pointerAngle=({DCV:-45,ACV:-5,DCA:135,OHM:90,OFF:-90})[meter.mode]??-90;
+    const modes=[{label:"OFF",x:0,y:1},{label:"DCV",x:39,y:27},{label:"ACV",x:31,y:76},{label:"Ω",x:-31,y:76},{label:"DCA",x:-39,y:27}];
+    modes.forEach(m=>textEl(g,m.x,m.y,m.label,{class:"dc-label",fill:ink,"font-size":8,"font-weight":700,"text-anchor":"middle","data-meter-control":"mode"}));
+    const pointerAngle=({DCV:-45,ACV:-135,DCA:45,OHM:135,OFF:0})[meter.mode]??0;
     const rad=pointerAngle*Math.PI/180;
     svgEl("path",{d:`M0 43 L${Math.sin(rad)*32} ${43-Math.cos(rad)*32}`,stroke:yellow?"#f8f9fb":"#29343a","stroke-width":4,"stroke-linecap":"round","pointer-events":"none"},g);
     textEl(g,0,94,meter.mode==="OHM"?"Ω":meter.mode,{class:"dc-label",fill:ink,"font-size":9,"text-anchor":"middle"});
@@ -1233,6 +1233,7 @@ import { createDCView3D } from "./dc-view3d.js?v=dc-hover-wires-r3-20261225";
       const parts=name.split("-"),channel=parts[0],kind=parts[1];pushHistory();const step=kind==="voltage"?.5:.05;state[channel][kind]=Math.max(0,Math.min(kind==="voltage"?30:3,state[channel][kind]+step));if(state.tracking==="parallel"){state.ch2.voltage=state.ch1.voltage;state.ch2.currentLimit=state.ch1.currentLimit;}solveAndRender();
     },
     meterControl(action,id){const meter=componentById(id);if(!meter)return;pushHistory();if(action==="power"){meter.powered=!meter.powered;meter.hold=false;meter.holdSnapshot=null;}if(action==="hold"){if(!meter.hold){meter.holdSnapshot=clone(meterDisplayData(meter));meter.hold=true;}else{meter.hold=false;meter.holdSnapshot=null;}}if(action==="mode"){const modes=["DCV","ACV","DCA","OHM","OFF"];meter.mode=modes[(modes.indexOf(meter.mode)+1)%modes.length];meter.range=({DCV:"20V",ACV:"200V",DCA:"20mA",OHM:"2kΩ",OFF:meter.range})[meter.mode];meter.hold=false;meter.holdSnapshot=null;}if(action==="range"){const ranges=DC_METER_RANGES[meter.mode]||[];if(ranges.length){const index=ranges.findIndex(r=>r.value===meter.range);meter.range=ranges[(index+1)%ranges.length].value;}}solveAndRender();}
+    setMeterMode(id,mode){const meter=componentById(id);if(!meter||!["DCV","ACV","OHM","DCA","OFF"].includes(mode)||meter.mode===mode)return;pushHistory();meter.mode=mode;meter.range=({DCV:"20V",ACV:"200V",DCA:"20mA",OHM:"2kΩ",OFF:meter.range})[mode];meter.hold=false;meter.holdSnapshot=null;solveAndRender();}
   };
   try { dcView=createDCView3D($("dcStageWrap"),window.dcLabAPI);$("dcSvg").style.display="none"; }
   catch(error){console.error("DC WebGL unavailable; SVG fallback active.",error);$("dcToast").textContent="WebGL در این مرورگر فعال نیست؛ نمای دوبعدی جایگزین فعال شد.";$("dcToast").classList.add("dc-show");}
