@@ -596,7 +596,14 @@ export function createDCView3D(stage, api) {
   canvas.addEventListener("webglcontextlost",e=>{e.preventDefault();canvas.style.display="none";const fallback=stage.querySelector("#dcSvg");if(fallback)fallback.style.display="block";api.setToast("ارتباط WebGL قطع شد؛ نمای دوبعدی جایگزین فعال شد.");});
   canvas.addEventListener("webglcontextrestored",()=>{canvas.style.display="block";const fallback=stage.querySelector("#dcSvg");if(fallback)fallback.style.display="none";render(currentState);api.setToast("صحنه سه‌بعدی بازیابی شد.");});
   resize.observe(stage);active=!document.getElementById("tab-dc")?.hidden;
+  // The DC tab is initially hidden. Keep the renderer in sync with the actual tab
+  // visibility instead of relying on a custom event that the tab switcher does not emit.
+  const dcPanel=document.getElementById("tab-dc");
+  const syncDCVisibility=()=>{const visible=!!dcPanel&&!dcPanel.hidden&&dcPanel.classList.contains("active");if(visible===active)return;active=visible;if(visible){resize.disconnect();resize.observe(stage);draw();}else{if(raf)cancelAnimationFrame(raf);raf=0;clearWirePreview();hideHoverTip();}};
+  const visibilityObserver=new MutationObserver(syncDCVisibility);
+  if(dcPanel)visibilityObserver.observe(dcPanel,{attributes:true,attributeFilter:["class","hidden"]});
+  syncDCVisibility();
   window.dc3dViewAPI={setGridVisible,setLabelsVisible,setQuality,setZoom,getZoom,panBy,zoomBy,rotateView,topView,perspective,fitAll,focus,getGridVisible:()=>grid.visible,getLabelsVisible:()=>labelsVisible,getQuality:()=>quality,getPixelRatio:()=>renderer.getPixelRatio()};window.dispatchEvent(new Event("dc:view-ready"));
   controls.addEventListener("change",()=>window.dispatchEvent(new CustomEvent("dc:camera-change",{detail:{zoom:getZoom()}})));
-  return {render,dropPoint,topView,perspective,fitAll,focus,rotateView,zoomBy,setZoom,setGridVisible,setLabelsVisible,setQuality,getZoom,getFrameCount:()=>frameCount,dispose(){disposed=true;resize.disconnect();controls.dispose();clearWirePreview();hideHoverTip();hoverTip?.remove();hoverTip=null;clearSelectionOutline();previewMat.dispose();clear(objectGroup);clear(wireGroup);scene.remove(workbenchGroup);disposeTree(workbenchGroup);contactShadowTexture.dispose();disposePBRTexture(scene.environment);renderer.dispose();}};
+  return {render,dropPoint,topView,perspective,fitAll,focus,rotateView,zoomBy,setZoom,setGridVisible,setLabelsVisible,setQuality,getZoom,getFrameCount:()=>frameCount,dispose(){disposed=true;resize.disconnect();visibilityObserver.disconnect();controls.dispose();clearWirePreview();hideHoverTip();hoverTip?.remove();hoverTip=null;clearSelectionOutline();previewMat.dispose();clear(objectGroup);clear(wireGroup);scene.remove(workbenchGroup);disposeTree(workbenchGroup);contactShadowTexture.dispose();disposePBRTexture(scene.environment);renderer.dispose();}};
 }
