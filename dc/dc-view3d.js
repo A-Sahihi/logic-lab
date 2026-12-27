@@ -227,8 +227,8 @@ export function createDCView3D(stage, api) {
     // Raised LCD frame with a recessed dark glass window and legends.
     rounded(g,"lcd-surround",[width-1.9,3.95,.28],[0,height*.765,depth/2+.48],mat(yellow?0x101f30:0x34414b,.38,.32),.3);
     rounded(g,"lcd-bezel",[width-2.25,3.52,.13],[0,height*.765,depth/2+.64],mat(yellow?0x293c4d:0x59656b,.24,.38),.2);
-    const lcd=api.meterDisplay(c),connected=api.state.wires.some(w=>Object.values(c.terminals).includes(w.from)||Object.values(c.terminals).includes(w.to));
-    const tex=sevenSegmentTexture(connected?lcd.display:"0.00",yellow?"#a9bba8":"#aebcae",yellow?"#17271e":"#18271e");
+    const lcd=api.meterDisplay(c);
+    const tex=sevenSegmentTexture(lcd.display,yellow?"#a9bba8":"#aebcae",yellow?"#17271e":"#18271e");
     const screen=new THREE.Mesh(new THREE.PlaneGeometry(width-2.75,2.82),new THREE.MeshBasicMaterial({map:tex,toneMapped:false}));
     screen.name="نمایشگر دیجیتال";screen.position.set(0,height*.765,depth/2+.72);screen.userData.kind="label";g.add(screen);
     faceLabel(g,model,[0,height*.91,depth/2+.55],[5.6,.42],yellow?"#1a3044":compact?"#1b3044":"#dce2df",yellow?"#f1f4f7":compact?"#e6edf3":"#3e5056");
@@ -246,17 +246,15 @@ export function createDCView3D(stage, api) {
       const tooth=rounded(g,"dial-knurl",[.2,.34,.22],[Math.cos(a)*(dialR-.03),dialY+Math.sin(a)*(dialR-.03),dialZ+.16],mat(0x3c4851,.42,.46),.055);
       tooth.rotation.z=a;tooth.userData.kind="detail";
     }
-    const modes=["V⎓","V~","Ω","A⎓","A~","mA","hFE","Diode","CAP","OFF"];
-    modes.forEach((label,i)=>{
-      const a=-Math.PI/2+i*(Math.PI*2/modes.length),x=Math.cos(a)*(dialR+.68),y=dialY+Math.sin(a)*(dialR+.68);
-      faceLabel(g,label,[x,y,dialZ-.02],[1.05,.38],yellow?"#172b40":compact?"#1c2c3c":"#e7e9e5",i%3===0?"#d7a54a":yellow?"#e2eaf0":"#53646a");
-    });
+    const selectorLabels=[{label:"OFF",x:0,y:dialY+dialR+.72},{label:"DCV",x:dialR+.72,y:dialY+.48},{label:"ACV",x:dialR*.66,y:dialY-dialR*.78},{label:"Ω",x:-dialR*.66,y:dialY-dialR*.78},{label:"DCA",x:-dialR-.72,y:dialY+.48}];
+    selectorLabels.forEach((item,i)=>faceLabel(g,item.label,[item.x,item.y,dialZ-.02],[1.42,.5],yellow?"#172b40":compact?"#1c2c3c":"#e7e9e5",i===0?"#e0b65e":yellow?"#e2eaf0":"#53646a"));
     const dial=cyl(g,dialR*.72,.78,[0,dialY,dialZ+.28],yellow?0x354656:compact?0x3b4c59:0x7c878b,{kind:"meter-control",control:"mode",owner:c.id});
     dial.userData={kind:"meter-control",control:"mode",owner:c.id};
     const dialCap=cyl(g,dialR*.39,.18,[0,dialY,dialZ+.72],yellow?0x64727b:0x9ba5a8,{kind:"meter-control",control:"mode",owner:c.id},[Math.PI/2,0,0]);dialCap.name="selector-cap";
-    const modeAngles={DCV:-.85,ACV:-.35,OHM:.25,DCA:.9,OFF:Math.PI,ACA:1.35};
-    const pointer=rounded(g,"dial-pointer",[.13,dialR*1.05,.14],[0,dialY+dialR*.45,dialZ+.84],mat(0xf5f7f7,.22,.42),.05);
-    pointer.rotation.z=modeAngles[c.mode]??-.85;pointer.userData.kind="detail";
+    const modeAngles={OFF:0,DCV:-Math.PI/4,ACV:-3*Math.PI/4,OHM:3*Math.PI/4,DCA:Math.PI/4};
+    const angle=modeAngles[c.mode]??0;
+    const pointer=rounded(g,"dial-pointer",[.16,dialR*.95,.15],[Math.sin(angle)*dialR*.43,dialY+Math.cos(angle)*dialR*.43,dialZ+.84],mat(0xf5f7f7,.22,.42),.05);
+    pointer.rotation.z=angle;pointer.userData.kind="detail";
     // Dedicated tactile controls and recessed input sockets.
     const buttonY=height*.255,buttonXs=[-2.45,0,2.45];
     [["power",0x64717a],["hold",0xe6c33c],["range",0xe6c33c]].forEach(([control,color],i)=>{
@@ -510,6 +508,21 @@ export function createDCView3D(stage, api) {
     }
     return nearest;
   }
+  function selectorScreenCenter(owner){
+    const group=componentMap.get(owner),face=group?.getObjectByName("selector-face");
+    if(!group||!face)return null;
+    group.updateWorldMatrix(true,true);
+    const point=face.getWorldPosition(new THREE.Vector3()).project(camera),rect=canvas.getBoundingClientRect();
+    return {x:rect.left+(point.x+1)*rect.width/2,y:rect.top+(1-point.y)*rect.height/2};
+  }
+  function modeForDialPointer(owner,e){
+    const center=selectorScreenCenter(owner);if(!center)return null;
+    const angle=Math.atan2(e.clientY-center.y,e.clientX-center.x);
+    const positions=[["OFF",-Math.PI/2],["DCV",-Math.PI/4],["ACV",Math.PI/4],["OHM",3*Math.PI/4],["DCA",-3*Math.PI/4]];
+    let best=positions[0],distance=Infinity;
+    for(const item of positions){let delta=Math.abs(angle-item[1]);delta=Math.min(delta,Math.PI*2-delta);if(delta<distance){distance=delta;best=item;}}
+    return best[0];
+  }
   function pick(e){
     const hits=ray(e).map(h=>tagged(h.object)).filter(Boolean);
     const priority=e.button===2?["wire","plug","resize-handle","terminal","control","meter-control"]:["resize-handle","terminal","control","meter-control"];
@@ -523,7 +536,8 @@ export function createDCView3D(stage, api) {
   function toModel(v){return {x:600+v.x*25,y:380+v.z*25};}
   canvas.addEventListener("pointermove",e=>{
     if(drag?.kind==="resize"){const delta=drag.startY-e.clientY;if(Math.abs(delta)<2&&!drag.moved)return;const c=api.componentById(drag.id);if(c){if(!drag.moved){api.beginDrag();drag.moved=true;}c.visualScale=THREE.MathUtils.clamp(drag.startScale+delta*.008,.72,1.55);const movingId=drag.id;if(!dragRenderRaf)dragRenderRaf=requestAnimationFrame(()=>{dragRenderRaf=0;updateComponentPose(movingId);if(performance.now()-lastDragWireUpdate>=45){lastDragWireUpdate=performance.now();renderWires(currentState);}selectionOutline?.update();draw();});}return;}if(drag?.kind==="part"){if(!drag.moved&&Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)<4)return;if(!drag.moved){api.beginDrag();drag.moved=true;}const p=ground(e);if(p){const q=toModel(p);const c=api.componentById(drag.id);if(c){c.x=q.x;c.y=q.y;if(!dragRenderRaf)dragRenderRaf=requestAnimationFrame(()=>{dragRenderRaf=0;updateComponentPose(drag.id);if(performance.now()-lastDragWireUpdate>=45){lastDragWireUpdate=performance.now();renderWires(currentState);}selectionOutline?.update();draw();});}}return;}
-    if(drag?.kind==="knob"||drag?.kind==="dial"){const delta=drag.lastY-e.clientY;if(Math.abs(delta)>=12){if(drag.kind==="knob")api.control(drag.control,drag.owner);else api.meterControl("mode",drag.owner);drag.lastY=e.clientY;drag.moved=true;}return;}
+    if(drag?.kind==="knob"){const delta=drag.lastY-e.clientY;if(Math.abs(delta)>=12){api.control(drag.control,drag.owner);drag.lastY=e.clientY;drag.moved=true;}return;}
+    if(drag?.kind==="dial"){const mode=modeForDialPointer(drag.owner,e);if(mode){const meter=api.componentById(drag.owner);if(meter&&meter.mode!==mode){api.setMeterMode(drag.owner,mode);drag.moved=true;}}return;}
     if(wirePreviewStart)updateWirePreview(e);
     const hit=pick(e),visual=hit?.userData.kind==="terminal"?(hit.userData.terminal?hit.parent:hit):hit;
     if(hovered&&hovered!==visual)hovered.scale.setScalar(1);
