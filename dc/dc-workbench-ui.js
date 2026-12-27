@@ -36,7 +36,7 @@
   const library=$(".dc-palette-panel");
   const dcLayout=$(".dc-layout");
   const toolDrawer=document.createElement("aside");toolDrawer.className="dc-tool-drawer stage-drawer is-collapsed";toolDrawer.setAttribute("aria-label","\u06a9\u0634\u0648\u06cc \u06cc\u06a9\u067e\u0627\u0631\u0686\u0647 \u0627\u0628\u0632\u0627\u0631\u0647\u0627\u06cc \u0622\u0632\u0645\u0627\u06cc\u0634\u06af\u0627\u0647 DC");
-  const toolGroups=[["view3d","نمای سه‌بعدی",[["view","دوربین و نما"]]],["construction","ساخت مدار",[["parts","قطعات"],["wiring","اتصالات"]]],["properties","مشخصات",[["inspector","مشخصات و تنظیمات"]]],["testing","ابزار آزمایش",[["measurement","اندازه‌گیری"],["experiments","آزمایش‌ها و راهنما"]]],["analysis","تحلیل و نتایج",[["analysis","تحلیل"]]]];
+  const toolGroups=[["view3d","نمای سه‌بعدی",[["view","دوربین و نما"]]],["construction","ساخت مدار",[["parts","قطعات"],["wiring","اتصالات"]]],["properties","مشخصات",[["inspector","مشخصات و تنظیمات"]]],["testing","ابزار آزمایش",[["measurement","اندازه‌گیری"],["experiments","آزمایش‌ها و راهنما"],["guided","آموزش مرحله‌ای"]]],["analysis","تحلیل و نتایج",[["analysis","تحلیل"]]]];
   const toolCategoryPaths={view3d:"M8 1.8 14 5v6L8 14.2 2 11V5z M2 5l6 3.2L14 5 M8 8.2v6",construction:"M3 4h10M3 8h10M3 12h10M4 4v8M12 4v8",properties:"M5 2h6a1 1 0 0 1 1 1v10H4V3a1 1 0 0 1 1-1z M6 5h4M6 8h4M6 11h2",testing:"M2.5 8h2.5l1.5-4 3 8 1.5-4h2.5",analysis:"M3 13V8h2v5M7 13V4h2v9M11 13V6h2v7"};
   const rail=document.createElement("div");rail.className="dc-tool-rail";rail.setAttribute("role","toolbar");rail.setAttribute("aria-label","\u062f\u0633\u062a\u0647\u200c\u0628\u0646\u062f\u06cc \u0627\u0628\u0632\u0627\u0631\u0647\u0627");
   const toolToggle=document.createElement("button");toolToggle.type="button";toolToggle.className="dc-tool-drawer-toggle";toolToggle.setAttribute("aria-expanded","false");toolToggle.setAttribute("aria-label","\u0628\u0627\u0632 \u06a9\u0631\u062f\u0646 \u06a9\u0634\u0648\u06cc \u0627\u0628\u0632\u0627\u0631\u0647\u0627");toolToggle.textContent="\u2039";rail.append(toolToggle);
@@ -185,15 +185,15 @@ showBottom("inspector",false);
   moveGroup('[data-dc-ribbon-page="analysis"] .dc-ribbon-group','analysis');
   moveGroup('[data-dc-ribbon-page="experiments"] .dc-ribbon-group','experiments');
   moveSelector('#dcComponentDrawerToggle','parts');moveSelector('#dcComponentDrawer','parts');
-  moveSelector('#dcInspector','inspector');moveSelector('#dcExperiments','experiments');
+  moveSelector('#dcInspector','inspector');moveSelector('#dcExperiments','experiments');moveSelector('#dcGuidedLab','guided');
   cards.forEach((card,index)=>{if(card){card.hidden=false;moveNode(card,index===0||index===4?'experiments':'analysis');}});
   if(liveGuide){liveGuide.hidden=false;moveNode(liveGuide,'experiments');}
   moveSelector('.dc-workspace-head [data-help-open="dc"]','experiments');
   
   ['dcViewTop','dcViewPerspective','dcViewReset','dcViewFocus','dcZoomOut','dcZoomReset','dcZoomIn','dcQuality'].forEach(id=>moveSelector('#'+id,'view'));
   revealChild=key=>{
-    if(key==='analysis'||key==='experiments'||key==='inspector'){
-      const nodes=key==='analysis'?cards.slice(1,4):key==='experiments'?[cards[0],cards[4],liveGuide]:[inspector];
+    if(key==='analysis'||key==='experiments'||key==='inspector'||key==='guided'){
+      const nodes=key==='analysis'?cards.slice(1,4):key==='experiments'?[cards[0],cards[4],liveGuide]:key==='guided'?[$('#dcGuidedLab')]:[inspector];
       nodes.forEach(node=>{if(node)node.hidden=false;});if(key==='experiments')updateLiveGuide();
     }
   };
